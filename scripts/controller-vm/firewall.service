@@ -1,0 +1,13 @@
+[Unit]
+Description=Cassini controller network boundary
+After=network-pre.target
+Before=tailscaled.service libvirtd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/cassini-controller.nft
+ExecReload=/usr/sbin/nft -f /etc/nftables.d/cassini-controller.nft
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

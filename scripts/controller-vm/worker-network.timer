@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh Cassini fleet worker SSH egress every 15 seconds
+
+[Timer]
+OnBootSec=15
+OnUnitActiveSec=15
+Unit=cassini-worker-network.service
+
+[Install]
+WantedBy=timers.target

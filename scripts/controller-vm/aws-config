@@ -1,0 +1,7 @@
+[default]
+region = us-east-1
+output = json
+
+[profile cassini-fleet]
+region = eu-central-1
+credential_process = /home/cassini/cassini-fleet/aws-fleet-credentials

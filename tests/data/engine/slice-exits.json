@@ -1,0 +1,1001 @@
+{
+ "scenario": "slice-exits",
+ "rerecord": "python tests/capture.py --scenario slice-exits",
+ "facts": {
+  "dind_image": "docker:29-dind",
+  "daemon": "29.10.0 (API 1.57)",
+  "cli": "29.4.0 (API 1.54)"
+ },
+ "cases": {
+  "exit-0": {
+   "facts": {
+    "slice_exit": "SliceExit(returncode=0, oom_killed=False, reaped_at_ttl=None, expiry=None, stdout=None, stderr=None)"
+   },
+   "subst": {
+    "<tmp>": "/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_"
+   },
+   "exchanges": [
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/create?name=sa-oom-slice-deadbeef",
+     "request_body": {
+      "text": "{\"Hostname\":\"\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_/sa-oom\"],\"Cmd\":[\"true\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":{},\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:03.260472+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"},\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-riqvrrm9/cid\",\"LogConfig\":{\"Type\":\"\",\"Config\":{}},\"NetworkMode\":\"default\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":0,\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":34359738368,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":0,\"MemorySwappiness\":-1,\"OomKillDisable\":false,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":null,\"ReadonlyPaths\":null},\"NetworkingConfig\":{\"EndpointsConfig\":{\"default\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"\",\"EndpointID\":\"\",\"Gateway\":\"\",\"IPAddress\":\"\",\"MacAddress\":\"\",\"IPPrefixLen\":0,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}}}"
+     },
+     "status": 201,
+     "head": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\nContent-Length: 88\r\n\r\n",
+     "body": {
+      "text": "{\"Id\":\"eb4b4a036056021e07eb2aa89cb4d193e5d6d3dd43fce0da979b11b2583a2f66\",\"Warnings\":[]}\n"
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/eb4b4a036056021e07eb2aa89cb4d193e5d6d3dd43fce0da979b11b2583a2f66/attach?stderr=1&stdout=1&stream=1",
+     "request_body": {
+      "text": ""
+     },
+     "status": 101,
+     "head": "HTTP/1.1 101 UPGRADED\r\nContent-Type: application/vnd.docker.multiplexed-stream\r\nConnection: Upgrade\r\nUpgrade: tcp\r\n\r\n",
+     "body": {
+      "text": ""
+     },
+     "closes": true
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/eb4b4a036056021e07eb2aa89cb4d193e5d6d3dd43fce0da979b11b2583a2f66/wait?condition=next-exit",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "11\r\n{\"StatusCode\":0}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/eb4b4a036056021e07eb2aa89cb4d193e5d6d3dd43fce0da979b11b2583a2f66/start",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "15a3\r\n{\"Id\":\"eb4b4a036056021e07eb2aa89cb4d193e5d6d3dd43fce0da979b11b2583a2f66\",\"Created\":\"2026-11-25T14:40:03.278575166Z\",\"Path\":\"true\",\"Args\":[\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"State\":{\"Status\":\"running\",\"Running\":true,\"Paused\":false,\"Restarting\":false,\"OOMKilled\":false,\"Dead\":false,\"Pid\":289,\"ExitCode\":0,\"Error\":\"\",\"StartedAt\":\"2026-11-25T14:40:03.307981083Z\",\"FinishedAt\":\"0001-01-01T00:00:00Z\"},\"Image\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ResolvConfPath\":\"/var/lib/docker/containers/eb4b4a036056021e07eb2aa89cb4d193e5d6d3dd43fce0da979b11b2583a2f66/resolv.conf\",\"HostnamePath\":\"/var/lib/docker/containers/eb4b4a036056021e07eb2aa89cb4d193e5d6d3dd43fce0da979b11b2583a2f66/hostname\",\"HostsPath\":\"/var/lib/docker/containers/eb4b4a036056021e07eb2aa89cb4d193e5d6d3dd43fce0da979b11b2583a2f66/hosts\",\"LogPath\":\"/var/lib/docker/containers/eb4b4a036056021e07eb2aa89cb4d193e5d6d3dd43fce0da979b11b2583a2f66/eb4b4a036056021e07eb2aa89cb4d193e5d6d3dd43fce0da979b11b2583a2f66-json.log\",\"Name\":\"/sa-oom-slice-deadbeef\",\"RestartCount\":0,\"Driver\":\"overlayfs\",\"Platform\":\"linux\",\"MountLabel\":\"\",\"ProcessLabel\":\"\",\"AppArmorProfile\":\"\",\"ExecIDs\":null,\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-riqvrrm9/cid\",\"LogConfig\":{\"Type\":\"json-file\",\"Config\":{}},\"NetworkMode\":\"bridge\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"private\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"private\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":67108864,\"Runtime\":\"runc\",\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":34359738368,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":68719476736,\"MemorySwappiness\":null,\"OomKillDisable\":null,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":[\"/proc/acpi\",\"/proc/asound\",\"/proc/interrupts\",\"/proc/kcore\",\"/proc/keys\",\"/proc/latency_stats\",\"/proc/sched_debug\",\"/proc/scsi\",\"/proc/timer_list\",\"/proc/timer_stats\",\"/sys/devices/virtual/powercap\",\"/sys/firmware\"],\"ReadonlyPaths\":[\"/proc/bus\",\"/proc/fs\",\"/proc/irq\",\"/proc/sys\",\"/proc/sysrq-trigger\"]},\"Storage\":{\"RootFS\":{\"Snapshot\":{\"Name\":\"overlayfs\"}}},\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_\",\"Destination\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_\",\"Mode\":\"\",\"RW\":true,\"Propagation\":\"rprivate\"}],\"Config\":{\"Hostname\":\"eb4b4a036056\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_/sa-oom\",\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"],\"Cmd\":[\"true\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":null,\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:03.260472+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"}},\"NetworkSettings\":{\"SandboxID\":\"41f8311cc67b09a187ce96b9df7440ab5bacf788312f0acc15c2fb79c35a02ae\",\"SandboxKey\":\"/var/run/docker/netns/41f8311cc67b\",\"Ports\":{},\"Networks\":{\"bridge\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"355fcd3014597a3c84bd6362ffa526c0a6a2a6f06c33fe844c3ec60c62d8e3ac\",\"EndpointID\":\"b0e50ae0442be831fac46e5fc10cfa493e38fdd8253e86385b793c1245495e2e\",\"Gateway\":\"172.18.0.1\",\"IPAddress\":\"172.18.0.2\",\"MacAddress\":\"66:0e:8d:0f:5b:26\",\"IPPrefixLen\":16,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}},\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}}}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "14e3\r\n{\"Id\":\"eb4b4a036056021e07eb2aa89cb4d193e5d6d3dd43fce0da979b11b2583a2f66\",\"Created\":\"2026-11-25T14:40:03.278575166Z\",\"Path\":\"true\",\"Args\":[\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"State\":{\"Status\":\"exited\",\"Running\":false,\"Paused\":false,\"Restarting\":false,\"OOMKilled\":false,\"Dead\":false,\"Pid\":0,\"ExitCode\":0,\"Error\":\"\",\"StartedAt\":\"2026-11-25T14:40:03.307981083Z\",\"FinishedAt\":\"2026-11-25T14:40:03.362779833Z\"},\"Image\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ResolvConfPath\":\"/var/lib/docker/containers/eb4b4a036056021e07eb2aa89cb4d193e5d6d3dd43fce0da979b11b2583a2f66/resolv.conf\",\"HostnamePath\":\"/var/lib/docker/containers/eb4b4a036056021e07eb2aa89cb4d193e5d6d3dd43fce0da979b11b2583a2f66/hostname\",\"HostsPath\":\"/var/lib/docker/containers/eb4b4a036056021e07eb2aa89cb4d193e5d6d3dd43fce0da979b11b2583a2f66/hosts\",\"LogPath\":\"/var/lib/docker/containers/eb4b4a036056021e07eb2aa89cb4d193e5d6d3dd43fce0da979b11b2583a2f66/eb4b4a036056021e07eb2aa89cb4d193e5d6d3dd43fce0da979b11b2583a2f66-json.log\",\"Name\":\"/sa-oom-slice-deadbeef\",\"RestartCount\":0,\"Driver\":\"overlayfs\",\"Platform\":\"linux\",\"MountLabel\":\"\",\"ProcessLabel\":\"\",\"AppArmorProfile\":\"\",\"ExecIDs\":null,\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-riqvrrm9/cid\",\"LogConfig\":{\"Type\":\"json-file\",\"Config\":{}},\"NetworkMode\":\"bridge\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"private\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"private\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":67108864,\"Runtime\":\"runc\",\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":34359738368,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":68719476736,\"MemorySwappiness\":null,\"OomKillDisable\":null,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":[\"/proc/acpi\",\"/proc/asound\",\"/proc/interrupts\",\"/proc/kcore\",\"/proc/keys\",\"/proc/latency_stats\",\"/proc/sched_debug\",\"/proc/scsi\",\"/proc/timer_list\",\"/proc/timer_stats\",\"/sys/devices/virtual/powercap\",\"/sys/firmware\"],\"ReadonlyPaths\":[\"/proc/bus\",\"/proc/fs\",\"/proc/irq\",\"/proc/sys\",\"/proc/sysrq-trigger\"]},\"Storage\":{\"RootFS\":{\"Snapshot\":{\"Name\":\"overlayfs\"}}},\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_\",\"Destination\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_\",\"Mode\":\"\",\"RW\":true,\"Propagation\":\"rprivate\"}],\"Config\":{\"Hostname\":\"eb4b4a036056\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_/sa-oom\",\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"],\"Cmd\":[\"true\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":null,\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-08_zywq_/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:03.260472+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"}},\"NetworkSettings\":{\"SandboxID\":\"\",\"SandboxKey\":\"\",\"Ports\":{},\"Networks\":{\"bridge\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"355fcd3014597a3c84bd6362ffa526c0a6a2a6f06c33fe844c3ec60c62d8e3ac\",\"EndpointID\":\"\",\"Gateway\":\"\",\"IPAddress\":\"\",\"MacAddress\":\"\",\"IPPrefixLen\":0,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}},\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}}}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "DELETE",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef?force=1",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    }
+   ]
+  },
+  "exit-1": {
+   "facts": {
+    "slice_exit": "SliceExit(returncode=1, oom_killed=False, reaped_at_ttl=None, expiry=None, stdout=None, stderr=None)"
+   },
+   "subst": {
+    "<tmp>": "/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1"
+   },
+   "exchanges": [
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/create?name=sa-oom-slice-deadbeef",
+     "request_body": {
+      "text": "{\"Hostname\":\"\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1/sa-oom\"],\"Cmd\":[\"sh\",\"-c\",\"exit 1\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":{},\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:03.501094+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"},\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-ueyta9pm/cid\",\"LogConfig\":{\"Type\":\"\",\"Config\":{}},\"NetworkMode\":\"default\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":0,\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":34359738368,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":0,\"MemorySwappiness\":-1,\"OomKillDisable\":false,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":null,\"ReadonlyPaths\":null},\"NetworkingConfig\":{\"EndpointsConfig\":{\"default\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"\",\"EndpointID\":\"\",\"Gateway\":\"\",\"IPAddress\":\"\",\"MacAddress\":\"\",\"IPPrefixLen\":0,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}}}"
+     },
+     "status": 201,
+     "head": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\nContent-Length: 88\r\n\r\n",
+     "body": {
+      "text": "{\"Id\":\"367b1c97b8669cca934e9726f3b394143994c95695c625bb58b9a947fddf922a\",\"Warnings\":[]}\n"
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/367b1c97b8669cca934e9726f3b394143994c95695c625bb58b9a947fddf922a/attach?stderr=1&stdout=1&stream=1",
+     "request_body": {
+      "text": ""
+     },
+     "status": 101,
+     "head": "HTTP/1.1 101 UPGRADED\r\nContent-Type: application/vnd.docker.multiplexed-stream\r\nConnection: Upgrade\r\nUpgrade: tcp\r\n\r\n",
+     "body": {
+      "text": ""
+     },
+     "closes": true
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/367b1c97b8669cca934e9726f3b394143994c95695c625bb58b9a947fddf922a/wait?condition=next-exit",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "11\r\n{\"StatusCode\":1}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/367b1c97b8669cca934e9726f3b394143994c95695c625bb58b9a947fddf922a/start",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "15bb\r\n{\"Id\":\"367b1c97b8669cca934e9726f3b394143994c95695c625bb58b9a947fddf922a\",\"Created\":\"2026-11-25T14:40:03.515614583Z\",\"Path\":\"sh\",\"Args\":[\"-c\",\"exit 1\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"State\":{\"Status\":\"running\",\"Running\":true,\"Paused\":false,\"Restarting\":false,\"OOMKilled\":false,\"Dead\":false,\"Pid\":355,\"ExitCode\":0,\"Error\":\"\",\"StartedAt\":\"2026-11-25T14:40:03.530917166Z\",\"FinishedAt\":\"0001-01-01T00:00:00Z\"},\"Image\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ResolvConfPath\":\"/var/lib/docker/containers/367b1c97b8669cca934e9726f3b394143994c95695c625bb58b9a947fddf922a/resolv.conf\",\"HostnamePath\":\"/var/lib/docker/containers/367b1c97b8669cca934e9726f3b394143994c95695c625bb58b9a947fddf922a/hostname\",\"HostsPath\":\"/var/lib/docker/containers/367b1c97b8669cca934e9726f3b394143994c95695c625bb58b9a947fddf922a/hosts\",\"LogPath\":\"/var/lib/docker/containers/367b1c97b8669cca934e9726f3b394143994c95695c625bb58b9a947fddf922a/367b1c97b8669cca934e9726f3b394143994c95695c625bb58b9a947fddf922a-json.log\",\"Name\":\"/sa-oom-slice-deadbeef\",\"RestartCount\":0,\"Driver\":\"overlayfs\",\"Platform\":\"linux\",\"MountLabel\":\"\",\"ProcessLabel\":\"\",\"AppArmorProfile\":\"\",\"ExecIDs\":null,\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-ueyta9pm/cid\",\"LogConfig\":{\"Type\":\"json-file\",\"Config\":{}},\"NetworkMode\":\"bridge\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"private\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"private\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":67108864,\"Runtime\":\"runc\",\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":34359738368,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":68719476736,\"MemorySwappiness\":null,\"OomKillDisable\":null,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":[\"/proc/acpi\",\"/proc/asound\",\"/proc/interrupts\",\"/proc/kcore\",\"/proc/keys\",\"/proc/latency_stats\",\"/proc/sched_debug\",\"/proc/scsi\",\"/proc/timer_list\",\"/proc/timer_stats\",\"/sys/devices/virtual/powercap\",\"/sys/firmware\"],\"ReadonlyPaths\":[\"/proc/bus\",\"/proc/fs\",\"/proc/irq\",\"/proc/sys\",\"/proc/sysrq-trigger\"]},\"Storage\":{\"RootFS\":{\"Snapshot\":{\"Name\":\"overlayfs\"}}},\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1\",\"Destination\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1\",\"Mode\":\"\",\"RW\":true,\"Propagation\":\"rprivate\"}],\"Config\":{\"Hostname\":\"367b1c97b866\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1/sa-oom\",\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"],\"Cmd\":[\"sh\",\"-c\",\"exit 1\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":null,\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:03.501094+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"}},\"NetworkSettings\":{\"SandboxID\":\"21f3d1d2e9f9440acae4f5c9262ff517e9aa42f0331edb68d86f09efe51eaa2d\",\"SandboxKey\":\"/var/run/docker/netns/21f3d1d2e9f9\",\"Ports\":{},\"Networks\":{\"bridge\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"355fcd3014597a3c84bd6362ffa526c0a6a2a6f06c33fe844c3ec60c62d8e3ac\",\"EndpointID\":\"7f37749e5d44857bd9f7994f231a38d55d7c7e3b417d70222131aa7244ad4129\",\"Gateway\":\"172.18.0.1\",\"IPAddress\":\"172.18.0.2\",\"MacAddress\":\"16:a6:a9:0c:a9:e4\",\"IPPrefixLen\":16,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}},\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}}}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "14fb\r\n{\"Id\":\"367b1c97b8669cca934e9726f3b394143994c95695c625bb58b9a947fddf922a\",\"Created\":\"2026-11-25T14:40:03.515614583Z\",\"Path\":\"sh\",\"Args\":[\"-c\",\"exit 1\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"State\":{\"Status\":\"exited\",\"Running\":false,\"Paused\":false,\"Restarting\":false,\"OOMKilled\":false,\"Dead\":false,\"Pid\":0,\"ExitCode\":1,\"Error\":\"\",\"StartedAt\":\"2026-11-25T14:40:03.530917166Z\",\"FinishedAt\":\"2026-11-25T14:40:03.580868458Z\"},\"Image\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ResolvConfPath\":\"/var/lib/docker/containers/367b1c97b8669cca934e9726f3b394143994c95695c625bb58b9a947fddf922a/resolv.conf\",\"HostnamePath\":\"/var/lib/docker/containers/367b1c97b8669cca934e9726f3b394143994c95695c625bb58b9a947fddf922a/hostname\",\"HostsPath\":\"/var/lib/docker/containers/367b1c97b8669cca934e9726f3b394143994c95695c625bb58b9a947fddf922a/hosts\",\"LogPath\":\"/var/lib/docker/containers/367b1c97b8669cca934e9726f3b394143994c95695c625bb58b9a947fddf922a/367b1c97b8669cca934e9726f3b394143994c95695c625bb58b9a947fddf922a-json.log\",\"Name\":\"/sa-oom-slice-deadbeef\",\"RestartCount\":0,\"Driver\":\"overlayfs\",\"Platform\":\"linux\",\"MountLabel\":\"\",\"ProcessLabel\":\"\",\"AppArmorProfile\":\"\",\"ExecIDs\":null,\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-ueyta9pm/cid\",\"LogConfig\":{\"Type\":\"json-file\",\"Config\":{}},\"NetworkMode\":\"bridge\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"private\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"private\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":67108864,\"Runtime\":\"runc\",\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":34359738368,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":68719476736,\"MemorySwappiness\":null,\"OomKillDisable\":null,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":[\"/proc/acpi\",\"/proc/asound\",\"/proc/interrupts\",\"/proc/kcore\",\"/proc/keys\",\"/proc/latency_stats\",\"/proc/sched_debug\",\"/proc/scsi\",\"/proc/timer_list\",\"/proc/timer_stats\",\"/sys/devices/virtual/powercap\",\"/sys/firmware\"],\"ReadonlyPaths\":[\"/proc/bus\",\"/proc/fs\",\"/proc/irq\",\"/proc/sys\",\"/proc/sysrq-trigger\"]},\"Storage\":{\"RootFS\":{\"Snapshot\":{\"Name\":\"overlayfs\"}}},\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1\",\"Destination\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1\",\"Mode\":\"\",\"RW\":true,\"Propagation\":\"rprivate\"}],\"Config\":{\"Hostname\":\"367b1c97b866\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1/sa-oom\",\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"],\"Cmd\":[\"sh\",\"-c\",\"exit 1\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":null,\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-b83e_cm1/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:03.501094+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"}},\"NetworkSettings\":{\"SandboxID\":\"\",\"SandboxKey\":\"\",\"Ports\":{},\"Networks\":{\"bridge\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"355fcd3014597a3c84bd6362ffa526c0a6a2a6f06c33fe844c3ec60c62d8e3ac\",\"EndpointID\":\"\",\"Gateway\":\"\",\"IPAddress\":\"\",\"MacAddress\":\"\",\"IPPrefixLen\":0,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}},\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}}}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "DELETE",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef?force=1",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    }
+   ]
+  },
+  "killed": {
+   "facts": {
+    "slice_exit": "SliceExit(returncode=137, oom_killed=False, reaped_at_ttl=False, expiry='2026-11-25T15:40:03.758932+00:00', stdout=None, stderr=None)"
+   },
+   "subst": {
+    "<tmp>": "/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4"
+   },
+   "exchanges": [
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/create?name=sa-oom-slice-deadbeef",
+     "request_body": {
+      "text": "{\"Hostname\":\"\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4/sa-oom\"],\"Cmd\":[\"sh\",\"-c\",\"sleep 60\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":{},\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:03.728576+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"},\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-i9oqo5_z/cid\",\"LogConfig\":{\"Type\":\"\",\"Config\":{}},\"NetworkMode\":\"default\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":0,\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":34359738368,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":0,\"MemorySwappiness\":-1,\"OomKillDisable\":false,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":null,\"ReadonlyPaths\":null},\"NetworkingConfig\":{\"EndpointsConfig\":{\"default\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"\",\"EndpointID\":\"\",\"Gateway\":\"\",\"IPAddress\":\"\",\"MacAddress\":\"\",\"IPPrefixLen\":0,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}}}"
+     },
+     "status": 201,
+     "head": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\nContent-Length: 88\r\n\r\n",
+     "body": {
+      "text": "{\"Id\":\"861a750662c57f000cabe16984e2cdbc280461a345568b67eb26b6ec2e2134bb\",\"Warnings\":[]}\n"
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/861a750662c57f000cabe16984e2cdbc280461a345568b67eb26b6ec2e2134bb/attach?stderr=1&stdout=1&stream=1",
+     "request_body": {
+      "text": ""
+     },
+     "status": 101,
+     "head": "HTTP/1.1 101 UPGRADED\r\nContent-Type: application/vnd.docker.multiplexed-stream\r\nConnection: Upgrade\r\nUpgrade: tcp\r\n\r\n",
+     "body": {
+      "text": ""
+     },
+     "closes": true
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/861a750662c57f000cabe16984e2cdbc280461a345568b67eb26b6ec2e2134bb/wait?condition=next-exit",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "13\r\n{\"StatusCode\":137}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/861a750662c57f000cabe16984e2cdbc280461a345568b67eb26b6ec2e2134bb/start",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:03 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "15bf\r\n{\"Id\":\"861a750662c57f000cabe16984e2cdbc280461a345568b67eb26b6ec2e2134bb\",\"Created\":\"2026-11-25T14:40:03.743416125Z\",\"Path\":\"sh\",\"Args\":[\"-c\",\"sleep 60\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"State\":{\"Status\":\"running\",\"Running\":true,\"Paused\":false,\"Restarting\":false,\"OOMKilled\":false,\"Dead\":false,\"Pid\":430,\"ExitCode\":0,\"Error\":\"\",\"StartedAt\":\"2026-11-25T14:40:03.758932208Z\",\"FinishedAt\":\"0001-01-01T00:00:00Z\"},\"Image\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ResolvConfPath\":\"/var/lib/docker/containers/861a750662c57f000cabe16984e2cdbc280461a345568b67eb26b6ec2e2134bb/resolv.conf\",\"HostnamePath\":\"/var/lib/docker/containers/861a750662c57f000cabe16984e2cdbc280461a345568b67eb26b6ec2e2134bb/hostname\",\"HostsPath\":\"/var/lib/docker/containers/861a750662c57f000cabe16984e2cdbc280461a345568b67eb26b6ec2e2134bb/hosts\",\"LogPath\":\"/var/lib/docker/containers/861a750662c57f000cabe16984e2cdbc280461a345568b67eb26b6ec2e2134bb/861a750662c57f000cabe16984e2cdbc280461a345568b67eb26b6ec2e2134bb-json.log\",\"Name\":\"/sa-oom-slice-deadbeef\",\"RestartCount\":0,\"Driver\":\"overlayfs\",\"Platform\":\"linux\",\"MountLabel\":\"\",\"ProcessLabel\":\"\",\"AppArmorProfile\":\"\",\"ExecIDs\":null,\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-i9oqo5_z/cid\",\"LogConfig\":{\"Type\":\"json-file\",\"Config\":{}},\"NetworkMode\":\"bridge\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"private\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"private\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":67108864,\"Runtime\":\"runc\",\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":34359738368,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":68719476736,\"MemorySwappiness\":null,\"OomKillDisable\":null,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":[\"/proc/acpi\",\"/proc/asound\",\"/proc/interrupts\",\"/proc/kcore\",\"/proc/keys\",\"/proc/latency_stats\",\"/proc/sched_debug\",\"/proc/scsi\",\"/proc/timer_list\",\"/proc/timer_stats\",\"/sys/devices/virtual/powercap\",\"/sys/firmware\"],\"ReadonlyPaths\":[\"/proc/bus\",\"/proc/fs\",\"/proc/irq\",\"/proc/sys\",\"/proc/sysrq-trigger\"]},\"Storage\":{\"RootFS\":{\"Snapshot\":{\"Name\":\"overlayfs\"}}},\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4\",\"Destination\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4\",\"Mode\":\"\",\"RW\":true,\"Propagation\":\"rprivate\"}],\"Config\":{\"Hostname\":\"861a750662c5\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4/sa-oom\",\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"],\"Cmd\":[\"sh\",\"-c\",\"sleep 60\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":null,\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:03.728576+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"}},\"NetworkSettings\":{\"SandboxID\":\"00c246cd84f3c8a363e987817099e0640c8ff366b568d9be70c76104be0da007\",\"SandboxKey\":\"/var/run/docker/netns/00c246cd84f3\",\"Ports\":{},\"Networks\":{\"bridge\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"355fcd3014597a3c84bd6362ffa526c0a6a2a6f06c33fe844c3ec60c62d8e3ac\",\"EndpointID\":\"4177cab27929bbfb1f79f30177662bbddccaf2536944fcc171906cae4e019cb4\",\"Gateway\":\"172.18.0.1\",\"IPAddress\":\"172.18.0.2\",\"MacAddress\":\"42:8b:d6:ca:1d:fa\",\"IPPrefixLen\":16,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}},\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}}}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "1501\r\n{\"Id\":\"861a750662c57f000cabe16984e2cdbc280461a345568b67eb26b6ec2e2134bb\",\"Created\":\"2026-11-25T14:40:03.743416125Z\",\"Path\":\"sh\",\"Args\":[\"-c\",\"sleep 60\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"State\":{\"Status\":\"exited\",\"Running\":false,\"Paused\":false,\"Restarting\":false,\"OOMKilled\":false,\"Dead\":false,\"Pid\":0,\"ExitCode\":137,\"Error\":\"\",\"StartedAt\":\"2026-11-25T14:40:03.758932208Z\",\"FinishedAt\":\"2026-11-25T14:40:03.978963375Z\"},\"Image\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ResolvConfPath\":\"/var/lib/docker/containers/861a750662c57f000cabe16984e2cdbc280461a345568b67eb26b6ec2e2134bb/resolv.conf\",\"HostnamePath\":\"/var/lib/docker/containers/861a750662c57f000cabe16984e2cdbc280461a345568b67eb26b6ec2e2134bb/hostname\",\"HostsPath\":\"/var/lib/docker/containers/861a750662c57f000cabe16984e2cdbc280461a345568b67eb26b6ec2e2134bb/hosts\",\"LogPath\":\"/var/lib/docker/containers/861a750662c57f000cabe16984e2cdbc280461a345568b67eb26b6ec2e2134bb/861a750662c57f000cabe16984e2cdbc280461a345568b67eb26b6ec2e2134bb-json.log\",\"Name\":\"/sa-oom-slice-deadbeef\",\"RestartCount\":0,\"Driver\":\"overlayfs\",\"Platform\":\"linux\",\"MountLabel\":\"\",\"ProcessLabel\":\"\",\"AppArmorProfile\":\"\",\"ExecIDs\":null,\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-i9oqo5_z/cid\",\"LogConfig\":{\"Type\":\"json-file\",\"Config\":{}},\"NetworkMode\":\"bridge\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"private\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"private\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":67108864,\"Runtime\":\"runc\",\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":34359738368,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":68719476736,\"MemorySwappiness\":null,\"OomKillDisable\":null,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":[\"/proc/acpi\",\"/proc/asound\",\"/proc/interrupts\",\"/proc/kcore\",\"/proc/keys\",\"/proc/latency_stats\",\"/proc/sched_debug\",\"/proc/scsi\",\"/proc/timer_list\",\"/proc/timer_stats\",\"/sys/devices/virtual/powercap\",\"/sys/firmware\"],\"ReadonlyPaths\":[\"/proc/bus\",\"/proc/fs\",\"/proc/irq\",\"/proc/sys\",\"/proc/sysrq-trigger\"]},\"Storage\":{\"RootFS\":{\"Snapshot\":{\"Name\":\"overlayfs\"}}},\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4\",\"Destination\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4\",\"Mode\":\"\",\"RW\":true,\"Propagation\":\"rprivate\"}],\"Config\":{\"Hostname\":\"861a750662c5\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4/sa-oom\",\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"],\"Cmd\":[\"sh\",\"-c\",\"sleep 60\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":null,\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-ejzm2lw4/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:03.728576+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"}},\"NetworkSettings\":{\"SandboxID\":\"\",\"SandboxKey\":\"\",\"Ports\":{},\"Networks\":{\"bridge\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"355fcd3014597a3c84bd6362ffa526c0a6a2a6f06c33fe844c3ec60c62d8e3ac\",\"EndpointID\":\"\",\"Gateway\":\"\",\"IPAddress\":\"\",\"MacAddress\":\"\",\"IPPrefixLen\":0,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}},\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}}}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "DELETE",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef?force=1",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    }
+   ]
+  },
+  "oom": {
+   "facts": {
+    "slice_exit": "SliceExit(returncode=137, oom_killed=True, reaped_at_ttl=False, expiry='2026-11-25T15:40:04.138059+00:00', stdout=None, stderr=None)"
+   },
+   "subst": {
+    "<tmp>": "/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy"
+   },
+   "exchanges": [
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/create?name=sa-oom-slice-deadbeef",
+     "request_body": {
+      "text": "{\"Hostname\":\"\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy/sa-oom\"],\"Cmd\":[\"sh\",\"-c\",\"tail /dev/zero\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":{},\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:04.102388+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"},\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-5hradit_/cid\",\"LogConfig\":{\"Type\":\"\",\"Config\":{}},\"NetworkMode\":\"default\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":0,\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":16777216,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":0,\"MemorySwappiness\":-1,\"OomKillDisable\":false,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":null,\"ReadonlyPaths\":null},\"NetworkingConfig\":{\"EndpointsConfig\":{\"default\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"\",\"EndpointID\":\"\",\"Gateway\":\"\",\"IPAddress\":\"\",\"MacAddress\":\"\",\"IPPrefixLen\":0,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}}}"
+     },
+     "status": 201,
+     "head": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nContent-Length: 88\r\n\r\n",
+     "body": {
+      "text": "{\"Id\":\"8cadf9edbfebd5720913e97e6f52367bd5fc86d2ae03cd987971b1b51d01db77\",\"Warnings\":[]}\n"
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/8cadf9edbfebd5720913e97e6f52367bd5fc86d2ae03cd987971b1b51d01db77/attach?stderr=1&stdout=1&stream=1",
+     "request_body": {
+      "text": ""
+     },
+     "status": 101,
+     "head": "HTTP/1.1 101 UPGRADED\r\nContent-Type: application/vnd.docker.multiplexed-stream\r\nConnection: Upgrade\r\nUpgrade: tcp\r\n\r\n",
+     "body": {
+      "text": ""
+     },
+     "closes": true
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/8cadf9edbfebd5720913e97e6f52367bd5fc86d2ae03cd987971b1b51d01db77/wait?condition=next-exit",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "13\r\n{\"StatusCode\":137}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/8cadf9edbfebd5720913e97e6f52367bd5fc86d2ae03cd987971b1b51d01db77/start",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "15c5\r\n{\"Id\":\"8cadf9edbfebd5720913e97e6f52367bd5fc86d2ae03cd987971b1b51d01db77\",\"Created\":\"2026-11-25T14:40:04.122465667Z\",\"Path\":\"sh\",\"Args\":[\"-c\",\"tail /dev/zero\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"State\":{\"Status\":\"running\",\"Running\":true,\"Paused\":false,\"Restarting\":false,\"OOMKilled\":false,\"Dead\":false,\"Pid\":505,\"ExitCode\":0,\"Error\":\"\",\"StartedAt\":\"2026-11-25T14:40:04.138059958Z\",\"FinishedAt\":\"0001-01-01T00:00:00Z\"},\"Image\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ResolvConfPath\":\"/var/lib/docker/containers/8cadf9edbfebd5720913e97e6f52367bd5fc86d2ae03cd987971b1b51d01db77/resolv.conf\",\"HostnamePath\":\"/var/lib/docker/containers/8cadf9edbfebd5720913e97e6f52367bd5fc86d2ae03cd987971b1b51d01db77/hostname\",\"HostsPath\":\"/var/lib/docker/containers/8cadf9edbfebd5720913e97e6f52367bd5fc86d2ae03cd987971b1b51d01db77/hosts\",\"LogPath\":\"/var/lib/docker/containers/8cadf9edbfebd5720913e97e6f52367bd5fc86d2ae03cd987971b1b51d01db77/8cadf9edbfebd5720913e97e6f52367bd5fc86d2ae03cd987971b1b51d01db77-json.log\",\"Name\":\"/sa-oom-slice-deadbeef\",\"RestartCount\":0,\"Driver\":\"overlayfs\",\"Platform\":\"linux\",\"MountLabel\":\"\",\"ProcessLabel\":\"\",\"AppArmorProfile\":\"\",\"ExecIDs\":null,\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-5hradit_/cid\",\"LogConfig\":{\"Type\":\"json-file\",\"Config\":{}},\"NetworkMode\":\"bridge\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"private\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"private\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":67108864,\"Runtime\":\"runc\",\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":16777216,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":33554432,\"MemorySwappiness\":null,\"OomKillDisable\":null,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":[\"/proc/acpi\",\"/proc/asound\",\"/proc/interrupts\",\"/proc/kcore\",\"/proc/keys\",\"/proc/latency_stats\",\"/proc/sched_debug\",\"/proc/scsi\",\"/proc/timer_list\",\"/proc/timer_stats\",\"/sys/devices/virtual/powercap\",\"/sys/firmware\"],\"ReadonlyPaths\":[\"/proc/bus\",\"/proc/fs\",\"/proc/irq\",\"/proc/sys\",\"/proc/sysrq-trigger\"]},\"Storage\":{\"RootFS\":{\"Snapshot\":{\"Name\":\"overlayfs\"}}},\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy\",\"Destination\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy\",\"Mode\":\"\",\"RW\":true,\"Propagation\":\"rprivate\"}],\"Config\":{\"Hostname\":\"8cadf9edbfeb\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy/sa-oom\",\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"],\"Cmd\":[\"sh\",\"-c\",\"tail /dev/zero\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":null,\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:04.102388+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"}},\"NetworkSettings\":{\"SandboxID\":\"c71eebc4ae8b7343e5302aecede593aae067333f309255a99e28b098c9c6e4e0\",\"SandboxKey\":\"/var/run/docker/netns/c71eebc4ae8b\",\"Ports\":{},\"Networks\":{\"bridge\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"355fcd3014597a3c84bd6362ffa526c0a6a2a6f06c33fe844c3ec60c62d8e3ac\",\"EndpointID\":\"343555e7c1730c4db85ef5a4665f7af416e827ff864803dc45a53ef2c1e34f34\",\"Gateway\":\"172.18.0.1\",\"IPAddress\":\"172.18.0.2\",\"MacAddress\":\"7a:a9:6f:93:11:ff\",\"IPPrefixLen\":16,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}},\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}}}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "1506\r\n{\"Id\":\"8cadf9edbfebd5720913e97e6f52367bd5fc86d2ae03cd987971b1b51d01db77\",\"Created\":\"2026-11-25T14:40:04.122465667Z\",\"Path\":\"sh\",\"Args\":[\"-c\",\"tail /dev/zero\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"State\":{\"Status\":\"exited\",\"Running\":false,\"Paused\":false,\"Restarting\":false,\"OOMKilled\":true,\"Dead\":false,\"Pid\":0,\"ExitCode\":137,\"Error\":\"\",\"StartedAt\":\"2026-11-25T14:40:04.138059958Z\",\"FinishedAt\":\"2026-11-25T14:40:04.220281583Z\"},\"Image\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ResolvConfPath\":\"/var/lib/docker/containers/8cadf9edbfebd5720913e97e6f52367bd5fc86d2ae03cd987971b1b51d01db77/resolv.conf\",\"HostnamePath\":\"/var/lib/docker/containers/8cadf9edbfebd5720913e97e6f52367bd5fc86d2ae03cd987971b1b51d01db77/hostname\",\"HostsPath\":\"/var/lib/docker/containers/8cadf9edbfebd5720913e97e6f52367bd5fc86d2ae03cd987971b1b51d01db77/hosts\",\"LogPath\":\"/var/lib/docker/containers/8cadf9edbfebd5720913e97e6f52367bd5fc86d2ae03cd987971b1b51d01db77/8cadf9edbfebd5720913e97e6f52367bd5fc86d2ae03cd987971b1b51d01db77-json.log\",\"Name\":\"/sa-oom-slice-deadbeef\",\"RestartCount\":0,\"Driver\":\"overlayfs\",\"Platform\":\"linux\",\"MountLabel\":\"\",\"ProcessLabel\":\"\",\"AppArmorProfile\":\"\",\"ExecIDs\":null,\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-5hradit_/cid\",\"LogConfig\":{\"Type\":\"json-file\",\"Config\":{}},\"NetworkMode\":\"bridge\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"private\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"private\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":67108864,\"Runtime\":\"runc\",\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":16777216,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":33554432,\"MemorySwappiness\":null,\"OomKillDisable\":null,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":[\"/proc/acpi\",\"/proc/asound\",\"/proc/interrupts\",\"/proc/kcore\",\"/proc/keys\",\"/proc/latency_stats\",\"/proc/sched_debug\",\"/proc/scsi\",\"/proc/timer_list\",\"/proc/timer_stats\",\"/sys/devices/virtual/powercap\",\"/sys/firmware\"],\"ReadonlyPaths\":[\"/proc/bus\",\"/proc/fs\",\"/proc/irq\",\"/proc/sys\",\"/proc/sysrq-trigger\"]},\"Storage\":{\"RootFS\":{\"Snapshot\":{\"Name\":\"overlayfs\"}}},\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy\",\"Destination\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy\",\"Mode\":\"\",\"RW\":true,\"Propagation\":\"rprivate\"}],\"Config\":{\"Hostname\":\"8cadf9edbfeb\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy/sa-oom\",\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"],\"Cmd\":[\"sh\",\"-c\",\"tail /dev/zero\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":null,\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-0b0e2ycy/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:04.102388+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"}},\"NetworkSettings\":{\"SandboxID\":\"\",\"SandboxKey\":\"\",\"Ports\":{},\"Networks\":{\"bridge\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"355fcd3014597a3c84bd6362ffa526c0a6a2a6f06c33fe844c3ec60c62d8e3ac\",\"EndpointID\":\"\",\"Gateway\":\"\",\"IPAddress\":\"\",\"MacAddress\":\"\",\"IPPrefixLen\":0,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}},\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}}}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "DELETE",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef?force=1",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    }
+   ]
+  },
+  "reaped": {
+   "facts": {
+    "slice_exit": "SliceExit(returncode=137, oom_killed=None, reaped_at_ttl=False, expiry='2026-11-25T15:40:04.391555+00:00', stdout=None, stderr=None)"
+   },
+   "subst": {
+    "<tmp>": "/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-_wbhri9w"
+   },
+   "exchanges": [
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/create?name=sa-oom-slice-deadbeef",
+     "request_body": {
+      "text": "{\"Hostname\":\"\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-_wbhri9w/sa-oom\"],\"Cmd\":[\"sh\",\"-c\",\"sleep 60\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-_wbhri9w/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":{},\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-_wbhri9w/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:04.358822+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"},\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-_wbhri9w:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-_wbhri9w\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-qdt0zhb0/cid\",\"LogConfig\":{\"Type\":\"\",\"Config\":{}},\"NetworkMode\":\"default\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":0,\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":34359738368,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":0,\"MemorySwappiness\":-1,\"OomKillDisable\":false,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":null,\"ReadonlyPaths\":null},\"NetworkingConfig\":{\"EndpointsConfig\":{\"default\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"\",\"EndpointID\":\"\",\"Gateway\":\"\",\"IPAddress\":\"\",\"MacAddress\":\"\",\"IPPrefixLen\":0,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}}}"
+     },
+     "status": 201,
+     "head": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nContent-Length: 88\r\n\r\n",
+     "body": {
+      "text": "{\"Id\":\"df118cb328e5b09b0581b72a4a451b25a01329d41e0b520776ca9844038142ba\",\"Warnings\":[]}\n"
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/df118cb328e5b09b0581b72a4a451b25a01329d41e0b520776ca9844038142ba/attach?stderr=1&stdout=1&stream=1",
+     "request_body": {
+      "text": ""
+     },
+     "status": 101,
+     "head": "HTTP/1.1 101 UPGRADED\r\nContent-Type: application/vnd.docker.multiplexed-stream\r\nConnection: Upgrade\r\nUpgrade: tcp\r\n\r\n",
+     "body": {
+      "text": ""
+     },
+     "closes": true
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/df118cb328e5b09b0581b72a4a451b25a01329d41e0b520776ca9844038142ba/wait?condition=next-exit",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "13\r\n{\"StatusCode\":137}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/df118cb328e5b09b0581b72a4a451b25a01329d41e0b520776ca9844038142ba/start",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "15be\r\n{\"Id\":\"df118cb328e5b09b0581b72a4a451b25a01329d41e0b520776ca9844038142ba\",\"Created\":\"2026-11-25T14:40:04.373423584Z\",\"Path\":\"sh\",\"Args\":[\"-c\",\"sleep 60\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-_wbhri9w/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"State\":{\"Status\":\"running\",\"Running\":true,\"Paused\":false,\"Restarting\":false,\"OOMKilled\":false,\"Dead\":false,\"Pid\":577,\"ExitCode\":0,\"Error\":\"\",\"StartedAt\":\"2026-11-25T14:40:04.39155575Z\",\"FinishedAt\":\"0001-01-01T00:00:00Z\"},\"Image\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ResolvConfPath\":\"/var/lib/docker/containers/df118cb328e5b09b0581b72a4a451b25a01329d41e0b520776ca9844038142ba/resolv.conf\",\"HostnamePath\":\"/var/lib/docker/containers/df118cb328e5b09b0581b72a4a451b25a01329d41e0b520776ca9844038142ba/hostname\",\"HostsPath\":\"/var/lib/docker/containers/df118cb328e5b09b0581b72a4a451b25a01329d41e0b520776ca9844038142ba/hosts\",\"LogPath\":\"/var/lib/docker/containers/df118cb328e5b09b0581b72a4a451b25a01329d41e0b520776ca9844038142ba/df118cb328e5b09b0581b72a4a451b25a01329d41e0b520776ca9844038142ba-json.log\",\"Name\":\"/sa-oom-slice-deadbeef\",\"RestartCount\":0,\"Driver\":\"overlayfs\",\"Platform\":\"linux\",\"MountLabel\":\"\",\"ProcessLabel\":\"\",\"AppArmorProfile\":\"\",\"ExecIDs\":null,\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-_wbhri9w:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-_wbhri9w\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-qdt0zhb0/cid\",\"LogConfig\":{\"Type\":\"json-file\",\"Config\":{}},\"NetworkMode\":\"bridge\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"private\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"private\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":67108864,\"Runtime\":\"runc\",\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":34359738368,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":68719476736,\"MemorySwappiness\":null,\"OomKillDisable\":null,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":[\"/proc/acpi\",\"/proc/asound\",\"/proc/interrupts\",\"/proc/kcore\",\"/proc/keys\",\"/proc/latency_stats\",\"/proc/sched_debug\",\"/proc/scsi\",\"/proc/timer_list\",\"/proc/timer_stats\",\"/sys/devices/virtual/powercap\",\"/sys/firmware\"],\"ReadonlyPaths\":[\"/proc/bus\",\"/proc/fs\",\"/proc/irq\",\"/proc/sys\",\"/proc/sysrq-trigger\"]},\"Storage\":{\"RootFS\":{\"Snapshot\":{\"Name\":\"overlayfs\"}}},\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-_wbhri9w\",\"Destination\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-_wbhri9w\",\"Mode\":\"\",\"RW\":true,\"Propagation\":\"rprivate\"}],\"Config\":{\"Hostname\":\"df118cb328e5\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-_wbhri9w/sa-oom\",\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"],\"Cmd\":[\"sh\",\"-c\",\"sleep 60\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-_wbhri9w/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":null,\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-_wbhri9w/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:04.358822+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"}},\"NetworkSettings\":{\"SandboxID\":\"65580ac40f833f9a259fd22222440a7e7d7fde83cf5fc9d9790cf3b00905236f\",\"SandboxKey\":\"/var/run/docker/netns/65580ac40f83\",\"Ports\":{},\"Networks\":{\"bridge\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"355fcd3014597a3c84bd6362ffa526c0a6a2a6f06c33fe844c3ec60c62d8e3ac\",\"EndpointID\":\"516ceaa0fb2d07dbe15988f113e60393fd2c371f9070ac606a038c1787cb8e6c\",\"Gateway\":\"172.18.0.1\",\"IPAddress\":\"172.18.0.2\",\"MacAddress\":\"ca:22:5a:3a:92:3a\",\"IPPrefixLen\":16,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}},\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}}}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 404,
+     "head": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nContent-Length: 55\r\n\r\n",
+     "body": {
+      "text": "{\"message\":\"No such container: sa-oom-slice-deadbeef\"}\n"
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/images/sa-oom-slice-deadbeef/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 404,
+     "head": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nContent-Length: 58\r\n\r\n",
+     "body": {
+      "text": "{\"message\":\"No such image: sa-oom-slice-deadbeef:latest\"}\n"
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/networks/sa-oom-slice-deadbeef",
+     "request_body": {
+      "text": ""
+     },
+     "status": 404,
+     "head": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nContent-Length: 54\r\n\r\n",
+     "body": {
+      "text": "{\"message\":\"network sa-oom-slice-deadbeef not found\"}\n"
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/volumes/sa-oom-slice-deadbeef",
+     "request_body": {
+      "text": ""
+     },
+     "status": 404,
+     "head": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nContent-Length: 56\r\n\r\n",
+     "body": {
+      "text": "{\"message\":\"get sa-oom-slice-deadbeef: no such volume\"}\n"
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/info",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "27dd\r\n{\"ID\":\"95ea0603-31b2-428a-9182-f24be2085ac2\",\"Containers\":0,\"ContainersRunning\":0,\"ContainersPaused\":0,\"ContainersStopped\":0,\"Images\":1,\"Driver\":\"overlayfs\",\"DriverStatus\":[[\"driver-type\",\"io.containerd.snapshotter.v1\"]],\"Plugins\":{\"Volume\":[\"local\"],\"Network\":[\"bridge\",\"host\",\"ipvlan\",\"macvlan\",\"null\",\"overlay\"],\"Authorization\":null,\"Log\":[\"awslogs\",\"fluentd\",\"gcplogs\",\"gelf\",\"journald\",\"json-file\",\"local\",\"splunk\",\"syslog\"]},\"MemoryLimit\":true,\"SwapLimit\":true,\"CpuCfsPeriod\":true,\"CpuCfsQuota\":true,\"CPUShares\":true,\"CPUSet\":true,\"PidsLimit\":true,\"IPv4Forwarding\":true,\"Debug\":false,\"NFd\":37,\"OomKillDisable\":false,\"NGoroutines\":85,\"SystemTime\":\"2026-11-25T14:40:04.715836584Z\",\"LoggingDriver\":\"json-file\",\"CgroupDriver\":\"cgroupfs\",\"CgroupVersion\":\"2\",\"NEventsListener\":0,\"KernelVersion\":\"6.12.76-linuxkit\",\"OperatingSystem\":\"Alpine Linux v3.24 (containerized)\",\"OSVersion\":\"3.24.4\",\"OSType\":\"linux\",\"Architecture\":\"aarch64\",\"IndexServerAddress\":\"https://index.docker.io/v1/\",\"RegistryConfig\":{\"InsecureRegistryCIDRs\":[\"127.0.0.0/8\",\"::1/128\"],\"IndexConfigs\":{\"docker.io\":{\"Name\":\"docker.io\",\"Mirrors\":[],\"Secure\":true,\"Official\":true}},\"Mirrors\":[]},\"NCPU\":8,\"MemTotal\":8321994752,\"GenericResources\":null,\"DockerRootDir\":\"/var/lib/docker\",\"HttpProxy\":\"\",\"HttpsProxy\":\"\",\"NoProxy\":\"\",\"Name\":\"d16086911545\",\"Labels\":[],\"ExperimentalBuild\":false,\"ServerVersion\":\"29.10.0\",\"Runtimes\":{\"io.containerd.runc.v2\":{\"path\":\"runc\",\"status\":{\"org.opencontainers.runtime-spec.features\":\"{\\\"ociVersionMin\\\":\\\"1.0.0\\\",\\\"ociVersionMax\\\":\\\"1.3.0\\\",\\\"hooks\\\":[\\\"prestart\\\",\\\"createRuntime\\\",\\\"createContainer\\\",\\\"startContainer\\\",\\\"poststart\\\",\\\"poststop\\\"],\\\"mountOptions\\\":[\\\"async\\\",\\\"atime\\\",\\\"bind\\\",\\\"defaults\\\",\\\"dev\\\",\\\"diratime\\\",\\\"dirsync\\\",\\\"exec\\\",\\\"iversion\\\",\\\"lazytime\\\",\\\"loud\\\",\\\"mand\\\",\\\"noatime\\\",\\\"nodev\\\",\\\"nodiratime\\\",\\\"noexec\\\",\\\"noiversion\\\",\\\"nolazytime\\\",\\\"nomand\\\",\\\"norelatime\\\",\\\"nostrictatime\\\",\\\"nosuid\\\",\\\"nosymfollow\\\",\\\"private\\\",\\\"ratime\\\",\\\"rbind\\\",\\\"rdev\\\",\\\"rdiratime\\\",\\\"relatime\\\",\\\"remount\\\",\\\"rexec\\\",\\\"rnoatime\\\",\\\"rnodev\\\",\\\"rnodiratime\\\",\\\"rnoexec\\\",\\\"rnorelatime\\\",\\\"rnostrictatime\\\",\\\"rnosuid\\\",\\\"rnosymfollow\\\",\\\"ro\\\",\\\"rprivate\\\",\\\"rrelatime\\\",\\\"rro\\\",\\\"rrw\\\",\\\"rshared\\\",\\\"rslave\\\",\\\"rstrictatime\\\",\\\"rsuid\\\",\\\"rsymfollow\\\",\\\"runbindable\\\",\\\"rw\\\",\\\"shared\\\",\\\"silent\\\",\\\"slave\\\",\\\"strictatime\\\",\\\"suid\\\",\\\"symfollow\\\",\\\"sync\\\",\\\"tmpcopyup\\\",\\\"unbindable\\\"],\\\"linux\\\":{\\\"namespaces\\\":[\\\"cgroup\\\",\\\"ipc\\\",\\\"mount\\\",\\\"network\\\",\\\"pid\\\",\\\"time\\\",\\\"user\\\",\\\"uts\\\"],\\\"capabilities\\\":[\\\"CAP_CHOWN\\\",\\\"CAP_DAC_OVERRIDE\\\",\\\"CAP_DAC_READ_SEARCH\\\",\\\"CAP_FOWNER\\\",\\\"CAP_FSETID\\\",\\\"CAP_KILL\\\",\\\"CAP_SETGID\\\",\\\"CAP_SETUID\\\",\\\"CAP_SETPCAP\\\",\\\"CAP_LINUX_IMMUTABLE\\\",\\\"CAP_NET_BIND_SERVICE\\\",\\\"CAP_NET_BROADCAST\\\",\\\"CAP_NET_ADMIN\\\",\\\"CAP_NET_RAW\\\",\\\"CAP_IPC_LOCK\\\",\\\"CAP_IPC_OWNER\\\",\\\"CAP_SYS_MODULE\\\",\\\"CAP_SYS_RAWIO\\\",\\\"CAP_SYS_CHROOT\\\",\\\"CAP_SYS_PTRACE\\\",\\\"CAP_SYS_PACCT\\\",\\\"CAP_SYS_ADMIN\\\",\\\"CAP_SYS_BOOT\\\",\\\"CAP_SYS_NICE\\\",\\\"CAP_SYS_RESOURCE\\\",\\\"CAP_SYS_TIME\\\",\\\"CAP_SYS_TTY_CONFIG\\\",\\\"CAP_MKNOD\\\",\\\"CAP_LEASE\\\",\\\"CAP_AUDIT_WRITE\\\",\\\"CAP_AUDIT_CONTROL\\\",\\\"CAP_SETFCAP\\\",\\\"CAP_MAC_OVERRIDE\\\",\\\"CAP_MAC_ADMIN\\\",\\\"CAP_SYSLOG\\\",\\\"CAP_WAKE_ALARM\\\",\\\"CAP_BLOCK_SUSPEND\\\",\\\"CAP_AUDIT_READ\\\",\\\"CAP_PERFMON\\\",\\\"CAP_BPF\\\",\\\"CAP_CHECKPOINT_RESTORE\\\"],\\\"cgroup\\\":{\\\"v1\\\":true,\\\"v2\\\":true,\\\"systemd\\\":true,\\\"systemdUser\\\":true,\\\"rdma\\\":true},\\\"seccomp\\\":{\\\"enabled\\\":true,\\\"actions\\\":[\\\"SCMP_ACT_ALLOW\\\",\\\"SCMP_ACT_ERRNO\\\",\\\"SCMP_ACT_KILL\\\",\\\"SCMP_ACT_KILL_PROCESS\\\",\\\"SCMP_ACT_KILL_THREAD\\\",\\\"SCMP_ACT_LOG\\\",\\\"SCMP_ACT_NOTIFY\\\",\\\"SCMP_ACT_TRACE\\\",\\\"SCMP_ACT_TRAP\\\"],\\\"operators\\\":[\\\"SCMP_CMP_EQ\\\",\\\"SCMP_CMP_GE\\\",\\\"SCMP_CMP_GT\\\",\\\"SCMP_CMP_LE\\\",\\\"SCMP_CMP_LT\\\",\\\"SCMP_CMP_MASKED_EQ\\\",\\\"SCMP_CMP_NE\\\"],\\\"archs\\\":[\\\"SCMP_ARCH_AARCH64\\\",\\\"SCMP_ARCH_ARM\\\",\\\"SCMP_ARCH_LOONGARCH64\\\",\\\"SCMP_ARCH_MIPS\\\",\\\"SCMP_ARCH_MIPS64\\\",\\\"SCMP_ARCH_MIPS64N32\\\",\\\"SCMP_ARCH_MIPSEL\\\",\\\"SCMP_ARCH_MIPSEL64\\\",\\\"SCMP_ARCH_MIPSEL64N32\\\",\\\"SCMP_ARCH_PPC\\\",\\\"SCMP_ARCH_PPC64\\\",\\\"SCMP_ARCH_PPC64LE\\\",\\\"SCMP_ARCH_RISCV64\\\",\\\"SCMP_ARCH_S390\\\",\\\"SCMP_ARCH_S390X\\\",\\\"SCMP_ARCH_X32\\\",\\\"SCMP_ARCH_X86\\\",\\\"SCMP_ARCH_X86_64\\\"],\\\"knownFlags\\\":[\\\"SECCOMP_FILTER_FLAG_TSYNC\\\",\\\"SECCOMP_FILTER_FLAG_SPEC_ALLOW\\\",\\\"SECCOMP_FILTER_FLAG_LOG\\\",\\\"SECCOMP_FILTER_FLAG_WAIT_KILLABLE_RECV\\\"],\\\"supportedFlags\\\":[\\\"SECCOMP_FILTER_FLAG_TSYNC\\\",\\\"SECCOMP_FILTER_FLAG_SPEC_ALLOW\\\",\\\"SECCOMP_FILTER_FLAG_LOG\\\",\\\"SECCOMP_FILTER_FLAG_WAIT_KILLABLE_RECV\\\"]},\\\"apparmor\\\":{\\\"enabled\\\":true},\\\"selinux\\\":{\\\"enabled\\\":true},\\\"intelRdt\\\":{\\\"enabled\\\":true,\\\"schemata\\\":true,\\\"monitoring\\\":true},\\\"memoryPolicy\\\":{\\\"modes\\\":[\\\"MPOL_BIND\\\",\\\"MPOL_DEFAULT\\\",\\\"MPOL_INTERLEAVE\\\",\\\"MPOL_LOCAL\\\",\\\"MPOL_PREFERRED\\\",\\\"MPOL_PREFERRED_MANY\\\",\\\"MPOL_WEIGHTED_INTERLEAVE\\\"],\\\"flags\\\":[\\\"MPOL_F_NUMA_BALANCING\\\",\\\"MPOL_F_RELATIVE_NODES\\\",\\\"MPOL_F_STATIC_NODES\\\"]},\\\"mountExtensions\\\":{\\\"idmap\\\":{\\\"enabled\\\":true}},\\\"netDevices\\\":{\\\"enabled\\\":true}},\\\"annotations\\\":{\\\"io.github.seccomp.libseccomp.version\\\":\\\"2.6.0\\\",\\\"org.opencontainers.runc.checkpoint.enabled\\\":\\\"true\\\",\\\"org.opencontainers.runc.commit\\\":\\\"v1.5.3-0-g46365c6\\\",\\\"org.opencontainers.runc.version\\\":\\\"1.5.3\\\"},\\\"potentiallyUnsafeConfigAnnotations\\\":[\\\"bundle\\\",\\\"org.systemd.property.\\\",\\\"org.criu.config\\\"]}\"}},\"runc\":{\"path\":\"runc\",\"status\":{\"org.opencontainers.runtime-spec.features\":\"{\\\"ociVersionMin\\\":\\\"1.0.0\\\",\\\"ociVersionMax\\\":\\\"1.3.0\\\",\\\"hooks\\\":[\\\"prestart\\\",\\\"createRuntime\\\",\\\"createContainer\\\",\\\"startContainer\\\",\\\"poststart\\\",\\\"poststop\\\"],\\\"mountOptions\\\":[\\\"async\\\",\\\"atime\\\",\\\"bind\\\",\\\"defaults\\\",\\\"dev\\\",\\\"diratime\\\",\\\"dirsync\\\",\\\"exec\\\",\\\"iversion\\\",\\\"lazytime\\\",\\\"loud\\\",\\\"mand\\\",\\\"noatime\\\",\\\"nodev\\\",\\\"nodiratime\\\",\\\"noexec\\\",\\\"noiversion\\\",\\\"nolazytime\\\",\\\"nomand\\\",\\\"norelatime\\\",\\\"nostrictatime\\\",\\\"nosuid\\\",\\\"nosymfollow\\\",\\\"private\\\",\\\"ratime\\\",\\\"rbind\\\",\\\"rdev\\\",\\\"rdiratime\\\",\\\"relatime\\\",\\\"remount\\\",\\\"rexec\\\",\\\"rnoatime\\\",\\\"rnodev\\\",\\\"rnodiratime\\\",\\\"rnoexec\\\",\\\"rnorelatime\\\",\\\"rnostrictatime\\\",\\\"rnosuid\\\",\\\"rnosymfollow\\\",\\\"ro\\\",\\\"rprivate\\\",\\\"rrelatime\\\",\\\"rro\\\",\\\"rrw\\\",\\\"rshared\\\",\\\"rslave\\\",\\\"rstrictatime\\\",\\\"rsuid\\\",\\\"rsymfollow\\\",\\\"runbindable\\\",\\\"rw\\\",\\\"shared\\\",\\\"silent\\\",\\\"slave\\\",\\\"strictatime\\\",\\\"suid\\\",\\\"symfollow\\\",\\\"sync\\\",\\\"tmpcopyup\\\",\\\"unbindable\\\"],\\\"linux\\\":{\\\"namespaces\\\":[\\\"cgroup\\\",\\\"ipc\\\",\\\"mount\\\",\\\"network\\\",\\\"pid\\\",\\\"time\\\",\\\"user\\\",\\\"uts\\\"],\\\"capabilities\\\":[\\\"CAP_CHOWN\\\",\\\"CAP_DAC_OVERRIDE\\\",\\\"CAP_DAC_READ_SEARCH\\\",\\\"CAP_FOWNER\\\",\\\"CAP_FSETID\\\",\\\"CAP_KILL\\\",\\\"CAP_SETGID\\\",\\\"CAP_SETUID\\\",\\\"CAP_SETPCAP\\\",\\\"CAP_LINUX_IMMUTABLE\\\",\\\"CAP_NET_BIND_SERVICE\\\",\\\"CAP_NET_BROADCAST\\\",\\\"CAP_NET_ADMIN\\\",\\\"CAP_NET_RAW\\\",\\\"CAP_IPC_LOCK\\\",\\\"CAP_IPC_OWNER\\\",\\\"CAP_SYS_MODULE\\\",\\\"CAP_SYS_RAWIO\\\",\\\"CAP_SYS_CHROOT\\\",\\\"CAP_SYS_PTRACE\\\",\\\"CAP_SYS_PACCT\\\",\\\"CAP_SYS_ADMIN\\\",\\\"CAP_SYS_BOOT\\\",\\\"CAP_SYS_NICE\\\",\\\"CAP_SYS_RESOURCE\\\",\\\"CAP_SYS_TIME\\\",\\\"CAP_SYS_TTY_CONFIG\\\",\\\"CAP_MKNOD\\\",\\\"CAP_LEASE\\\",\\\"CAP_AUDIT_WRITE\\\",\\\"CAP_AUDIT_CONTROL\\\",\\\"CAP_SETFCAP\\\",\\\"CAP_MAC_OVERRIDE\\\",\\\"CAP_MAC_ADMIN\\\",\\\"CAP_SYSLOG\\\",\\\"CAP_WAKE_ALARM\\\",\\\"CAP_BLOCK_SUSPEND\\\",\\\"CAP_AUDIT_READ\\\",\\\"CAP_PERFMON\\\",\\\"CAP_BPF\\\",\\\"CAP_CHECKPOINT_RESTORE\\\"],\\\"cgroup\\\":{\\\"v1\\\":true,\\\"v2\\\":true,\\\"systemd\\\":true,\\\"systemdUser\\\":true,\\\"rdma\\\":true},\\\"seccomp\\\":{\\\"enabled\\\":true,\\\"actions\\\":[\\\"SCMP_ACT_ALLOW\\\",\\\"SCMP_ACT_ERRNO\\\",\\\"SCMP_ACT_KILL\\\",\\\"SCMP_ACT_KILL_PROCESS\\\",\\\"SCMP_ACT_KILL_THREAD\\\",\\\"SCMP_ACT_LOG\\\",\\\"SCMP_ACT_NOTIFY\\\",\\\"SCMP_ACT_TRACE\\\",\\\"SCMP_ACT_TRAP\\\"],\\\"operators\\\":[\\\"SCMP_CMP_EQ\\\",\\\"SCMP_CMP_GE\\\",\\\"SCMP_CMP_GT\\\",\\\"SCMP_CMP_LE\\\",\\\"SCMP_CMP_LT\\\",\\\"SCMP_CMP_MASKED_EQ\\\",\\\"SCMP_CMP_NE\\\"],\\\"archs\\\":[\\\"SCMP_ARCH_AARCH64\\\",\\\"SCMP_ARCH_ARM\\\",\\\"SCMP_ARCH_LOONGARCH64\\\",\\\"SCMP_ARCH_MIPS\\\",\\\"SCMP_ARCH_MIPS64\\\",\\\"SCMP_ARCH_MIPS64N32\\\",\\\"SCMP_ARCH_MIPSEL\\\",\\\"SCMP_ARCH_MIPSEL64\\\",\\\"SCMP_ARCH_MIPSEL64N32\\\",\\\"SCMP_ARCH_PPC\\\",\\\"SCMP_ARCH_PPC64\\\",\\\"SCMP_ARCH_PPC64LE\\\",\\\"SCMP_ARCH_RISCV64\\\",\\\"SCMP_ARCH_S390\\\",\\\"SCMP_ARCH_S390X\\\",\\\"SCMP_ARCH_X32\\\",\\\"SCMP_ARCH_X86\\\",\\\"SCMP_ARCH_X86_64\\\"],\\\"knownFlags\\\":[\\\"SECCOMP_FILTER_FLAG_TSYNC\\\",\\\"SECCOMP_FILTER_FLAG_SPEC_ALLOW\\\",\\\"SECCOMP_FILTER_FLAG_LOG\\\",\\\"SECCOMP_FILTER_FLAG_WAIT_KILLABLE_RECV\\\"],\\\"supportedFlags\\\":[\\\"SECCOMP_FILTER_FLAG_TSYNC\\\",\\\"SECCOMP_FILTER_FLAG_SPEC_ALLOW\\\",\\\"SECCOMP_FILTER_FLAG_LOG\\\",\\\"SECCOMP_FILTER_FLAG_WAIT_KILLABLE_RECV\\\"]},\\\"apparmor\\\":{\\\"enabled\\\":true},\\\"selinux\\\":{\\\"enabled\\\":true},\\\"intelRdt\\\":{\\\"enabled\\\":true,\\\"schemata\\\":true,\\\"monitoring\\\":true},\\\"memoryPolicy\\\":{\\\"modes\\\":[\\\"MPOL_BIND\\\",\\\"MPOL_DEFAULT\\\",\\\"MPOL_INTERLEAVE\\\",\\\"MPOL_LOCAL\\\",\\\"MPOL_PREFERRED\\\",\\\"MPOL_PREFERRED_MANY\\\",\\\"MPOL_WEIGHTED_INTERLEAVE\\\"],\\\"flags\\\":[\\\"MPOL_F_NUMA_BALANCING\\\",\\\"MPOL_F_RELATIVE_NODES\\\",\\\"MPOL_F_STATIC_NODES\\\"]},\\\"mountExtensions\\\":{\\\"idmap\\\":{\\\"enabled\\\":true}},\\\"netDevices\\\":{\\\"enabled\\\":true}},\\\"annotations\\\":{\\\"io.github.seccomp.libseccomp.version\\\":\\\"2.6.0\\\",\\\"org.opencontainers.runc.checkpoint.enabled\\\":\\\"true\\\",\\\"org.opencontainers.runc.commit\\\":\\\"v1.5.3-0-g46365c6\\\",\\\"org.opencontainers.runc.version\\\":\\\"1.5.3\\\"},\\\"potentiallyUnsafeConfigAnnotations\\\":[\\\"bundle\\\",\\\"org.systemd.property.\\\",\\\"org.criu.config\\\"]}\"}}},\"DefaultRuntime\":\"runc\",\"Swarm\":{\"NodeID\":\"\",\"NodeAddr\":\"\",\"LocalNodeState\":\"inactive\",\"ControlAvailable\":false,\"Error\":\"\",\"RemoteManagers\":null},\"LiveRestoreEnabled\":false,\"Isolation\":\"\",\"InitBinary\":\"docker-init\",\"ContainerdCommit\":{\"ID\":\"\"},\"RuncCommit\":{\"ID\":\"v1.5.3-0-g46365c6\"},\"InitCommit\":{\"ID\":\"de40ad0\"},\"SecurityOptions\":[\"name=seccomp,profile=builtin\",\"name=cgroupns\"],\"FirewallBackend\":{\"Driver\":\"iptables\",\"Info\":[[\"EnableUserlandProxy\",\"true\"],[\"UserlandProxyPath\",\"/usr/local/bin/docker-proxy\"]]},\"CDISpecDirs\":[\"/etc/cdi\",\"/var/run/cdi\"],\"Containerd\":{\"Address\":\"/var/run/docker/containerd/containerd.sock\",\"Namespaces\":{\"Containers\":\"moby\",\"Plugins\":\"plugins.moby\"}},\"Warnings\":[\"[DEPRECATION NOTICE]: API is accessible on http://0.0.0.0:2375 without encryption.\\n         Access to the remote API is equivalent to root access on the host. Refer\\n         to the 'Docker daemon attack surface' section in the documentation for\\n         more information: https://docs.docker.com/go/attack-surface/\\nIn future versions this will be a hard failure preventing the daemon from starting! Learn more at: https://docs.docker.com/go/api-security/\"]}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/plugins/sa-oom-slice-deadbeef/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 404,
+     "head": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nContent-Length: 57\r\n\r\n",
+     "body": {
+      "text": "{\"message\":\"plugin \\\"sa-oom-slice-deadbeef\\\" not found\"}\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "DELETE",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef?force=1",
+     "request_body": {
+      "text": ""
+     },
+     "status": 404,
+     "head": "HTTP/1.1 404 Not Found\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nContent-Length: 55\r\n\r\n",
+     "body": {
+      "text": "{\"message\":\"No such container: sa-oom-slice-deadbeef\"}\n"
+     }
+    }
+   ]
+  },
+  "networked": {
+   "facts": {
+    "slice_exit": "SliceExit(returncode=0, oom_killed=False, reaped_at_ttl=None, expiry=None, stdout=None, stderr=None)"
+   },
+   "subst": {
+    "<tmp>": "/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr"
+   },
+   "exchanges": [
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/create?name=sa-oom-slice-deadbeef",
+     "request_body": {
+      "text": "{\"Hostname\":\"\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr/sa-oom\",\"DATABASE_URL=postgresql://u:p@postgres:5432/d?sslmode=disable\"],\"Cmd\":[\"true\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":{},\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:04.750472+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"},\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-4e8b66zo/cid\",\"LogConfig\":{\"Type\":\"\",\"Config\":{}},\"NetworkMode\":\"sa-oom-net\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"\",\"Dns\":null,\"DnsOptions\":[\"single-request-reopen\"],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":0,\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":34359738368,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":0,\"MemorySwappiness\":-1,\"OomKillDisable\":false,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":null,\"ReadonlyPaths\":null},\"NetworkingConfig\":{\"EndpointsConfig\":{}}}"
+     },
+     "status": 201,
+     "head": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nContent-Length: 88\r\n\r\n",
+     "body": {
+      "text": "{\"Id\":\"d9698289285e46682a4c3d1a4fce7fa171b36ae5fc1d08e5fd0e2e54b9f28677\",\"Warnings\":[]}\n"
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/d9698289285e46682a4c3d1a4fce7fa171b36ae5fc1d08e5fd0e2e54b9f28677/attach?stderr=1&stdout=1&stream=1",
+     "request_body": {
+      "text": ""
+     },
+     "status": 101,
+     "head": "HTTP/1.1 101 UPGRADED\r\nContent-Type: application/vnd.docker.multiplexed-stream\r\nConnection: Upgrade\r\nUpgrade: tcp\r\n\r\n",
+     "body": {
+      "text": ""
+     },
+     "closes": true
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/d9698289285e46682a4c3d1a4fce7fa171b36ae5fc1d08e5fd0e2e54b9f28677/wait?condition=next-exit",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "11\r\n{\"StatusCode\":0}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/d9698289285e46682a4c3d1a4fce7fa171b36ae5fc1d08e5fd0e2e54b9f28677/start",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "1626\r\n{\"Id\":\"d9698289285e46682a4c3d1a4fce7fa171b36ae5fc1d08e5fd0e2e54b9f28677\",\"Created\":\"2026-11-25T14:40:04.773820792Z\",\"Path\":\"true\",\"Args\":[\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"State\":{\"Status\":\"running\",\"Running\":true,\"Paused\":false,\"Restarting\":false,\"OOMKilled\":false,\"Dead\":false,\"Pid\":657,\"ExitCode\":0,\"Error\":\"\",\"StartedAt\":\"2026-11-25T14:40:04.790999667Z\",\"FinishedAt\":\"0001-01-01T00:00:00Z\"},\"Image\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ResolvConfPath\":\"/var/lib/docker/containers/d9698289285e46682a4c3d1a4fce7fa171b36ae5fc1d08e5fd0e2e54b9f28677/resolv.conf\",\"HostnamePath\":\"/var/lib/docker/containers/d9698289285e46682a4c3d1a4fce7fa171b36ae5fc1d08e5fd0e2e54b9f28677/hostname\",\"HostsPath\":\"/var/lib/docker/containers/d9698289285e46682a4c3d1a4fce7fa171b36ae5fc1d08e5fd0e2e54b9f28677/hosts\",\"LogPath\":\"/var/lib/docker/containers/d9698289285e46682a4c3d1a4fce7fa171b36ae5fc1d08e5fd0e2e54b9f28677/d9698289285e46682a4c3d1a4fce7fa171b36ae5fc1d08e5fd0e2e54b9f28677-json.log\",\"Name\":\"/sa-oom-slice-deadbeef\",\"RestartCount\":0,\"Driver\":\"overlayfs\",\"Platform\":\"linux\",\"MountLabel\":\"\",\"ProcessLabel\":\"\",\"AppArmorProfile\":\"\",\"ExecIDs\":null,\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-4e8b66zo/cid\",\"LogConfig\":{\"Type\":\"json-file\",\"Config\":{}},\"NetworkMode\":\"sa-oom-net\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"private\",\"Dns\":null,\"DnsOptions\":[\"single-request-reopen\"],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"private\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":67108864,\"Runtime\":\"runc\",\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":34359738368,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":68719476736,\"MemorySwappiness\":null,\"OomKillDisable\":null,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":[\"/proc/acpi\",\"/proc/asound\",\"/proc/interrupts\",\"/proc/kcore\",\"/proc/keys\",\"/proc/latency_stats\",\"/proc/sched_debug\",\"/proc/scsi\",\"/proc/timer_list\",\"/proc/timer_stats\",\"/sys/devices/virtual/powercap\",\"/sys/firmware\"],\"ReadonlyPaths\":[\"/proc/bus\",\"/proc/fs\",\"/proc/irq\",\"/proc/sys\",\"/proc/sysrq-trigger\"]},\"Storage\":{\"RootFS\":{\"Snapshot\":{\"Name\":\"overlayfs\"}}},\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr\",\"Destination\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr\",\"Mode\":\"\",\"RW\":true,\"Propagation\":\"rprivate\"}],\"Config\":{\"Hostname\":\"d9698289285e\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr/sa-oom\",\"DATABASE_URL=postgresql://u:p@postgres:5432/d?sslmode=disable\",\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"],\"Cmd\":[\"true\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":null,\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:04.750472+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"}},\"NetworkSettings\":{\"SandboxID\":\"8f987a1ac91d22ea1dd26b20e0c1fe289a5e1a1a4fc289096b9dec6930f94ec2\",\"SandboxKey\":\"/var/run/docker/netns/8f987a1ac91d\",\"Ports\":{},\"Networks\":{\"sa-oom-net\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"abc1e5a54006b2d62f3264e739c7cdbef01e34e8a401f808928460b903ba11c2\",\"EndpointID\":\"9bf1b1a71dfa20d1fda5fcb3152841b4da483ac74adceb71f27d0016a5ee1f14\",\"Gateway\":\"172.19.0.1\",\"IPAddress\":\"172.19.0.2\",\"MacAddress\":\"be:7c:86:d2:c4:2a\",\"IPPrefixLen\":16,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":[\"sa-oom-slice-deadbeef\",\"d9698289285e\"]}}},\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}}}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "1565\r\n{\"Id\":\"d9698289285e46682a4c3d1a4fce7fa171b36ae5fc1d08e5fd0e2e54b9f28677\",\"Created\":\"2026-11-25T14:40:04.773820792Z\",\"Path\":\"true\",\"Args\":[\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"State\":{\"Status\":\"exited\",\"Running\":false,\"Paused\":false,\"Restarting\":false,\"OOMKilled\":false,\"Dead\":false,\"Pid\":0,\"ExitCode\":0,\"Error\":\"\",\"StartedAt\":\"2026-11-25T14:40:04.790999667Z\",\"FinishedAt\":\"2026-11-25T14:40:04.84985475Z\"},\"Image\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ResolvConfPath\":\"/var/lib/docker/containers/d9698289285e46682a4c3d1a4fce7fa171b36ae5fc1d08e5fd0e2e54b9f28677/resolv.conf\",\"HostnamePath\":\"/var/lib/docker/containers/d9698289285e46682a4c3d1a4fce7fa171b36ae5fc1d08e5fd0e2e54b9f28677/hostname\",\"HostsPath\":\"/var/lib/docker/containers/d9698289285e46682a4c3d1a4fce7fa171b36ae5fc1d08e5fd0e2e54b9f28677/hosts\",\"LogPath\":\"/var/lib/docker/containers/d9698289285e46682a4c3d1a4fce7fa171b36ae5fc1d08e5fd0e2e54b9f28677/d9698289285e46682a4c3d1a4fce7fa171b36ae5fc1d08e5fd0e2e54b9f28677-json.log\",\"Name\":\"/sa-oom-slice-deadbeef\",\"RestartCount\":0,\"Driver\":\"overlayfs\",\"Platform\":\"linux\",\"MountLabel\":\"\",\"ProcessLabel\":\"\",\"AppArmorProfile\":\"\",\"ExecIDs\":null,\"HostConfig\":{\"Binds\":[\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr:/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr\"],\"ContainerIDFile\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-4e8b66zo/cid\",\"LogConfig\":{\"Type\":\"json-file\",\"Config\":{}},\"NetworkMode\":\"sa-oom-net\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"private\",\"Dns\":null,\"DnsOptions\":[\"single-request-reopen\"],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"private\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":67108864,\"Runtime\":\"runc\",\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":34359738368,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":68719476736,\"MemorySwappiness\":null,\"OomKillDisable\":null,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":[\"/proc/acpi\",\"/proc/asound\",\"/proc/interrupts\",\"/proc/kcore\",\"/proc/keys\",\"/proc/latency_stats\",\"/proc/sched_debug\",\"/proc/scsi\",\"/proc/timer_list\",\"/proc/timer_stats\",\"/sys/devices/virtual/powercap\",\"/sys/firmware\"],\"ReadonlyPaths\":[\"/proc/bus\",\"/proc/fs\",\"/proc/irq\",\"/proc/sys\",\"/proc/sysrq-trigger\"]},\"Storage\":{\"RootFS\":{\"Snapshot\":{\"Name\":\"overlayfs\"}}},\"Mounts\":[{\"Type\":\"bind\",\"Source\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr\",\"Destination\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr\",\"Mode\":\"\",\"RW\":true,\"Propagation\":\"rprivate\"}],\"Config\":{\"Hostname\":\"d9698289285e\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":true,\"AttachStderr\":true,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"HOME=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr/sa-oom\",\"DATABASE_URL=postgresql://u:p@postgres:5432/d?sslmode=disable\",\"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"],\"Cmd\":[\"true\",\"--junitxml=/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr/sa-oom/.cassini-slice-deadbeefcafe1234.xml\"],\"Image\":\"sa-oom-tests\",\"Volumes\":null,\"WorkingDir\":\"/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-scenario-w1yxj_qr/sa-oom\",\"Entrypoint\":null,\"Labels\":{\"cassini.branch\":\"main\",\"cassini.expires-at\":\"2026-11-25T15:40:04.750472+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"slice\",\"cassini.run-id\":\"deadbeefcafe1234\",\"cassini.wid\":\"sa-oom\",\"cassini.worktree\":\"salesagent-oom\"}},\"NetworkSettings\":{\"SandboxID\":\"\",\"SandboxKey\":\"\",\"Ports\":{},\"Networks\":{\"sa-oom-net\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"abc1e5a54006b2d62f3264e739c7cdbef01e34e8a401f808928460b903ba11c2\",\"EndpointID\":\"\",\"Gateway\":\"\",\"IPAddress\":\"\",\"MacAddress\":\"\",\"IPPrefixLen\":0,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":[\"sa-oom-slice-deadbeef\",\"d9698289285e\"]}}},\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}}}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "DELETE",
+     "target": "/v1.54/containers/sa-oom-slice-deadbeef?force=1",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Wed, 25 Nov 2026 14:40:04 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,36 @@
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Private per-person handoff for team setup.
+cassini.credentials
+
+# Pulled back from a box run (bin/salesagent-remote-run, cassini fetch)
+test-results/
+
+# Beads / Dolt files (added by bd init) -- .beads/ is a passive, auto-maintained
+# export of the Dolt server bd talks to; it is never edited by hand and carries
+# no information not already durable in that server, so it does not belong in
+# git history (it also happened to leak local worktree paths across hundreds
+# of auto-drift commits before this line existed -- see the history rewrite
+# that purged it).
+.beads/
+.dolt/
+*.db
+.beads-credential-key
+
+# Local tooling, private deployment material and generated artifacts
+.worktrees/
+.codebase-memory/
+.claude/
+.codex/
+.perles/
+*.credentials
+.env
+.env.*
+!.env.example

@@ -1,0 +1,59 @@
+{
+  "root-storage": {
+    "FormatVersion": "aws_v1",
+    "PriceList": [
+      "{\"product\":{\"productFamily\":\"Storage\",\"attributes\":{\"maxThroughputvolume\":\"2000 MiB/s\",\"volumeType\":\"General Purpose\",\"maxIopsvolume\":\"80000\",\"usagetype\":\"EUC1-EBS:VolumeUsage.gp3\",\"locationType\":\"AWS Region\",\"maxVolumeSize\":\"64 TiB\",\"storageMedia\":\"SSD-backed\",\"ebsAzConfiguration\":\"single-az\",\"regionCode\":\"eu-central-1\",\"servicecode\":\"AmazonEC2\",\"volumeApiName\":\"gp3\",\"location\":\"EU (Frankfurt)\",\"servicename\":\"Amazon Elastic Compute Cloud\",\"operation\":\"\",\"group\":\"EBS Storage\"},\"sku\":\"43AUDFP7M3XV6YHQ\"},\"serviceCode\":\"AmazonEC2\",\"terms\":{\"OnDemand\":{\"43AUDFP7M3XV6YHQ.JRTCKXETXF\":{\"priceDimensions\":{\"43AUDFP7M3XV6YHQ.JRTCKXETXF.6YS6EN2CT7\":{\"unit\":\"GB-Mo\",\"endRange\":\"Inf\",\"description\":\"$0.0952 per GB-month of General Purpose (gp3) provisioned storage - EU (Frankfurt)\",\"appliesTo\":[],\"rateCode\":\"43AUDFP7M3XV6YHQ.JRTCKXETXF.6YS6EN2CT7\",\"beginRange\":\"0\",\"pricePerUnit\":{\"USD\":\"0.0952000000\"}}},\"sku\":\"43AUDFP7M3XV6YHQ\",\"effectiveDate\":\"2026-12-01T00:00:00Z\",\"offerTermCode\":\"JRTCKXETXF\",\"termAttributes\":{}}}},\"version\":\"20261203190139\",\"publicationDate\":\"2026-12-03T19:01:39Z\"}"
+    ],
+    "ResponseMetadata": {
+      "RequestId": "b4365e6a-ca07-42a3-a0fb-30f43f0925f3",
+      "HTTPStatusCode": 200,
+      "HTTPHeaders": {
+        "date": "Fri, 04 Dec 2026 14:26:21 GMT",
+        "content-type": "application/x-amz-json-1.1",
+        "content-length": "1265",
+        "connection": "keep-alive",
+        "x-amzn-requestid": "b4365e6a-ca07-42a3-a0fb-30f43f0925f3"
+      },
+      "MaxAttemptsReached": true,
+      "RetryAttempts": 0
+    }
+  },
+  "root-iops": {
+    "FormatVersion": "aws_v1",
+    "PriceList": [
+      "{\"product\":{\"productFamily\":\"System Operation\",\"attributes\":{\"ebsAzConfiguration\":\"single-az\",\"regionCode\":\"eu-central-1\",\"servicecode\":\"AmazonEC2\",\"provisioned\":\"Yes\",\"groupDescription\":\"IOPS\",\"usagetype\":\"EUC1-EBS:VolumeP-IOPS.gp3\",\"locationType\":\"AWS Region\",\"volumeApiName\":\"gp3\",\"location\":\"EU (Frankfurt)\",\"servicename\":\"Amazon Elastic Compute Cloud\",\"operation\":\"\",\"group\":\"EBS IOPS\"},\"sku\":\"8AGS2P58KKNUHB49\"},\"serviceCode\":\"AmazonEC2\",\"terms\":{\"OnDemand\":{\"8AGS2P58KKNUHB49.JRTCKXETXF\":{\"priceDimensions\":{\"8AGS2P58KKNUHB49.JRTCKXETXF.6YS6EN2CT7\":{\"unit\":\"IOPS-Mo\",\"endRange\":\"Inf\",\"description\":\"$0.006 per provisioned IOPS-month of gp3 - EU (Frankfurt)\",\"appliesTo\":[],\"rateCode\":\"8AGS2P58KKNUHB49.JRTCKXETXF.6YS6EN2CT7\",\"beginRange\":\"0\",\"pricePerUnit\":{\"USD\":\"0.0060000000\"}}},\"sku\":\"8AGS2P58KKNUHB49\",\"effectiveDate\":\"2026-12-01T00:00:00Z\",\"offerTermCode\":\"JRTCKXETXF\",\"termAttributes\":{}}}},\"version\":\"20261203190139\",\"publicationDate\":\"2026-12-03T19:01:39Z\"}"
+    ],
+    "ResponseMetadata": {
+      "RequestId": "d3698332-46e3-4a85-8bba-2268fa2eedee",
+      "HTTPStatusCode": 200,
+      "HTTPHeaders": {
+        "date": "Fri, 04 Dec 2026 14:26:21 GMT",
+        "content-type": "application/x-amz-json-1.1",
+        "content-length": "1140",
+        "connection": "keep-alive",
+        "x-amzn-requestid": "d3698332-46e3-4a85-8bba-2268fa2eedee"
+      },
+      "MaxAttemptsReached": true,
+      "RetryAttempts": 0
+    }
+  },
+  "root-throughput": {
+    "FormatVersion": "aws_v1",
+    "PriceList": [
+      "{\"product\":{\"productFamily\":\"Provisioned Throughput\",\"attributes\":{\"ebsAzConfiguration\":\"single-az\",\"regionCode\":\"eu-central-1\",\"servicecode\":\"AmazonEC2\",\"provisioned\":\"Yes\",\"groupDescription\":\"Charge per Provisioned mbps\",\"usagetype\":\"EUC1-EBS:VolumeP-Throughput.gp3\",\"locationType\":\"AWS Region\",\"volumeApiName\":\"gp3\",\"location\":\"EU (Frankfurt)\",\"servicename\":\"Amazon Elastic Compute Cloud\",\"operation\":\"\",\"group\":\"EBS Throughput\"},\"sku\":\"GRZF7WF5ECWS5FS2\"},\"serviceCode\":\"AmazonEC2\",\"terms\":{\"OnDemand\":{\"GRZF7WF5ECWS5FS2.JRTCKXETXF\":{\"priceDimensions\":{\"GRZF7WF5ECWS5FS2.JRTCKXETXF.6YS6EN2CT7\":{\"unit\":\"GiBps-mo\",\"endRange\":\"Inf\",\"description\":\"$0.0476 per provisioned MiBps-month of gp3 - EU (Frankfurt)\",\"appliesTo\":[],\"rateCode\":\"GRZF7WF5ECWS5FS2.JRTCKXETXF.6YS6EN2CT7\",\"beginRange\":\"0\",\"pricePerUnit\":{\"USD\":\"48.7424000000\"}}},\"sku\":\"GRZF7WF5ECWS5FS2\",\"effectiveDate\":\"2026-12-01T00:00:00Z\",\"offerTermCode\":\"JRTCKXETXF\",\"termAttributes\":{}}}},\"version\":\"20261203190139\",\"publicationDate\":\"2026-12-03T19:01:39Z\"}"
+    ],
+    "ResponseMetadata": {
+      "RequestId": "55c7f9c8-4f01-4669-ab36-20f91da4cacb",
+      "HTTPStatusCode": 200,
+      "HTTPHeaders": {
+        "date": "Fri, 04 Dec 2026 14:26:21 GMT",
+        "content-type": "application/x-amz-json-1.1",
+        "content-length": "1185",
+        "connection": "keep-alive",
+        "x-amzn-requestid": "55c7f9c8-4f01-4669-ab36-20f91da4cacb"
+      },
+      "MaxAttemptsReached": true,
+      "RetryAttempts": 0
+    }
+  }
+}

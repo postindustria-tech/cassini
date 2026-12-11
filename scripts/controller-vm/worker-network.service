@@ -1,0 +1,8 @@
+[Unit]
+Description=Refresh Cassini fleet worker SSH egress
+After=tailscaled.service cassini-controller-firewall.service
+Requires=cassini-controller-firewall.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cassini-worker-network

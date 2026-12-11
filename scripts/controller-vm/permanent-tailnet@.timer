@@ -1,0 +1,11 @@
+[Unit]
+Description=Retry fleet tailnet authentication for permanent Cassini worker %i
+
+[Timer]
+OnBootSec=15s
+OnUnitInactiveSec=60s
+AccuracySec=5s
+Unit=permanent-tailnet@%i.service
+
+[Install]
+WantedBy=timers.target

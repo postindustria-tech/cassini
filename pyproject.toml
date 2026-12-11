@@ -1,0 +1,224 @@
+[project]
+name = "cassini"
+version = "0.2.10"
+description = "Dispatch, monitor, and archive test runs across a remote worker fleet"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+readme = "README.md"
+
+# 3.11 for tomllib, which reads the per-repo profile. The alternative was a
+# tomli dependency to preserve a floor nothing exercises: the box image is
+# python:3.12-slim and this repo's venv is 3.12. A dependency taken to avoid a
+# version bump that costs nothing is the worse trade.
+requires-python = ">=3.11"
+dependencies = [
+    "typer>=0.12",
+    # docker-py and fabric REMOVED. docker-py was the wrong tool for a remote
+    # daemon: chatty by design (an inspect per container) and pooling a
+    # connection per request, which measured 4.57s against 0.46s for the same
+    # work over one ssh and exhausted the descriptor table until `cassini top`
+    # died with OSError(24). fabric never had a caller after that rewrite --
+    # everything talks to docker through daemon.Observer/Mutator and run_remote,
+    # and the box does the aggregating.
+    # Present transitively via typer; declared because P3 imports it DIRECTLY.
+    # Relying on a transitive dep is the same disease one level down.
+    "rich>=13.8",
+    # `cassini stats` (cassini-03k.41's scope note): the framework layer this
+    # epic's own audit named as the next layer of the toolkit already in use
+    # (same authors as rich) — reactive widgets and framework-owned refresh
+    # scheduling instead of a hand-timed sleep loop. `cassini top` itself is
+    # untouched; this is a new, separate command.
+    "textual>=0.60",
+    # The official Hetzner Cloud SDK, for the fleet's temporary servers
+    # (docs/fleet-design.md, cassini-9rx5.3). Pinned exactly: every call
+    # cassini/fleet/hetzner.py makes is checked against this version's
+    # source, and only that module may import it
+    # (tests/test_import_boundaries.py).
+    "hcloud==2.27.0",
+    # The AWS SDK, for the fleet's EC2 servers (cassini-9rx5.15). Pinned
+    # exactly for the same reason as hcloud: every call cassini/fleet/aws.py
+    # makes is checked against this version's botocore service model, and
+    # only that module may import boto3 or botocore
+    # (tests/test_import_boundaries.py).
+    "boto3==1.44.18",
+]
+
+[project.urls]
+Repository = "https://github.com/postindustria-tech/cassini"
+Issues = "https://github.com/postindustria-tech/cassini/issues"
+
+[project.scripts]
+cassini = "cassini.main:app"
+# One name. The alias was dropped deliberately: keeping `saci` installable keeps
+# the old name alive in exactly the places that decide which binary runs, and
+# the rename is settled. A user who wants the old spelling can symlink it.
+# sa-top is NOT a console script any more. It is bin/sa-top, a shim that warns
+# and proxies to `cassini top` — one implementation, with the old name kept
+# alive only as a signpost. Same for bin/saci.
+# Runs INSIDE the supervisor container; see Dockerfile.supervisor.
+cassini-supervisor = "cassini.supervisor:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cassini"]
+# Dockerfile.supervisor is not part of the `cassini` package -- `packages`
+# above never walks it -- but `_assert_image_matches_source()` (lifecycle.py)
+# needs it at the install root to self-heal a stale supervisor image, even
+# from a non-editable `uv tool install` wheel (cassini-4ykl's settled install
+# method). force-include's VALUE is the wheel's own archive path (verified
+# against hatchling's builders/plugin/interface.py: recurse_forced_files()
+# passes it straight through as the distribution path, with none of
+# `packages`' package-directory prefixing) -- a wheel's top-level entries
+# extract directly into site-packages on install, landing this exactly where
+# lifecycle.py's existing, unmodified `Path(__file__).resolve().parent.parent`
+# lookup already expects it: one level above the installed `cassini/`
+# directory. Without this, cassini-iux8: every wheel install refuses,
+# permanently, the first time its own source drifts from the image it built.
+#
+# force-include is UNCONDITIONAL -- the build hard-fails if the source is
+# missing -- which matters because Dockerfile.supervisor's own recipe also
+# runs `pip install .` against this same pyproject.toml, from a build context
+# that (before this fix) had no reason to contain the Dockerfile that built
+# it. Dockerfile.supervisor now `COPY`s itself in alongside pyproject.toml/
+# README.md/cassini/ for exactly that reason -- see its own comment there.
+[tool.hatch.build.targets.wheel.force-include]
+"Dockerfile.supervisor" = "Dockerfile.supervisor"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.3.0",
+    "mypy>=1.8.0",
+    "pytest>=8.0",
+    # textual's App.run_test() (cassini stats' rendering tests) is an async
+    # context manager — driving it headless needs an async test runner.
+    "pytest-asyncio>=0.24",
+    "pytest-xdist>=3.8.0",
+    # Every `make test`/`test-fast` run profiles Python CPU (pyinstrument) and
+    # memory (stdlib tracemalloc) in-process (tests/profiling_plugin.py,
+    # cassini-4xff); PROFILE=0 turns it off.
+    "pyinstrument>=5.1",
+    # The per-service boto3 stubs (the types-boto3 family, cassini-2i57.18):
+    # cassini/fleet/aws.py imports them only under TYPE_CHECKING, so the
+    # typecheck gate checks every EC2 and SSM call against the service
+    # model. EC2 1.44.16 includes the Multi-AZ volume model used by boto3
+    # 1.44.18. SSM keeps its unchanged 1.44.8 service-model pin.
+    "mypy-boto3-ec2==1.44.16",
+    "mypy-boto3-ssm==1.44.8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+# Runs BY DEFAULT — `make quality` is a bare `pytest` and deselects nothing. The
+# marker exists to name the cost (one live daemon round trip), not to hide it: a
+# suite that only checks docker when someone remembers to ask is the suite that
+# let every defect on 2026-08-13 through.
+markers = [
+    "serial: real process/socket deadline acceptance; runs serially with normal network and fixture guards",
+    "capture: re-issues a real command against a live Docker daemon",
+    # Same philosophy as capture: runs BY DEFAULT (skipped only when tmux
+    # itself is absent, tests/tmux_harness.py's own requires_tmux guard) —
+    # a TUI's real acceptance is that it renders in a real terminal, and a
+    # suite that only checks that when someone remembers to ask is the
+    # suite that let cassini-03k.41's own migration stall on "unverifiable".
+    "tui: drives a real terminal via tmux",
+    # Explicit opt-in for the rare fast-batch test that genuinely needs a real
+    # run_remote() round trip. Everything else in the fast batch is blocked
+    # from the network by tests/conftest.py's autouse guard (cassini-ufr) --
+    # a test reaching worker-vm by accident is not "integration coverage",
+    # it is the fast batch's speed and determinism silently bet on a box this
+    # machine does not control. The guard refuses the docker CLI's own ssh hop
+    # too, to an ssh:// daemon or a builder on an ssh context, and fails the
+    # test that made it (cassini-2i57.33). Even opted in, every ssh is bounded
+    # and a host that does not answer skips the test, naming it
+    # (cassini-2i57.21).
+    "network: allowed to reach run_remote() in the fast (not capture/tui) batch, bounded; a dark host skips",
+    # The one fast-batch class that exercises lifecycle.purge_stale_data()
+    # itself, against a refused connection (and one fake daemon._cli, cassini-5zqh).
+    # Every other fast-batch test gets
+    # tests/conftest.py's stub, because the real purge reaches this machine's
+    # Docker daemon and removed every sa-* image on it (cassini-59al).
+    "real_purge: uses the real lifecycle.purge_stale_data (against no daemon, or a fake daemon._cli)",
+    # cassini-i9ec: 'capture' had come to mean two different costs at once --
+    # a test that shells out to its OWN fake docker on tmp_path/PATH (zero
+    # shared-resource cost, safe from any worktree, safe to parallelize) and
+    # a test that genuinely needs THIS machine's one real daemon. Conflating
+    # them hid the first kind from every executor's own fast done-bar for no
+    # reason: tests/test_poll_census.py caught this asleep at the switch --
+    # mutating state.py's own census-mismatch guard left `make quality-fast`
+    # green, because the one test that would have caught it never ran there.
+    # `fakedocker` names the hermetic half explicitly so it can run BY
+    # DEFAULT, same philosophy as capture/tui above.
+    "fakedocker: shells out to its own fake docker on PATH -- no real/shared daemon reached, runs in the fast batch",
+    # The other half of the same split: genuinely needs the shared real
+    # daemon this machine owns. Functionally the same exclusion `capture`
+    # already gives (see Makefile) -- named separately so a file that is
+    # ONLY dind-dependent, with no OTHER reason to carry `capture`, has a
+    # marker that says so honestly instead of borrowing an unrelated name.
+    "dind: genuinely needs a real, shared Docker-in-Docker daemon -- stays excluded from the fast batch",
+]
+# STRICT, not auto: an async test that forgot the marker should fail loudly
+# rather than silently run as a coroutine nobody awaited.
+asyncio_mode = "strict"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+exclude = [".git", ".venv", "__pycache__", "build", "dist"]
+
+[tool.ruff.lint]
+# SLF and TID are cassini-ry7g's actual enforcement of the daemon boundary,
+# and they are here rather than in a test on purpose. A guard test states a
+# rule; `ruff check` REFUSES the code, in `make quality`'s lint step, before a
+# single test runs. The seven tickets that failed to keep docker access in one
+# place all had guard tests. None of them had a linter that would not compile
+# the violation.
+select = ["E", "W", "F", "I", "UP", "B", "SLF", "TID"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests make about 220 private accesses besides `daemon._cli`, so SLF001 cannot
+# hold the daemon boundary in tests/ yet. TID251 does: it refuses
+# `daemon._cli` by import or by attribute, under any alias, in every test file
+# except the two below. This exemption is for the test tree only --
+# production code has no such excuse, which is the whole point.
+"tests/*" = ["SLF001"]
+# cassini-ry7g.5's ratchet. The only test files that may name `daemon._cli` as
+# an attribute: capture.py's passthrough recorder and test_write_side_queries'
+# replayer, both on cassini-5zqh's path to recordings. The list only shrinks,
+# and tests/test_guards_raw_daemon_entry_point.py pins it and each file's count.
+"tests/capture.py" = ["TID251"]
+"tests/test_write_side_queries.py" = ["TID251"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"cassini.daemon.run_remote".msg = "Removed raw shell alias: take a daemon capability (cassini-ry7g.7)."
+"cassini.daemon._run_remote".msg = "Raw shell execution cannot be re-exported by daemon.py (cassini-ry7g.7)."
+"cassini.fleet.controller.run".msg = "Removed generic command transport: use fixed journal/archive operations (cassini-ry7g.7)."
+"cassini.runtime.run_remote".msg = "Removed: ask for a named host operation or a daemon capability (cassini-ry7g.7)."
+"cassini.runtime.ssh".msg = "Removed: ask for a named host operation (cassini-ry7g.7)."
+"cassini.runtime._run_remote".msg = "Raw shell transport is private to runtime.py and daemon.py (cassini-ry7g.7)."
+"cassini.daemon.builder".msg = "Take the builder capability from the fleet entry point (cassini-ry7g.7)."
+"cassini.daemon._cli".msg = "Ask daemon.Mutator for a change or daemon.Observer for an answer. _cli is private to daemon.py (cassini-ry7g)."
+"cassini.runtime.docker_cli".msg = "Deleted by cassini-ry7g.5 and stays deleted. Take a daemon.Mutator or daemon.Observer; daemon.py alone speaks docker's argv."
+# The poll's docker script, sent as shell text over run_remote(). Only
+# Observer.poll() sends it (cassini-ry7g.6); state.POLL_CMD was its old home.
+"cassini.daemon._POLL_SCRIPT".msg = "Ask daemon.Observer.poll(); the poll's script is private to daemon.py (cassini-ry7g.6)."
+"cassini.state.POLL_CMD".msg = "Moved into daemon.py by cassini-ry7g.6. Ask daemon.Observer.poll() through the observer you were handed."
+# docker-py, a second client to the daemon. It was removed for opening a
+# connection per request (see `dependencies` above), and this ban replaced
+# the guard tests that scanned for its import (cassini-ry7g.4).
+"docker".msg = "docker-py is not a cassini transport. Take a daemon.Mutator or daemon.Observer (cassini-ry7g)."
+# Building a capability. Only an entry point builds one, once per invocation,
+# and it marks each construction line with `# noqa: TID251` -- which lifts
+# this line alone, never the bans above. Tests build them through
+# tests/capabilities.py. tests/test_guards_capabilities_built_only_at_entry_points.py
+# pins where the marker may appear (cassini-ry7g.3).
+"cassini.daemon.observer".msg = "Take the daemon.Observer you were handed as a parameter; only an entry point builds one (cassini-ry7g.3). Tests: tests/capabilities.py."
+"cassini.daemon.mutator".msg = "Take the daemon.Mutator you were handed as a parameter; only an entry point builds one (cassini-ry7g.3). Tests: tests/capabilities.py."
+
+[tool.mypy]
+python_version = "3.10"
+files = ["cassini"]
+ignore_missing_imports = true

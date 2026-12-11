@@ -1,0 +1,18 @@
+# Own table only: this never flushes the host's Docker/libvirt/Tailscale rules.
+add table inet cassini_controller
+flush table inet cassini_controller
+table inet cassini_controller {
+    chain input {
+        type filter hook input priority -20; policy accept;
+        iifname "virbr-cassini" ct state established,related accept
+        iifname "virbr-cassini" udp dport { 53, 67 } accept
+        iifname "virbr-cassini" tcp dport 53 accept
+        iifname "virbr-cassini" counter drop
+    }
+    chain forward {
+        type filter hook forward priority -20; policy accept;
+        iifname "virbr-cassini" ip saddr != 192.168.50.2 counter drop
+        iifname "virbr-cassini" meta nfproto ipv6 counter drop
+        iifname "virbr-cassini" ip daddr { 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 192.0.2.10, 198.51.100.10 } counter drop
+    }
+}

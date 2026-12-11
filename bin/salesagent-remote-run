@@ -1,0 +1,504 @@
+#!/usr/bin/env bash
+#
+# salesagent-remote-run — transparently offload ./run_all_tests.sh to the
+# Hetzner CI box.
+#
+# PRIVATE: lives in ~/.local/bin, NEVER committed to the repo. The only
+# repo-visible piece is a generic guard atop run_all_tests.sh that execs this
+# when REMOTE_TEST_HOST is set and this helper is on PATH. Without both, the
+# suite runs locally exactly as before.
+#
+# Model: sync the invoking worktree's EXACT tracked + new-untracked files (a
+# clean list from `git ls-files`, excluding .claude — nested worktrees + a
+# circular symlink, .dockerignored anyway — and .beads shared state) to a
+# per-worktree box dir with --delete, then reconstruct a throwaway git repo
+# there (`git init && git add -A`) so `git ls-files`-based structural guards see
+# the EXACT tested tree for ANY branch/diff. The structural tests use only
+# `git ls-files` (verified), so real git history/refs are not needed. Per-
+# worktree isolation via a path hash -> own box dir + own COMPOSE_PROJECT_NAME
+# (own Docker network + volumes), so many worktrees run concurrently. Reports
+# rsync back to the invoking worktree for the local agent to read.
+#
+# Tunables (env): REMOTE_TEST_HOST, REMOTE_TEST_BASE and REMOTE_TEST_MAX are all
+# read by cassini, which owns their defaults — this script asks rather than
+# repeating them. It used to document them here as controller-host, /root/sa-runs and 4;
+# all three were wrong, and the first named the bare-metal host.
+# Concurrency history, kept because it is measured evidence rather than
+# preference: raised 2->3 on 2026-07-31 and 3->4 on 2026-08-04, then dropped
+# back to 2 on 2026-08-05 when paired runs at concurrency 4 measured 20-23.5min
+# against ~14.5min solo, same test counts, same day — the ratchet's own ejection
+# condition. It is 5 today, set on the box itself in /srv/sa-runs/.slots/.cap,
+# which is what the supervisor obeys. See the per-suite inflation data
+# (unit/integration/bdd_inprocess each ~2x slower under contention) before
+# raising it again.
+# Forwarded to the box: BDD_XDIST_N, BDD_DIST, BDD_E2E_ENABLED,
+# PYTEST_XDIST_AUTO_NUM_WORKERS, UNIT_XDIST_N, INTEGRATION_XDIST_N,
+# PGDATA_TMPFS_SIZE, TEST_DB_TEMPLATE, E2E_WORKERS.
+# Hand-synced with cassini/main.py's own FORWARD_ENV — a name here that
+# isn't in that list (or vice versa) silently goes inert (cassini-i04).
+# This script's own `export VAR="${VAR:-default}"` lines below decide the
+# DEFAULTS; FORWARD_ENV decides which of them actually reach the box.
+#
+# RETIREMENT STATUS (cassini-59s.6): KEPT DELIBERATELY, not an oversight.
+# cassini-59s.5's audit found this script's dependence is not scattered ad hoc
+# across worktrees -- it is ONE well-known, opt-in exec-fallback verbatim
+# inside salesagent's own shared run_all_tests.sh:
+#     exec salesagent-remote-run "$@"
+# gated by `REMOTE_TEST_HOST` being set and this binary being on PATH, present
+# in ~40 of ~150 salesagent checkouts at audit time (introduced by earlier
+# commits e.g. #1868/#1420). At that same audit, 0 of the 6 actively-worked
+# worktrees had migrated onto cassini-59s.1's profile-driven offload path --
+# so retiring this script now would silently break ~40 checkouts' remote-test
+# path with no replacement in place. KEEP + DOCUMENT is what satisfies this
+# ticket's acceptance criterion, not REMOVE.
+#
+# What would need to be true before this script is actually retired:
+#   1. Real worktrees have moved onto the profile-driven entry point from
+#      cassini-59s.1 (`cassini run` itself, not this wrapper) -- not just the
+#      capability existing, but checkouts actually running through it.
+#   2. A fresh repeat of cassini-59s.5's audit grep --
+#      `grep -rn "exec salesagent-remote-run" **/run_all_tests.sh` (or
+#      equivalent) across active salesagent checkouts -- comes back with NO
+#      hits, confirming the exec-fallback call site is gone from
+#      run_all_tests.sh everywhere it currently exists, not just in the
+#      checkouts someone remembered to check.
+# Until both hold, this script is load-bearing for every checkout still on
+# the old contract, and removing it is a regression, not cleanup.
+set -euo pipefail
+# A closed local pipe (`| head`, a background-task runner tearing down, a
+# timeout) must not silently kill this script before it can reconcile
+# against the box's own state below -- that was the root of the "completed,
+# exit 0, but the results are yesterday's" failure mode: the streamer died,
+# nothing downstream of it ever ran. See EX_TEMPFAIL note further down for
+# what still can't be caught (a hard kill) and why `cassini status`/`fetch`
+# exist as the durable, local-process-independent source of truth.
+trap '' PIPE
+
+# ASKED, not defaulted. cassini reads REMOTE_TEST_HOST itself, so the override
+# still works with one definition behind it. This is the fact where drift costs
+# the most: the header below used to document the default as `controller-host`, the
+# BARE-METAL host, and putting workloads there instead of the VM is what
+# cassini-03k.12 exists to prevent.
+HOST="$(cassini host)"
+# ASKED, not copied. This line used to carry its own /srv/sa-runs default beside
+# cassini's, kept in step by hand — and a divergence would put `cassini status`
+# in a root this script never ran in. REMOTE_TEST_BASE still wins; cassini reads
+# it too, so the override keeps working with one definition behind it.
+BASE="$(cassini run-base)"  # shared (group `ci`) — not under either box user's home
+# MAXP used to be computed here and NEVER REFERENCED — a producer with no
+# consumer, which looks healthy from either end. cassini start-run reads
+# REMOTE_TEST_MAX itself, and the supervisor reconciles against the box's own
+# /srv/sa-runs/.slots/.cap, so there was nothing for this line to do.
+
+# Same command, same behavior, whether this runs from the Mac or already on
+# the box (example) itself -- an agent's instructions shouldn't depend on
+# where it happens to be running. Only the TRANSPORT (ssh vs local exec)
+# changes below; the snapshot/isolation semantics ($dir separate from the
+# live worktree, git reconstruction, the flock slot semaphore) stay
+# identical either way -- that isolation protects a run from concurrent
+# edits, which is not a cross-machine concern.
+LOCAL=0
+if [ "${CASSINI_LOCAL:-}" = "1" ]; then
+  LOCAL=1
+# "local" means the WORKLOAD machine (the KVM guest cassini-vm), NOT the
+# physical host. Matching "example" here dispatched the full heavy suite on the
+# bare metal from a box-native session -- precisely the workload whose kernel
+# panics the VM exists to contain (docs/architecture/topology.md).
+elif [ "${CASSINI_LOCAL:-}" != "0" ] && [ "$(hostname -s 2>/dev/null)" = "cassini-vm" ]; then
+  LOCAL=1
+fi
+# NOTE: the wrapper no longer runs remote commands itself — every one is a
+# `cassini` call, and cassini.runtime owns transport and identity. The
+# self-elevation helper that used to live here went with them.
+#
+# Historical, and still true of the box: claudeuser owns
+# everything under /srv/sa-runs, root has no legitimate reason to touch it.
+# Checked with `id -u` ON THE BOX itself rather than by trusting which SSH
+# alias was used to get there (REMOTE_TEST_HOST can point at either), so
+# this closes the gap regardless of how root ends up invoking this script.
+# Confirmed live (Aug 2026): a root-context run recreated /tmp/sa-slot-0 as
+# root:root mid-flight, permanently EACCES-blocking sacirunner's own runs
+# from that slot — this wraps every state-mutating remote command so the
+# detached payload it launches (setsid bash "$runsh" ...) inherits
+# claudeuser identity from the start, no separate guard needed inside it.
+rpull() {
+  if [ "$LOCAL" = 1 ]; then rsync -az "$1" "$2" 2>/dev/null || true
+  else rsync -az -e ssh "$HOST:$1" "$2" 2>/dev/null || true; fi
+}
+
+# --detach: launch and return immediately (exit 0 = "launched", not
+# "completed") instead of blocking to stream + pull. Makes detaching a
+# explicit choice instead of whatever happens to an interrupted `cassini run`.
+# Detached by DEFAULT: the box owns the run, and blocking a local shell on it
+# buys nothing — the run survives that shell dying either way. --nodetach waits
+# and exits with the suite's own code, which is what you want interactively or
+# in a script that gates on the result.
+DETACH=1
+_args=()
+for _a in "$@"; do
+  # --detach is accepted and inert: it was the opt-in before detaching became
+  # the default, and silently erroring on a flag that used to work would break
+  # existing scripts for no reason.
+  if [ "$_a" = "--nodetach" ]; then DETACH=0
+  elif [ "$_a" = "--detach" ]; then :
+  else _args+=("$_a"); fi
+done
+set -- "${_args[@]}"
+
+repo_root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+# ASKED, not computed. The prefix comes from the repo's cassini profile now, so
+# a bash copy of the rule would be right for salesagent and wrong for every
+# other repo — and wrong SILENTLY, with the wrapper and cassini operating on
+# different directories on the box. There is deliberately no fallback: this
+# script already cannot work without cassini (it invokes `cassini start-run`),
+# and a fallback that computed the id differently is the exact disease.
+id="$(cassini wid "$repo_root")"
+wt="$(basename "$repo_root")"
+branch="$(git -C "$repo_root" rev-parse --abbrev-ref HEAD 2>/dev/null || echo '?')"
+dir="$BASE/$id"
+
+log() { printf '\033[36m[remote-run]\033[0m %s\n' "$*" >&2; }
+log "═══════════════════════════════════════════════════════════════════════"
+if [ "$LOCAL" = 1 ]; then
+  log " ▸  LOCAL RUN — this suite executes right here (already on the box)."
+  log "    id       : $id"
+  log "    dir      : $dir"
+else
+  log " ☁  REMOTE RUN — this suite executes on CI box '$HOST', NOT on this Mac."
+  log "    id       : $id"
+  log "    worktree : $repo_root"
+  log "    remote   : $HOST:$dir"
+fi
+log "    check on it anytime:   cassini status $id     (or just: cassini status)"
+log "    stop it anytime:       cassini kill $id        (or just: cassini kill)"
+log "    reports will be pulled back to  $repo_root/test-results/  on finish."
+log "═══════════════════════════════════════════════════════════════════════"
+
+# Per-run control files on the box: the detached payload script, its live log,
+# and the exit-code marker written when the suite finishes.
+
+# If a run for THIS worktree is already in flight on the box (detached from an
+# earlier invocation whose local viewer was closed), ATTACH to it — do NOT rsync
+# over a live tree or launch a duplicate.
+# Answered by a LABEL QUERY, not by files and pgrep. The three-part heuristic
+# below it read a script's existence, an exit file's absence, and a matching
+# process — three proxies standing in for one question, kept in step by hand and
+# wrong in both directions: an exit file never written by a hard-killed run made
+# a DEAD run look live (cassini-03k.16), and neither the .sa-run.sh nor the pgrep
+# exists at all for a supervisor-path run, so a LIVE one looked dead.
+#
+# `cassini is-live` is the same state.is_live() every other consumer imports, and
+# since cassini-03k.5.5 it sees BOTH paths: supervisor containers by cassini
+# label, and the old payload's compose containers by their run directory. That
+# cross-path visibility is what makes switching safe now — it was not before.
+#
+# There is nothing to fall back TO any more (the old file/pgrep heuristic is
+# gone with the payload, cassini-03k.7.1) — a missing binary is now the same
+# FATAL as everywhere else this script needs cassini.
+ATTACH=0
+if ! command -v cassini >/dev/null 2>&1; then
+  log "FATAL: 'cassini' not on PATH — it owns the is-live check that stops a duplicate launch."
+  log "       Install it (uv tool install --editable ~/.local/share/sa-cli) and retry."
+  exit 127
+fi
+# --kind run, NOT a bare liveness check. This wrapper dispatches FULL RUNS, and
+# a wid is shared by every invocation of the worktree — so an unscoped check let
+# an ad-hoc `cassini test` slice make a full run ATTACH instead of launching.
+# The gate then reported "already in flight", the poller followed the slice to
+# completion, and its green result read as the full suite passing while the
+# suite had never started (cassini-d7v6 symptom A; the wrong-question-for-its-
+# caller half of cassini-0rz).
+#
+# The exit code is EXPLICITLY tri-state (cassini/main.py:is_live_cmd -- 0 live,
+# 1 not live, 2 could not reach the daemon) and every branch below reads it
+# explicitly. `&&`-gating on the bare command (as this used to) folds exit 2
+# into the same bucket as exit 1 -- "not live" -- and the wrapper then rsyncs
+# over and launches a SECOND full run beside one that may still be live: the
+# exact double-launch the is-live seam was built to close (cassini-ai07). Not
+# redirecting stderr here is deliberate too: exit 2's own message is the one
+# thing that would tell an operator to retry rather than assume the box is
+# idle.
+set +e
+REMOTE_TEST_HOST="$HOST" cassini is-live "$id" --kind run
+_live_rc=$?
+set -e
+case "$_live_rc" in
+  0)
+    ATTACH=1
+    log " ↻  a run for this worktree is already in flight — ATTACHING to it."
+    log "    (Ctrl-C detaches the viewer; it does NOT kill the run.)"
+    ;;
+  1)
+    : # confirmed not live -- launch below, unchanged.
+    ;;
+  2)
+    # UNKNOWN, not "not live". Launching here is exactly the failure mode this
+    # gate exists to prevent, so refuse rather than guess in either direction.
+    log "FATAL: could not tell whether a run for this worktree is already in flight"
+    log "       on '$HOST' ('cassini is-live' exited 2 -- it could not verify the daemon;"
+    log "       its own message above names which probe failed, and on which side)."
+    log "       Refusing to launch: a run may genuinely be in flight, and launching"
+    log "       now risks a SECOND full run beside it."
+    exit 2
+    ;;
+  *)
+    log "FATAL: 'cassini is-live' exited $_live_rc (expected 0, 1 or 2) -- refusing to launch."
+    exit "$_live_rc"
+    ;;
+esac
+
+# 1) Sync the EXACT tracked + new-untracked set, computed on the Mac where git is
+#    (skipped when attaching — never sync over a live tree).
+if [ "$ATTACH" = 0 ]; then
+#    authoritative. `cassini sync` owns this step for BOTH mirror roots (sa-runs here,
+#    sa-tests for slices), so the file list, the excludes and — critically — the
+#    removal of files that no longer exist locally are defined in exactly one place.
+#    That removal is NOT rsync --delete: --delete is inert under --files-from, so for
+#    months this wrapper mirrored additions only and box runs kept grading `git rm`'d
+#    files (salesagent-rc17). cassini diffs the previous sync's manifest instead.
+#    Hard requirement, not a fallback: a silent degrade here means a green/red gate
+#    computed from code that is not in the worktree.
+if ! command -v cassini >/dev/null 2>&1; then
+  log "FATAL: 'cassini' not on PATH — it owns the box sync (incl. stale-file pruning)."
+  log "       Install it (uv tool install --editable ~/.local/share/sa-cli) and retry."
+  exit 127
+fi
+REMOTE_TEST_HOST="$HOST" cassini sync --base "$BASE" --root "$repo_root"
+
+fi  # end: sync + label (skipped on attach)
+
+# Box fast-profile: the box is the big 16-core machine, so default the
+# parallelizable suites to run hot -- but ONLY where the caller didn't set them
+# (branch defaults stay CI-safe):
+#   - BDD_DIST=load           scenario-level distribution (proven identical results)
+#   - AUTO_NUM_WORKERS=16      -n auto suites (integration, bdd_inprocess) use 16
+#   - INTEGRATION_XDIST_N=auto integration parallelizes (uuid DB per test isolates it)
+# No-op on branches without the parallelism infra (old tox/compose ignore these).
+# export, not `:` alone: a bare `: "${VAR:=x}"` sets a LOCAL shell variable —
+# invisible to `cassini start-run`, a CHILD process, whose os.environ never
+# sees it. That silently regressed once already (commit d3c4f54 deleted the
+# old base64-pack mechanism, which read vars via `${!v:-}` indirect
+# expansion — able to see non-exported locals — and this `:` form was
+# correct for THAT mechanism, then went inert the moment it was replaced).
+# cassini/main.py's FORWARD_ENV (kept in sync by hand — see its own comment)
+# is what actually reads these from os.environ once they're really exported.
+export BDD_DIST="${BDD_DIST:-load}"
+export PYTEST_XDIST_AUTO_NUM_WORKERS="${PYTEST_XDIST_AUTO_NUM_WORKERS:-16}"
+export INTEGRATION_XDIST_N="${INTEGRATION_XDIST_N:-auto}"
+
+# For a FULL suite run (not a targeted `ci <path>` or `quick`, which delegate to
+# the serial host runner), engage the two-pass bdd path: E2E_WORKERS provisions N
+# per-worker e2e_rest server stacks and the post-#1572 run_all_tests.sh swaps
+# `bdd` -> `bdd_inprocess,bdd_e2e`; BDD_XDIST_N drives the in-process bulk. This is
+# the ~31min -> ~5min bdd win. Only engaged when the run will actually include bdd
+# (full run, or an explicit suite list containing bdd) so we don't spin up 8 idle
+# servers for a bdd-less run. Older branches ignore E2E_WORKERS (no-op).
+_engage=""
+case "${1:-ci}" in
+  quick)  ;;                       # delegates to host runner -> stays serial
+  ci)     [ -z "${2:-}" ] && _engage=1 ;;   # bare `ci` / no args = full run
+  *bdd*)  _engage=1 ;;             # explicit suite list containing bdd
+  *)      ;;                       # explicit list without bdd -> no e2e servers
+esac
+if [ -n "$_engage" ]; then
+  export E2E_WORKERS="${E2E_WORKERS:-8}"
+  export BDD_XDIST_N="${BDD_XDIST_N:-16}"
+fi
+
+# 2) Forward tuning env vars (worker counts, transport gating, tmpfs size) to the
+#    box so they reach docker compose's ${VAR:-default} interpolation inside
+#    run_all_tests.sh. ssh re-splits argv on spaces, so pack into one base64 token.
+# Tuning vars (worker counts, transport gating, tmpfs size) are NOT packed here
+# any more. `cassini start-run` reads them from the environment it inherits and
+# puts them on the supervisor container. The old base64 pack existed because ssh
+# re-splits argv on spaces; nothing crosses an ssh argv boundary now.
+
+# 3) Launch the suite DETACHED on the box (setsid = new session) so a dead local
+#    ssh — Ctrl-C, closed lid, dropped network — can't SIGHUP the run and trip
+# ---------------------------------------------------------------------------
+# THE RUN
+#
+# A run is a labelled supervisor container on the box. It owns the slot, the
+# suite and its own exit code, all visible to the daemon — so "is this live?",
+# "what did it do?" and "stop it" are one query each, not four hand-synchronised
+# guesses about files and processes (cassini-03k).
+# ONE path. The bash payload and its escape hatch are gone
+# (cassini-03k.7.1): a second way to run something is a second thing to keep
+# correct, and every liveness bug this epic fixed came from two mechanisms
+# answering one question.
+if [ "$ATTACH" = 0 ]; then
+  log " ⎈  launching a labelled supervisor container"
+  # `cassini`, and only `cassini`. The name is settled: internally this tool is
+  # cassini everywhere, and a compatibility fallback to the old name would keep
+  # that name alive in precisely the place that decides which binary runs. If
+  # it is missing, the fix is to install it, not to accept something else.
+  if ! command -v cassini >/dev/null 2>&1; then
+    log "FATAL: 'cassini' is not on PATH — it is the only way to run anything now."
+    log "       Install it:  uv tool install --editable <this repo>"
+    exit 127
+  fi
+  # ./run_all_tests.sh, not "$@" alone: the wrapper's arguments are that
+  # script's ARGS ("ci unit"), and the supervisor execs what it is given.
+  # Passing them bare made the container die with FileNotFoundError: 'ci'.
+  # --suite is what makes the manifest worth having: without it the run states
+  # `"suites": []` and cannot answer "did this suite actually run?", which is
+  # the whole reason the manifest exists (a report left in .tox by an EARLIER
+  # run is otherwise collected and published as this one's). Pass the suite
+  # arguments through; `ci <suite>` puts the suite in $2, a bare mode does not.
+  sup_suites=()
+  case "${1:-}" in
+    ci|quick) [ -n "${2:-}" ] && sup_suites=(--suite "$2") ;;
+    "") : ;;
+    *) sup_suites=(--suite "$1") ;;
+  esac
+  sup=$(REMOTE_TEST_HOST="$HOST" cassini start-run --base "$BASE" "${sup_suites[@]}" -- ./run_all_tests.sh "$@") || exit $?
+  log "    supervisor: $sup"
+  log "    it survives this shell dying; the box owns completion."
+  # Detached ONLY on request. Exiting here unconditionally is what made
+  # `./run_all_tests.sh` return 0 the instant a run was launched — a false green
+  # on every invocation, indistinguishable from a suite that passed, which is
+  # the exact failure this whole epic exists to remove. Otherwise fall through:
+  # follow the run and exit with ITS code.
+  if [ "$DETACH" = 1 ]; then
+    # Say DETACHED explicitly. This branch returns 0 without waiting, and an
+    # exit code that does not describe the suite must announce itself — the
+    # unannounced version of exactly this was the false green that made
+    # `./run_all_tests.sh` report success the instant a run started.
+    log " ▸  DETACHED (default) — launched, not waiting."
+    log "    ⚠  exit 0 here means LAUNCHED, NOT passed. Nothing about the suite's"
+    log "       result is known yet. Use --nodetach to wait for it, or read it with"
+    log "       cassini status $id."
+    log "    follow:  cassini follow $id     ·     cassini stats"
+    log "    result:  cassini status $id"
+    exit 0
+  fi
+fi
+
+
+if [ "$DETACH" = 1 ]; then
+  log "═══════════════════════════════════════════════════════════════════════"
+  # The banner must distinguish LAUNCHED from ATTACHED (cassini-03k.16).
+  # Saying "launched" after attaching is what made a non-run read as a pass:
+  # the id returned is a WORKTREE id, so `cassini status` then reports whatever
+  # that worktree last produced — a previous run's green results, indis-
+  # tinguishable from this invocation having succeeded. A human noticing "I
+  # don't see a signing run on the box" was the only thing that caught it.
+  if [ "$ATTACH" = 1 ]; then
+    log " ↻  ATTACHED to a run ALREADY IN FLIGHT — nothing new was launched."
+    log "    id=$id is this WORKTREE's id, not a fresh run id."
+    log "    ⚠  Any results you fetch may PREDATE the code you just changed."
+    log "    if you expected a new run, inspect what is actually in flight:"
+    log "        cassini status $id"
+    # NOT `pgrep -af .sa-run.sh`: that artefact belongs to the old payload and
+    # a supervisor-path run never creates it, so the advice sent you looking
+    # for a file that cannot exist and would "confirm" nothing was running.
+    #
+    # And NOT `docker ps --filter label=cassini.wid=$id` either: the app's own
+    # stack is created by `docker compose` INSIDE the run, so it carries
+    # compose's labels and none of cassini's. That filter shows the supervisor
+    # and hides the five-to-seven containers actually holding the box -- the
+    # operator-facing form of cassini-8uii. `cassini containers` walks the same
+    # canonical ownership lookup `cassini kill` does, so what it lists is
+    # exactly what would be stopped.
+    log "        cassini containers $id"
+  else
+    log " ▸  DETACHED (--detach) — launched, not waiting. id=$id"
+  fi
+  log "    check on it / pull results when ready:  cassini status $id   ·   cassini fetch $id"
+  log "    watch it live:                          sa-top"
+  log "═══════════════════════════════════════════════════════════════════════"
+  exit 0
+fi
+
+# 4) Stream the live log until the run records its exit marker. INT/TERM here
+#    only detach the local viewer — the box run (already `setsid`) is
+#    unaffected either way. Whatever ends the streaming loop -- a clean
+#    finish, a signal, or a closed pipe that the PIPE trap kept from killing
+#    this script outright -- completion below is decided ONLY by the box's
+#    own .sa-run.exit, never by how the streaming loop itself ended. This is
+#    the fix for "completed, exit 0, but the results were yesterday's": a
+#    dead streamer can no longer produce a false success.
+_interrupted=0
+trap '_interrupted=1' INT TERM
+set +e
+
+# The daemon is the only source now. No file tail, no exit-file poll: those
+# artefacts do not exist, and reaching for them is what made a live run look
+# dead and a finished one look current (cassini-03k.22, .16).
+# --container when we launched it: the name embeds this run's id, so following
+# it is exact even if the suite finished before we got here. Without it (ATTACH),
+# follow matches by worktree and must ignore exited supervisors, or it replays a
+# previous run as this one.
+REMOTE_TEST_HOST="$HOST" cassini follow "$id" ${sup:+--container "$sup"}
+_supervisor_rc=$?
+trap - INT TERM
+set -e
+
+# `cassini follow`'s own exit-code contract (cassini/main.py:follow,
+# lifecycle.py:follow_supervisor) reserves non-zero codes that are NOT the
+# suite's own result:
+#   127  nothing to follow was found (no running supervisor -- never started,
+#        already reaped, or this ATTACH raced a run that just finished)
+#   2    Unobserved -- the result could not be READ at all (docker inspect
+#        gave nothing usable); genuinely unknown, not a suite outcome
+#   3    ProvisioningStuck -- `follow` gave up WAITING on a structurally
+#        unhealthy dependency (cassini-afyh); the run itself is untouched and
+#        still going on the box
+# Every OTHER code is the supervisor container's own State.ExitCode, read
+# after the stream ended -- that is the only thing "DONE" may mean. A single
+# `rc != 127` check (cassini-wxzn) folded ssh's own exit code, a killed local
+# `cassini follow`, AND codes 2/3 above into "the suite finished", so a
+# transport failure or an abandoned wait got reported as a suite RESULT below.
+#
+# A local interrupt overrides every code, reserved or not: a signal that hit
+# the followed process mid-stream can leave $_supervisor_rc as anything at
+# all (Python's own default handling of an uncaught KeyboardInterrupt exits
+# 1, which is also a perfectly ordinary "the suite failed" code) -- none of
+# those values may be trusted as what the box actually did.
+if [ "$_interrupted" = 1 ]; then
+  state=INTERRUPTED
+  _reason="the local viewer was interrupted"
+else
+  case "$_supervisor_rc" in
+    127) state=UNKNOWN; _reason="nothing was found running on the box to follow" ;;
+    2) state=UNKNOWN; _reason="the run's result could not be read (cassini follow: Unobserved)" ;;
+    3) state=PROVISIONING_STUCK; _reason="cassini gave up waiting on a stuck dependency" ;;
+    *) state=DONE ;;
+  esac
+fi
+if [ "$state" != "DONE" ]; then
+  log "═══════════════════════════════════════════════════════════════════════"
+  log " ⏸  NOT FINISHED — $_reason."
+  log "    Nothing was torn down."
+  log "    check on it / pull results when ready:  cassini status $id   ·   cassini fetch $id"
+  log "    watch it live:                          sa-top"
+  log "    stop it:                                cassini kill $id"
+  log "═══════════════════════════════════════════════════════════════════════"
+  exit 75  # EX_TEMPFAIL — ambiguous/incomplete. Never 0, never a fabricated suite rc.
+fi
+
+# The suite's exit code IS the supervisor container's: `cassini follow` returned
+# it above, read from State.ExitCode after the stream ended. It used to be
+# `cat .sa-run.exit` on the box — and when that file stopped existing the read
+# silently produced 1, so every run reported failure regardless of outcome. A
+# false RED, which is only better than a false green because someone
+# investigates it.
+rc=$_supervisor_rc
+
+# 4) Pull reports back to the invoking worktree (best-effort — never mask rc).
+#    Still a real copy even when LOCAL: $dir is a separate snapshot dir from
+#    $repo_root (see the isolation note up top), so this isn't a no-op there.
+log "═══════════════════════════════════════════════════════════════════════"
+if [ "$LOCAL" = 1 ]; then
+  log " ▸  LOCAL RUN COMPLETE (suite exit=$rc). Pulling reports back to"
+  log "    $repo_root/test-results/ — read those, not $dir directly."
+else
+  log " ☁  REMOTE RUN COMPLETE on '$HOST' (suite exit=$rc). Pulling reports back to"
+  log "    $repo_root/test-results/ — read those, not local Docker (it ran on the box)."
+fi
+log "═══════════════════════════════════════════════════════════════════════"
+rpull "$dir/test-results/" "$repo_root/test-results/"
+rpull "$dir/coverage.json" "$repo_root/coverage.json"
+rpull "$dir/htmlcov/"      "$repo_root/htmlcov/"
+
+exit $rc

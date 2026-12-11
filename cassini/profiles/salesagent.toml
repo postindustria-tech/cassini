@@ -1,0 +1,119 @@
+# Example integration for the public prebid/salesagent project.
+# Values below are test-only defaults; credentials belong in an external private environment file.
+[tool.cassini]
+name = "salesagent"
+id_prefix = "sa-"
+compose_file = "docker-compose.e2e.yml"
+service = "tests"
+markers = ["run_all_tests.sh", "docker-compose.e2e.yml", "tests/conftest_db.py"]
+
+forward_env = [
+    "BDD_SHARD_XDIST_N",
+    "SA_RUN_COMMIT",
+    "SA_RUN_BRANCH",
+    "SA_RUN_TREE",
+    "GAM_SERVICE_ACCOUNT_JSON",
+    "GAM_SUITE_NETWORK_CODE",
+    "GAM_SUITE_ADVERTISER_ID",
+    "GAM_SUITE_AD_UNIT_IDS",
+]
+
+run_command = ["./run_all_tests.sh"]
+
+targeted_run_note = "in-process transports only (a2a/mcp/rest): the host runner has no in-network stack, so e2e_rest is NOT graded -- `cassini run bdd_e2e` grades it"
+
+needs_db = ["integration", "bdd", "admin", "e2e", "ui", "storyboard"]
+
+required_services = ["adcp-server", "server", "proxy", "tls-proxy"]
+
+provisioning_services = ["adcp-server", "server", "proxy", "tls-proxy", "creative-agent", "creative-pg", "postgres"]
+
+mem_gb = 80
+
+idle_timeout_minutes = 30
+
+[[tool.cassini.gate.steps]]
+name = "security-audit"
+pass_pattern = "^Security audit passed$"
+fail_pattern = "^Security audit FAILED"
+
+[tool.cassini.env]
+ENCRYPTION_KEY = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+GEMINI_API_KEY = "test_key"
+ADCP_TESTING = "true"
+ADCP_AUTH_TEST_MODE = "true"
+PYTHONPYCACHEPREFIX = "/tmp/pycache"
+
+[tool.cassini.suite_env.bdd]
+BDD_E2E_ENABLED = "false"
+
+[tool.cassini.sync]
+include = ["tests/storyboard/runner/adcp-*/"]
+
+[tool.cassini.suites]
+unit = "tests/unit tests/harness"
+integration = '-m "not skip_ci" -p no:randomly'
+bdd = ""
+admin = '-m "not slow"'
+e2e = ""
+ui = "--browser chromium"
+quality = ""
+storyboard = "-rs"
+
+[tool.cassini.db]
+image = "postgres:17-alpine"
+user = "adcp_user"
+password = "secure_password_change_me"
+db = "adcp"
+tmpfs_size = "10g"
+
+[tool.cassini.bake]
+repo = "https://github.com/prebid/salesagent.git"
+branch = "main"
+inputs = [
+  "uv.lock",
+  "pyproject.toml",
+  "tests/storyboard/runner/package-lock.json",
+  "scripts/creative-agent-stack.sh",
+  "Dockerfile",
+  "Dockerfile.test",
+]
+build = [
+  "CREATIVE_AGENT_GHCR_IMAGE=ghcr.io/prebid/salesagent/adcp-creative-agent bash scripts/creative-agent-stack.sh build",
+  "docker image inspect adcp-creative-agent >/dev/null",
+  "docker compose -f docker-compose.e2e.yml --profile runner build",
+]
+
+[tool.cassini.machine_types."c7a.24xlarge"]
+measured = "cassini-9rx5.8, 2026-11-22, i-07439c9cd0b65ee44, salesagent eb57c0f569b5: bdd-inprocess -33%, bdd_e2e -20% vs the defaults; unit and integration no faster at 2x; this entry as-is 2026-11-23: 1150 s warm, peak 131.6 GB"
+env = { BDD_XDIST_N = 32, E2E_WORKERS = 12 }
+
+[tool.cassini.machine_types."c8a.24xlarge"]
+measured = "cassini-9rx5.8, 2026-11-23, salesagent eb57c0f569b5: this entry 866 s warm (defaults 1485 s cold), peak 134.5 GB of 185, no OOM"
+env = { BDD_XDIST_N = 32, E2E_WORKERS = 12 }
+
+[tool.cassini.machine_types."m8azn.24xlarge"]
+measured = "cassini-9rx5.8, 2026-11-23, salesagent eb57c0f569b5: this entry 829 s warm (defaults 1484 s cold), peak 129.1 GB of 370, no OOM"
+env = { BDD_XDIST_N = 32, E2E_WORKERS = 12 }
+
+[tool.cassini.machine_types."m8a.12xlarge"]
+measured = "cassini-9rx5.8, 2026-11-23, salesagent eb57c0f569b5: this entry 900 s warm, peak 109.3 GB of 185; 32/12 gave 896 s at 125.4 GB, defaults 1551 s cold; no OOM"
+env = { BDD_XDIST_N = 24, E2E_WORKERS = 10 }
+
+[tool.cassini.machine_types."m8azn.12xlarge"]
+measured = "cassini-9rx5.8, 2026-11-23, salesagent eb57c0f569b5: this entry 854 s warm, peak 112.0 GB of 185; 32/12 gave 850 s at 122.5 GB, defaults 1491 s cold; no OOM"
+env = { BDD_XDIST_N = 24, E2E_WORKERS = 10 }
+
+[tool.cassini.machine_types."c8a.16xlarge"]
+measured = "cassini-9rx5.8, 2026-11-23, salesagent eb57c0f569b5: this entry 925 s warm, peak 114.8 GB of 123; 32/12 peaked 122.3 GB and failed three more integration tests; too little memory headroom for a pool"
+env = { BDD_XDIST_N = 24, E2E_WORKERS = 10 }
+
+[tool.cassini.machine_types.ccx63]
+measured = "cassini-9rx5.8, 2026-11-23, Hetzner hel1, EPYC Milan 24 cores x 2 threads, 192 GB, salesagent c47c3f88ea6e: this entry 1588 s from the baked image, defaults 1756 s; about 1.8x an m8a.12xlarge"
+env = { BDD_XDIST_N = 24, E2E_WORKERS = 10 }
+
+[tool.cassini.machine_types."m7a.12xlarge"]
+measured = "cassini-9rx5.8, 2026-11-22: full runs at the defaults 34.3 min cold, 22.3 warm, peak 100-101.6 GB of 184, no OOM"
+
+[tool.cassini.machine_types.worker-a-vm]
+measured = "cassini-9rx5.8: its own clean passes at the defaults, 22.4-56.2 min over 3 days on a shared box, peak 77 GB a run"

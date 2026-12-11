@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#
+# LEGACY NAME. `sa-top` is now `cassini top`.
+#
+# Same contract as bin/saci: arguments proxied through untouched, exit code
+# preserved, one notice on stderr so a piped `--once` stays machine-readable.
+printf '\033[33m[sa-top]\033[0m this name is legacy — use `cassini top%s`\n' "${*:+ $*}" >&2
+exec cassini top "$@"

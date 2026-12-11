@@ -1,0 +1,133 @@
+#cloud-config
+hostname: cassini-vm
+manage_etc_hosts: true
+
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - docker-buildx
+  - git
+  - rsync
+  # Rootless provisioning (cassini-qay.24.2). uidmap ships newuidmap/newgidmap,
+  # which rootlesskit needs to map the subordinate uid/gid ranges below.
+  # slirp4netns/passt are deliberately NOT listed: the static rootless
+  # installer falls back to its own bundled gvisor-tap-vsock netstack when
+  # neither is present, and that fallback is what was actually validated
+  # end to end (cassini-qay.24.3) — container-to-container HTTP/DNS and a
+  # 5966-test suite, all over it. Add them only if gvisor-tap-vsock's
+  # throughput is ever measured as a real problem, not preemptively.
+  - uidmap
+
+write_files:
+  # The scoped exception to kernel.apparmor_restrict_unprivileged_userns
+  # (below), so the box-wide restriction can stay ON instead of the sysctl=0
+  # bypass the original spike used. "Do the sysctl for the spike, the profile
+  # for the migration" (cassini-qay.17). Path matches the static installer's
+  # own layout (get.docker.com/rootless -> $HOME/bin), which the runcmd
+  # section installs to for sacirunner specifically.
+  - path: /etc/apparmor.d/rootlesskit-sacirunner
+    content: |
+      abi <abi/4.0>,
+      include <tunables/global>
+
+      /home/sacirunner/bin/rootlesskit flags=(unconfined) {
+        userns,
+      }
+
+  # A dead daemon's containers die with it (cassini-tjzo). Each container runs
+  # in a transient unit of sacirunner's user manager, docker-<id>.scope,
+  # beside docker.service rather than inside it, so when the OOM killer or a
+  # crash ends dockerd, systemd stops the daemon's unit and its shims, and the
+  # containers run on with no daemon to stop them: 117 processes holding
+  # 42.6 GB on worker-a-vm. ExecStopPost runs once docker.service has stopped,
+  # for any reason, and before Restart= starts it again; it kills every such
+  # scope. Under /etc/systemd/user it applies to every identity's rootless
+  # daemon, and write_files puts it there before runcmd's installer first
+  # starts one. The fleet's cloud-init, docs/vm-cloud-init.yaml and
+  # scripts/setup-rootless-docker.sh install the same file
+  # (tests/test_a_dead_daemons_containers_die_with_it.py). A user manager
+  # that has docker.service loaded already reads it only after a reload, which
+  # the fleet's runcmd and the script do; here none has loaded it yet.
+  - path: /etc/systemd/user/docker.service.d/50-cassini-stop-containers.conf
+    content: |
+      [Service]
+      # cassini-tjzo: once dockerd stops, kill its containers' docker-<id>.scope units.
+      ExecStopPost=-/usr/bin/timeout 60 /usr/bin/systemctl --user kill --signal=SIGKILL docker-*.scope
+
+runcmd:
+  - groupadd -g 1001 ci
+  # ci is VESTIGIAL under the validated fix, not load-bearing — recorded
+  # honestly rather than left to look intentional. cassini-qay.24.3 first
+  # tried pinning TEST_GID to ci's numeral to bridge ownership across
+  # containers, and measured it does NOTHING useful: under rootless's default
+  # single-ID mapping, only uid/gid 0 map 1:1 to the real host user
+  # (sacirunner); any non-zero value — ci's gid=1001 included — maps into an
+  # unrelated subordinate range. The actual fix was making every container in
+  # a run (cassini's own supervisor AND the app stack it orchestrates) agree
+  # on 0:0, so they all resolve to the SAME real identity regardless of `ci`.
+  # Left in place because removing it is a decision with its own blast
+  # radius (does anything on the box still read it manually?), tracked
+  # separately as cassini-qay.24.4 rather than made here as a side effect.
+  - useradd -m -u 1003 -U -G ci,docker,sudo -s /bin/bash sacirunner
+  - mkdir -p /home/sacirunner/.ssh
+  # Replace with the public key of whoever is provisioning this box -- this
+  # is a template, not a value to reuse verbatim across boxes.
+  - echo "<your-ssh-public-key-here>" > /home/sacirunner/.ssh/authorized_keys
+  - chown -R sacirunner:sacirunner /home/sacirunner/.ssh
+  - chmod 700 /home/sacirunner/.ssh
+  - chmod 600 /home/sacirunner/.ssh/authorized_keys
+  - echo "sacirunner ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/90-sacirunner
+  - chmod 440 /etc/sudoers.d/90-sacirunner
+  - systemctl enable --now docker
+  - mkdir -p /srv/sa-runs /srv/sa-tests
+  - chown sacirunner:ci /srv/sa-runs /srv/sa-tests
+  # 1777 (sticky + world-writable), not 2775 -- cassini-qwv9 measured that
+  # group-writable does not actually cross identities under rootless Docker
+  # (a container's user namespace maps only its own invoker's uid; it never
+  # presents that identity's supplementary groups, so a directory's group
+  # bits are evaluated as "other" from inside the container). Multiple real
+  # colleagues share this tree, each creating their own top-level entries
+  # (a wid directory, a sibling .cassini-build-override.yml) -- the sticky
+  # bit is what keeps one identity from deleting another's, the same
+  # convention /tmp itself uses for exactly this multi-tenant shape.
+  - chmod 1777 /srv/sa-runs /srv/sa-tests
+
+  # ── Rootless docker (cassini-qay.24.2/.17) ──────────────────────────────
+  # Additive throughout: the rootful daemon above is untouched by every step
+  # below, and stays the box's DEFAULT docker context. cassini-qay.24.3
+  # found this default does not even need to change for CASSINI's own
+  # correctness — cassini points its OWN dedicated docker context at
+  # rootless directly (runtime.py resolves it per process), so every one of
+  # its own docker calls agrees on one daemon without touching what `docker`
+  # means for anyone else logged into this box. Switching the BOX-WIDE
+  # default is downgraded from "required" to "manual-use convenience" —
+  # cassini-qay.24.5 either does it as a courtesy or is closed as
+  # unnecessary, the owner's call either way, not part of provisioning.
+  #
+  # Load the scoped AppArmor exception BEFORE restricting unprivileged
+  # userns, so the restriction is never on without its carve-out also being
+  # on — the two lines below are one atomic step, not two.
+  - apparmor_parser -r /etc/apparmor.d/rootlesskit-sacirunner
+  - sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
+  - echo "kernel.apparmor_restrict_unprivileged_userns=1" >> /etc/sysctl.d/99-rootless-docker.conf
+  # loginctl enable-linger is NOT optional: without it, systemd tears down
+  # /run/user/<uid> and every running container on last logout — this box's
+  # whole model is detached long-running supervisors started over SSH
+  # (cassini-qay.17 SECTION 2, B5).
+  - loginctl enable-linger sacirunner
+  # Static install (get.docker.com/rootless), not docker-ce-rootless-extras:
+  # docker-ce CONFLICTS with the installed docker.io package and would remove
+  # it, taking the live rootful daemon down. FORCE_ROOTLESS_INSTALL=1
+  # overrides the installer's own guard against installing alongside a
+  # working rootful setup, which coexistence here is deliberately doing.
+  # The installer runs dockerd-rootless-setuptool.sh itself, which creates
+  # and enables ~/.config/systemd/user/docker.service — no separate enable
+  # step needed (confirmed on the box: "enabled; preset: enabled" from this
+  # one command alone).
+  - su - sacirunner -c 'curl -fsSL https://get.docker.com/rootless | FORCE_ROOTLESS_INSTALL=1 sh'
+  # The installer's own side effect: it switches the CLI's DEFAULT context to
+  # rootless. Undone immediately so every other session on the box keeps
+  # seeing the rootful daemon's containers, matching cassini-qay.24.5's own
+  # "explicit owner decision, not a provisioning side effect" boundary.
+  - su - sacirunner -c 'docker context use default'

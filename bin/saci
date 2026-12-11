@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+#
+# LEGACY NAME. `saci` was this tool's name until 2026-08-13; it is now `cassini`.
+#
+# This shim exists so muscle memory, old scripts and agent instructions keep
+# working while they are updated. It proxies every argument through untouched
+# and returns cassini's exit code, so nothing behaves differently — the only
+# difference is one line on stderr.
+#
+# stderr, not stdout: callers capture stdout (`sup=$(cassini start-run ...)`),
+# and a deprecation notice landing in a data channel is how a warning becomes a
+# bug. That happened once already, with a cleanup message captured as a
+# container name.
+printf '\033[33m[saci]\033[0m this name is legacy — use `cassini %s`\n' "$*" >&2
+exec cassini "$@"

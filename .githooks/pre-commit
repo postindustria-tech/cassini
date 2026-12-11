@@ -1,0 +1,45 @@
+#!/bin/sh
+# Import-boundary + quality gate (cassini-03k.1.6).
+#
+# The §2 module split is only worth something if violating it fails LOUDLY.
+# tests/test_import_boundaries.py is the real check; this hook is what makes it
+# unavoidable rather than something you remember to run.
+#
+# Install:  git config core.hooksPath .githooks
+# Bypass:   git commit --no-verify   (say why in the commit message)
+#
+# HAZARD -- `git commit -- <pathspec>` (a partial commit) can produce an
+# EMPTY-TREE commit here. `make quality` runs `ruff format .`, which rewrites
+# tracked files WHILE the commit is in progress; a partial commit builds a
+# temporary index from the given pathspec, and that temporary index does not
+# survive the working tree being rewritten out from under it. The hook itself
+# never touches the index -- the failure is in git's own partial-commit
+# machinery colliding with a hook that writes files.
+#
+# The failure is SILENT: the commit succeeds, exits 0, prints normal hook
+# output, and the tree it wrote is empty. Recoverable (`git reset HEAD~1`,
+# nothing pushed, working tree untouched) but only if noticed. Confirmed live
+# (cassini-84, 2026-08-18).
+#
+# Stage explicitly and commit with a plain `git commit` (no trailing
+# pathspec) instead. Cheap insurance after any commit:
+#   git ls-tree --name-only -r HEAD | wc -l   # should be ~124
+#
+# SECOND HAZARD -- git sets GIT_DIR/GIT_WORK_TREE/GIT_INDEX_FILE (and
+# friends) in the environment of every pre-commit hook child process. Four
+# tests (test_per_repo_facts.py, test_repo.py, test_supervisor.py,
+# test_wrapper_behaviour.py) shell out to a real `git init`/`git commit` in
+# a tmp_path directory and do not scrub that environment first -- so those
+# nested git calls inherit THIS commit's GIT_DIR and target the real
+# worktree's index instead of their own tmp repo. Symptom: `git status`
+# suddenly shows the whole tree as deleted+untracked, `index.lock` already
+# exists. Confirmed live from a linked worktree (cassini-59s.3 executor,
+# 2026-08-19) -- unsetting these before `make quality` runs is the fix;
+# scrubbing env= at each test's own subprocess call is the belt-and-braces
+# follow-up (tracked separately), since this hook being bypassed some other
+# way would otherwise still be exposed.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_OBJECT_DIRECTORY \
+      GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR GIT_CONFIG_PARAMETERS
+set -e
+echo "[pre-commit] import boundaries + quality gate…"
+make quality

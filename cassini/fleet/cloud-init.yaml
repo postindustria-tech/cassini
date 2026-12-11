@@ -1,0 +1,1056 @@
+#cloud-config
+# Fleet server cloud-init (cassini-9rx5.8): docs/vm-cloud-init.yaml adapted
+# for a Hetzner Cloud server. A cloud server is already a VM, so the KVM
+# guest's crash boundary comes with it and nothing here nests another VM.
+# Additions over the guest template, each matching worker-a-vm as measured
+# on 2026-11-22: a system-wide uv (cassini's remote preflight needs uv on
+# PATH), vm.max_map_count=1048576, and the slot cap file.
+#
+# Network (cassini-9rx5.11): the server joins the tailnet at boot and is
+# reached only over it. The Hetzner firewall attached at creation allows no
+# inbound TCP. Validated by hand on 2026-11-22 (a CPX62 in hel1, IPv4 only):
+# on the tailnet in 62 s, cloud-init done in 75 s, a direct Tailscale path,
+# and TCP 22 refused on the public address.
+#
+# A template, rendered per server by cassini/fleet/service.py user_data():
+# the hostname line gets the server's name, which Tailscale takes as the
+# node's MagicDNS name and sshconfig.py points the fleet alias at, and the
+# key file below gets the auth key read from [pool] tailscale_authkey_file.
+# The slot cap is the pool's runs_per_server, and authorized_keys holds the
+# keys in the .pub beside [pool] identity_file (cassini-9rx5.6). The idle
+# guard's config gets the pool's provider, idle timeout, and
+# min_idle_servers, and which containers are a live run; its token file
+# gets the token read from [pool] token_file (cassini-9rx5.23, .29). Each
+# placeholder appears exactly once, so each secret lands in its own file
+# and nowhere else. Use a key that is reusable, ephemeral, pre-approved, and
+# tagged tag:cassini-fleet, so a deleted server leaves the tailnet on its own.
+#
+# A server booted from the baked snapshot (cassini fleet bake) runs this
+# file again: its instance id is new, so cloud-init runs every per-instance
+# module. The one-time installs below skip what the image already holds.
+hostname: __HOSTNAME__
+manage_etc_hosts: true
+
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - docker-buildx
+  - git
+  - rsync
+  # Rootless provisioning (cassini-qay.24.2). uidmap ships newuidmap/newgidmap,
+  # which rootlesskit needs to map the subordinate uid/gid ranges below.
+  # slirp4netns/passt are deliberately NOT listed: the static rootless
+  # installer falls back to its own bundled gvisor-tap-vsock netstack when
+  # neither is present, and that fallback is what was actually validated
+  # end to end (cassini-qay.24.3) — container-to-container HTTP/DNS and a
+  # 5966-test suite, all over it. Add them only if gvisor-tap-vsock's
+  # throughput is ever measured as a real problem, not preemptively.
+  - uidmap
+  - python3
+  - curl
+  # For the reaper's cron.d job below; a minimal cloud image may lack it.
+  - cron
+
+write_files:
+  - path: /etc/cassini-fleet/tailscale-authkey
+    permissions: "0600"
+    content: "__TAILSCALE_AUTHKEY__"
+  # The backup for a controller that stopped (cassini-9rx5.23, .29): a timer
+  # that deletes this server once nothing has kept it for the pool's idle
+  # timeout plus 30 minutes. The token is the pool's token_file, scoped to
+  # the fleet-only Hetzner project, root-only; empty on AWS, where the guard
+  # signs no request: it reads its own tags from the instance metadata and
+  # powers the instance off, which the launch template makes a termination
+  # (aws.py _launch_template). The config's owner_label and live_roles are
+  # cassini/labels.py's OWNER and RUN_SCOPED, so a live run here means what
+  # it means to cassini. Its fence_ttl_s is the pool's unreachable timeout,
+  # the delete gate's own fence expiry, and slot_script is cassini's own
+  # slots.py in the copy of cassini every run keeps on the box
+  # (sync.push_box_copy, ~/cassini of the fleet user); the reclaim watcher
+  # reads both too.
+  - path: /etc/cassini-fleet/hcloud-token
+    permissions: "0600"
+    content: "__HCLOUD_TOKEN__"
+  - path: /etc/cassini-fleet/idle-guard.conf
+    content: |
+      provider=__PROVIDER__
+      idle_timeout_s=__IDLE_TIMEOUT_S__
+      min_idle_servers=__MIN_IDLE_SERVERS__
+      owner_label=__OWNER_LABEL__
+      live_roles=__LIVE_ROLES__
+      fence_ttl_s=__FENCE_TTL_S__
+      slot_script=__SLOT_SCRIPT__
+  # The guard, which cassini-fleet-idle-guard.timer runs as root every five
+  # minutes. Its rules, here rather than in its docstring, since each
+  # provider caps the user data (Hetzner 32 KiB as text, EC2 16 KiB as sent,
+  # gzip-compressed) and this comment is left out of it. The script and the
+  # reclaim watcher's are most of what a server receives, so each is sent
+  # gzip-compressed and base64-encoded (`encoding: gz+b64`, which
+  # cloud-init's write_files decodes; cloudinit._packed has the source),
+  # and lands on the disk as written here. They are the delete
+  # gate's, as far as the guard can run them on its own box with its own
+  # credentials (docs/architecture/fleet-state.md, "Idle guard"):
+  #
+  # 1. A running cassini run or slice on either Docker daemon (owner_label,
+  #    and a live_roles role) restarts the clock, a stamp under /run that
+  #    every boot starts afresh. No other container is life, a leftover
+  #    sidecar included. A daemon that answers with an error decides
+  #    nothing; one whose socket does not exist runs nothing.
+  # 2. Past the limit, the server reads its labels: Hetzner's with the fleet
+  #    token, AWS's tags from the instance metadata (IMDSv2). It is kept
+  #    unless labelled cassini.fleet=ephemeral, while another operation's
+  #    draining intent is on it (the controller's or a kill's deletion,
+  #    which may wait for a snapshot), while the controller's
+  #    cassini.seen-at or cassini.busy-at on it is inside the limit, and,
+  #    with min_idle_servers above 0, while an ephemeral server of its pool
+  #    has a cassini.busy-at inside the idle timeout (the warm pool
+  #    policy.keep_warm keeps). AWS reads only its own tags, so there that
+  #    last rule sees this server alone; the controller stamps seen-at on
+  #    every server it keeps warm, so a live one is still respected. If it
+  #    cannot read the labels at all, it decides nothing and asks again on
+  #    its next run. A stamp it cannot read keeps nothing: one that is not a
+  #    number, or one more than SKEW_S ahead of this server's clock, counts
+  #    as absent, the controller's own rule (policy.readable_stamp,
+  #    cassini-9rx5.40). `now - stamp < limit` holds for any time to come,
+  #    so a fast clock or a hand-written value would keep it forever. In
+  #    whole seconds, `-SKEW_S <= old` is `stamp <= now + SKEW_S`.
+  # 3. It fences the box, with the operation id `guard`, and reads it under
+  #    the fence: slot_script's `fence` and then its `last`, the verbs the
+  #    delete gate pipes to the box, so the guard's fence is the gate's and
+  #    admission refuses every reservation and acquire while it is live.
+  #    Another operation's live fence keeps the server, and is left as it
+  #    is. A slot held or reserved, a fence that is no longer its own or
+  #    expired, or a run gone live keeps it. Every keep from here on removes
+  #    its own fence (`unfence`) and clears its own intent.
+  #    A fence answer that is neither `fenced` nor `refused` (a crash, a
+  #    timeout, a lost reply) may have come after the fence was made, so the
+  #    guard removes its own by its id all the same, as the gate does.
+  #    A box with no slot_script (no run ever synced there) cannot be
+  #    fenced: the guard reads its .slots instead, at both readings, and
+  #    goes on only while it holds nothing but the cap file, or nothing
+  #    there changed for UNPULLED_S.
+  # 4. A run directory in either run root whose current run no client
+  #    pulled keeps the server until UNPULLED_S after the newest run on the
+  #    box ended. Its current run is the one its first record names
+  #    (RECORDS: the record a run writes when it starts, then the one it
+  #    writes when it ends); a first record there that cannot be read names
+  #    no run, so no marker pulls it. The pull marker the client leaves in
+  #    the run root (MARKER) pulls it when it names that run and that
+  #    directory.
+  #    A run's end is the newest change among its directory's entries; one
+  #    the guard cannot read counts as now.
+  # 5. It records its intent, draining.guard in cassini.intent, so a look
+  #    that sees it reads the deletion as the guard's. Hetzner's labels are
+  #    read again and written whole, with the token. It writes nothing over
+  #    another value but a create's requested one. On AWS it writes no tag:
+  #    the guard signs no request, and whether the instance role may call
+  #    CreateTags is unverified, so there the fence is its only record.
+  # 6. It reads its labels again, and then the box again, under its fence
+  #    or from its .slots, the last thing before the call: any keep of
+  #    steps 2 and 3 keeps the server, and so does its intent written over.
+  # 7. Then Hetzner deletes the server with the token, and AWS powers off.
+  #    A delete or a power-off that fails is a keep.
+  #
+  # The script's constants block is rendered by cloudinit.user_data from the
+  # controller's owners (cassini-2i57.4): the skew window
+  # (policy.STAMP_SKEW_S), the label names and the guard's intent
+  # (domain.py), its pool's selector (domain.Selector), the run roots
+  # (model.py), the slot cap's file (slots.py), the pull marker's name
+  # (results.py) and a run's records (manifest.py), so neither side can
+  # drift from the other. The pool is the one the server was created for,
+  # whose name its cassini.pool label carries (reconcile._request).
+  #
+  # Each run logs what it decided: journalctl -u cassini-fleet-idle-guard.
+  - path: /usr/local/lib/cassini-fleet/idle-guard.py
+    permissions: "0755"
+    encoding: gz+b64
+    content: |
+      #!/usr/bin/env python3
+      """Delete this fleet server once nothing has kept it for its pool's idle
+      timeout plus 30 minutes: the backup for a stopped controller. The rules:
+      cassini/fleet/cloud-init.yaml in the cassini repository."""
+
+      import argparse
+      import json
+      import os
+      import pwd
+      import shlex
+      import subprocess
+      import sys
+      import time
+      import urllib.parse
+      import urllib.request
+
+      GRACE_S = 30 * 60
+      UNPULLED_S = 24 * 60 * 60
+      SKEW_S = __STAMP_SKEW_S__
+      FLEET = "__FLEET_LABEL__"
+      EPHEMERAL = "__EPHEMERAL_VALUE__"
+      SEEN_AT = "__SEEN_AT_LABEL__"
+      BUSY_AT = "__BUSY_AT_LABEL__"
+      POOL_SELECTOR = "__POOL_SELECTOR__"
+      INTENT = "__INTENT_LABEL__"
+      OWN = "__GUARD_INTENT__"
+      OP = OWN.partition(".")[2]
+      DRAINING = OWN.partition(".")[0] + "."
+      REQUESTED = "__REQUESTED_INTENT__."
+      ROOTS = "__GUARD_ROOTS__".split()
+      CAP = "__CAP_FILE__"
+      MARKER = "__PULL_MARKER__"
+      RECORDS = "__RUN_RECORDS__".split()
+
+
+      class Refused(Exception):
+          """Nothing decided, said in one line; the run exits 1."""
+
+
+      def log(message):
+          print(message, flush=True)
+
+
+      def read_conf(path):
+          conf = {}
+          with open(path) as handle:
+              for line in handle:
+                  key, sep, value = line.strip().partition("=")
+                  if sep:
+                      conf[key.strip()] = value.strip()
+          return conf
+
+
+      def read_json(path):
+          try:
+              with open(path) as handle:
+                  found = json.load(handle)
+          except (OSError, ValueError):
+              return {}
+          return found if isinstance(found, dict) else {}
+
+
+      def default_sockets():
+          sockets = ["/var/run/docker.sock"]
+          try:
+              sockets.append(f"/run/user/{pwd.getpwnam('sacirunner').pw_uid}/docker.sock")
+          except KeyError:
+              pass
+          return sockets
+
+
+      def running(docker, socket, conf):
+          """Live cassini runs and slices on one daemon; None when it cannot be read."""
+          if not os.path.exists(socket):
+              return 0
+          role, _, roles = conf["live_roles"].partition("=")
+          argv = [docker, "-H", f"unix://{socket}", "ps", "--filter", f"label={conf['owner_label']}"]
+          argv += ["--format", '{{.Label "%s"}}' % role]
+          try:
+              done = subprocess.run(argv, capture_output=True, text=True, timeout=60, check=False)
+          except (OSError, subprocess.TimeoutExpired) as exc:
+              log(f"{socket}: docker could not be asked: {exc}")
+              return None
+          if done.returncode != 0:
+              tail = (done.stderr.strip().splitlines() or ["no output"])[-1]
+              log(f"{socket}: docker could not read it (exit {done.returncode}): {tail}")
+              return None
+          return sum(1 for found in done.stdout.split() if found in roles.split(","))
+
+
+      def live(args, conf, now):
+          """Why a live run keeps the server, or None; it restarts the clock."""
+          counts = [running(args.docker, socket, conf) for socket in args.socket or default_sockets()]
+          if any(counts):
+              write_stamp(args.stamp, now)
+              return f"{sum(c for c in counts if c)} cassini runs or slices live: the clock restarts"
+          return "a daemon could not be read: nothing decided" if None in counts else None
+
+
+      def read_stamp(path):
+          try:
+              with open(path) as handle:
+                  return int(handle.read().strip())
+          except (OSError, ValueError):
+              return None
+
+
+      def write_stamp(path, now):
+          os.makedirs(os.path.dirname(path), exist_ok=True)
+          with open(path, "w") as handle:
+              handle.write(f"{now}\n")
+
+
+      def call(method, url, headers=None, body=None):
+          request = urllib.request.Request(url, data=body, method=method, headers=headers or {})
+          with urllib.request.urlopen(request, timeout=30) as response:
+              return response.read().decode()
+
+
+      def age(labels, key, now):
+          raw = labels.get(key, "")
+          return now - int(raw) if raw.isdigit() else None
+
+
+      def keeper(labels, pool, now, limit, conf):
+          """Why the server is kept, or None. `pool()` lists its pool's labels."""
+          fleet = labels.get(FLEET)
+          if fleet != EPHEMERAL:
+              return f"labelled {FLEET}={fleet}, not {EPHEMERAL}"
+          held = labels.get(INTENT, "")
+          if held.startswith(DRAINING) and held != OWN:
+              return f"{INTENT} is {held}: another operation is deleting it"
+          for key in (SEEN_AT, BUSY_AT):
+              old = age(labels, key, now)
+              if old is not None and -SKEW_S <= old < limit:
+                  return f"{key} is {old} s old, inside the {limit} s limit: the controller keeps it"
+          idle = int(conf["idle_timeout_s"])
+          if int(conf.get("min_idle_servers") or 0) > 0:
+              for other in pool():
+                  old = age(other, BUSY_AT, now)
+                  if other.get(FLEET) == EPHEMERAL and old is not None and -SKEW_S <= old < idle:
+                      return f"its pool was busy {old} s ago, inside {idle} s: min_idle_servers keeps it warm"
+          return None
+
+
+      def slots(args, verb, *rest):
+          """slot_script's one JSON answer about the first run root, or {"error": why}."""
+          try:
+              done = subprocess.run(
+                  [sys.executable, "-I", args.slots, verb, args.root[0], *rest],
+                  capture_output=True,
+                  text=True,
+                  timeout=60,
+                  check=False,
+              )
+          except (OSError, subprocess.SubprocessError) as exc:
+              return {"error": str(exc)}
+          try:
+              return dict(json.loads(done.stdout.splitlines()[-1]))
+          except (ValueError, TypeError, IndexError):
+              return {"error": (done.stderr.strip().splitlines() or [f"exit {done.returncode}"])[-1]}
+
+
+      def said(answer):
+          return "; ".join(str(value) for value in answer.values())
+
+
+      def unfenced(args, now):
+          """Why the .slots of a box with no slot_script keeps the server, or
+          None: anything there but the cap file, changed inside UNPULLED_S."""
+          folder = os.path.join(args.root[0], os.path.dirname(CAP))
+          try:
+              names = sorted(set(os.listdir(folder)) - {os.path.basename(CAP)})
+          except FileNotFoundError:
+              return None
+          newest = 0
+          for name in names:
+              try:
+                  newest = max(newest, os.lstat(os.path.join(folder, name)).st_mtime)
+              except OSError:
+                  newest = now
+          if names and now - newest < UNPULLED_S:
+              return f"no {args.slots} to fence its box with, and {folder} holds {' '.join(names)}"
+          return None
+
+
+      def taken(args, conf, now, fenced):
+          """Why the box keeps the server, or None: read under its fence, or,
+          with no slot_script, its .slots read again; then its daemons."""
+          if not fenced:
+              return unfenced(args, now) or live(args, conf, now)
+          answer = slots(args, "last", OP)
+          if "last" not in answer:
+              return f"its fence is not its own: {said(answer)}"
+          busy = answer["last"]["held"] + answer["last"]["reserved"]
+          if busy:
+              return f"run slots are held or reserved: {json.dumps(busy)}"
+          return live(args, conf, now)
+
+
+      def current(run_dir):
+          """The run the directory's first record names; None when that record cannot be read."""
+          for name in RECORDS:
+              path = os.path.join(run_dir.path, name)
+              if os.path.lexists(path):
+                  run = read_json(path).get("run_id")
+                  return run if isinstance(run, str) and run and "/" not in run else None
+          return None
+
+
+      def pulled(root, run_dir):
+          run = current(run_dir)
+          marker = read_json(os.path.join(root, MARKER % run)) if run else {}
+          return run is not None and marker.get("run_id") == run and marker.get("dir") == run_dir.name
+
+
+      def unpulled(args, now):
+          """Why runs no client pulled keep the server, or None."""
+          left, newest = [], 0
+          for root in args.root:
+              try:
+                  with os.scandir(root) as found:
+                      dirs = [d for d in found if d.is_dir(follow_symlinks=False) and not d.name.startswith(".")]
+              except FileNotFoundError:
+                  continue
+              for run_dir in dirs:
+                  try:
+                      with os.scandir(run_dir.path) as found:
+                          end = max(e.stat(follow_symlinks=False).st_mtime for e in [run_dir, *found])
+                  except OSError:
+                      end = now
+                  newest = max(newest, end)
+                  if not pulled(root, run_dir):
+                      left.append(run_dir.path)
+          if left and now - newest < UNPULLED_S:
+              return f"no client pulled {' '.join(left)}, and a run ended {now - newest:.0f} s ago, inside {UNPULLED_S} s"
+          return None
+
+
+      class Hetzner:
+          def __init__(self, args):
+              with open(args.token) as handle:
+                  token = handle.read().strip()
+              if not token:
+                  raise Refused(f"{args.token} holds no token: this server cannot delete itself")
+              self.api, self.auth = args.api, {"Authorization": f"Bearer {token}"}
+              self.id = call("GET", f"{args.metadata}/instance-id").strip()
+              if not self.id.isdigit():
+                  raise Refused(f"the metadata service gave {self.id!r} as this server's id: nothing done")
+              self.name = f"server {self.id}"
+
+          def labels(self):
+              server = json.loads(call("GET", f"{self.api}/servers/{self.id}", self.auth))["server"]
+              self.name = f"server {self.id} ({server.get('name')})"
+              return server.get("labels") or {}
+
+          def pool(self, labels):
+              found, page = [], 1
+              while page:
+                  query = urllib.parse.urlencode({"label_selector": POOL_SELECTOR, "per_page": 50, "page": page})
+                  answer = json.loads(call("GET", f"{self.api}/servers?{query}", self.auth))
+                  found += [s.get("labels") or {} for s in answer["servers"]]
+                  page = ((answer.get("meta") or {}).get("pagination") or {}).get("next_page")
+              return found
+
+          def mark(self, value):
+              """Write `value` as its intent, or clear its own (None), over its labels as read now."""
+              labels = self.labels()
+              held = labels.pop(INTENT, "")
+              if value is not None and held and held != OWN and not held.startswith(REQUESTED):
+                  log(f"{INTENT} holds {held!r}, which it writes nothing over: its intent is not on record")
+                  return False
+              if value is None and held != OWN:
+                  return False
+              if value is not None:
+                  labels[INTENT] = value
+              body = json.dumps({"labels": labels}).encode()
+              call("PUT", f"{self.api}/servers/{self.id}", {**self.auth, "Content-Type": "application/json"}, body)
+              return True
+
+          def destroy(self, limit):
+              call("DELETE", f"{self.api}/servers/{self.id}", self.auth)
+              log(f"deleted {self.name}: nothing kept it for {limit} s")
+              return 0
+
+
+      class Aws:
+          name = "this instance"
+
+          def __init__(self, args):
+              self.args = args
+
+          def labels(self):
+              imds, root = self.args.imds, f"{self.args.imds}/latest/meta-data/tags/instance"
+              try:
+                  token = call("PUT", f"{imds}/latest/api/token", {"X-aws-ec2-metadata-token-ttl-seconds": "60"})
+                  auth = {"X-aws-ec2-metadata-token": token}
+                  keys = call("GET", root, auth).split()
+                  return {k: call("GET", f"{root}/{k}", auth).strip() for k in keys if k.startswith("cassini.")}
+              except OSError as exc:
+                  raise Refused(
+                      f"the instance metadata gave no tags ({exc}), so nothing is decided: is InstanceMetadataTags on?"
+                  ) from None
+
+          def pool(self, labels):
+              return [labels]
+
+          def mark(self, value):
+              if value is not None:
+                  log(f"{self.name} can write no tag: its fence alone records its intent")
+              return False
+
+          def destroy(self, limit):
+              log(f"nothing kept it for {limit} s: powering off, which terminates the instance")
+              return subprocess.run(shlex.split(self.args.poweroff), check=False).returncode
+
+
+      def kept(cloud, why):
+          log(f"{cloud.name}: {why}: kept")
+          return 0
+
+
+      def again(cloud, now, limit, conf, marked):
+          labels = cloud.labels()
+          why = keeper(labels, lambda: cloud.pool(labels), now, limit, conf)
+          if not why and marked and labels.get(INTENT) != OWN:
+              why = f"{INTENT} is {labels.get(INTENT)!r} now, not {OWN}"
+          return why
+
+
+      def release(args, cloud, marked, fenced):
+          """After a keep or a failure: its own intent cleared and its own fence removed."""
+          try:
+              if marked:
+                  cloud.mark(None)
+          except (OSError, ValueError, KeyError) as exc:
+              log(f"its intent could not be cleared ({type(exc).__name__}: {exc}): a look reads it as another writer's")
+          if fenced and "unfenced" not in slots(args, "unfence", OP):
+              log("its fence could not be removed: it expires by itself")
+
+
+      def decide(args, conf, now, limit, cloud):
+          """Steps 2 to 7 of the rules, for a server idle past its limit."""
+          labels = cloud.labels()
+          why = keeper(labels, lambda: cloud.pool(labels), now, limit, conf)
+          if why:
+              return kept(cloud, why)
+          fenced = os.path.isfile(args.slots)
+          if not fenced:
+              log(f"no {args.slots} to fence its box with: it reads the box unfenced")
+          marked = gone = False
+          try:
+              if fenced:
+                  answer = slots(args, "fence", OP, conf["fence_ttl_s"])
+                  if "fenced" not in answer:
+                      # Refused: no fence of its own was made. Any other answer
+                      # may have come after one was, so release() removes it.
+                      fenced = "refused" not in answer
+                      return kept(cloud, f"its box was not fenced: {said(answer)}")
+              why = taken(args, conf, now, fenced) or unpulled(args, now)
+              if not why:
+                  marked = cloud.mark(OWN)
+                  why = again(cloud, now, limit, conf, marked) or taken(args, conf, now, fenced)
+              if why:
+                  return kept(cloud, why)
+              code = cloud.destroy(limit)
+              gone = code == 0
+              return code
+          finally:
+              if not gone:
+                  release(args, cloud, marked, fenced)
+
+
+      def main(argv=None):
+          parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+          parser.add_argument("--stamp", required=True)
+          parser.add_argument("--conf", default="/etc/cassini-fleet/idle-guard.conf")
+          parser.add_argument("--token", default="/etc/cassini-fleet/hcloud-token")
+          parser.add_argument("--docker", default="docker")
+          parser.add_argument("--socket", action="append")
+          parser.add_argument("--root", action="append")
+          parser.add_argument("--slots")
+          parser.add_argument("--api", default="https://api.hetzner.cloud/v1")
+          parser.add_argument("--metadata", default="http://169.254.169.254/hetzner/v1/metadata")
+          parser.add_argument("--imds", default="http://169.254.169.254")
+          parser.add_argument("--poweroff", default="systemctl poweroff")
+          args = parser.parse_args(argv)
+          conf = read_conf(args.conf)
+          args.root = args.root or ROOTS
+          args.slots = args.slots or conf.get("slot_script", "")
+          provider = conf.get("provider")
+          limit = int(conf["idle_timeout_s"]) + GRACE_S
+          now = int(time.time())
+          why = live(args, conf, now)
+          if why:
+              log(why)
+              return 0
+          last = read_stamp(args.stamp)
+          if last is None:
+              write_stamp(args.stamp, now)
+              log("no clock yet this boot: it starts now")
+              return 0
+          if now - last < limit:
+              log(f"no live run for {now - last} s of the {limit} s limit")
+              return 0
+          cloud = {"hetzner": Hetzner, "aws": Aws}.get(provider)
+          if cloud is None:
+              log(f"unknown provider {provider!r}: nothing done")
+              return 1
+          try:
+              return decide(args, conf, now, limit, cloud(args))
+          except Refused as exc:
+              log(str(exc))
+              return 1
+          except (OSError, ValueError, KeyError) as exc:
+              log(f"nothing done, tried again next run: {type(exc).__name__}: {exc}")
+              return 1
+
+
+      if __name__ == "__main__":
+          sys.exit(main())
+  - path: /etc/systemd/system/cassini-fleet-idle-guard.service
+    content: |
+      [Unit]
+      Description=cassini fleet: delete this server once idle past its pool's timeout plus 30 minutes
+      Wants=network-online.target
+      After=network-online.target
+
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/bin/python3 /usr/local/lib/cassini-fleet/idle-guard.py --stamp /run/cassini-fleet/busy-at
+  - path: /etc/systemd/system/cassini-fleet-idle-guard.timer
+    content: |
+      [Unit]
+      Description=cassini fleet idle guard, every five minutes
+
+      [Timer]
+      OnBootSec=5min
+      OnUnitActiveSec=5min
+
+      [Install]
+      WantedBy=timers.target
+  # The reclaim watcher (cassini-2i57.30), which systemd runs as root from
+  # boot. EC2 posts a spot interruption notice two minutes before it stops
+  # or terminates a Spot Instance, "on a best effort basis", and AWS
+  # suggests checking every 5 seconds; the sources, pinned and quoted, are
+  # in docs/architecture/fleet-state.md. A run here is lost with the machine
+  # either way, so the watcher ends it while the machine still answers, and
+  # whoever follows it pulls what it left. Root, because the metadata block
+  # below refuses the runs' own uid that address. Its rules:
+  #
+  # 1. It reads its provider from the idle guard's config. A provider with
+  #    no notice it can read (Hetzner Cloud has no market) is said once,
+  #    and the watcher stops: its unit restarts it only on a failure.
+  # 2. On AWS, every 5 seconds: an IMDSv2 session token, then
+  #    spot/instance-action, which answers 404 until EC2 is preparing to
+  #    stop or terminate the instance. Any other answer, or none, ends
+  #    nothing, and it asks again.
+  # 3. On a notice, it fences the box first, so admission refuses every run
+  #    placed here inside the notice (cassini-2i57.60): the idle guard's
+  #    slot_script `fence`, under reclaim.FENCE_OP (rendered), until the
+  #    config's fence_ttl_s. Nothing removes that fence; the machine goes.
+  #    A fence it cannot take (a box no run has synced cassini to, another
+  #    operation's live fence) is logged, and it goes on.
+  #    Then it lists the live supervisors of cassini's own on both
+  #    Docker daemons (owner_label and the supervisor role, rendered from
+  #    cassini/labels.py), and writes the record (cassini/reclaim.py, its
+  #    name rendered) into each run root FIRST: the provider, its action and
+  #    time, when this machine first saw it, this boot's id
+  #    (reclaim.BOOT_ID_PATH, rendered), and each run it is ending (run id,
+  #    worktree id, kind; a supervisor with no run id label is recorded by
+  #    its worktree and kind). Only then does it kill each supervisor, at
+  #    once: a supervisor keeps no cleanup to wait for (supervisor.py,
+  #    "Cleanup is not in a trap"). A run whose kill fails ended on its own
+  #    and is dropped from the record. A sidecar, a stack or a slice's work
+  #    container is left to the machine's end and the reaper. A root it
+  #    cannot write is logged and passed over, and the kills always run:
+  #    the machine goes whatever the record could say.
+  # 4. It keeps polling, so a run started inside the notice is ended too,
+  #    and added to the record, whose first sighting it keeps; each poll
+  #    renews its fence. A record of
+  #    an earlier boot (a machine back with /srv intact) is discarded, never
+  #    merged, and the client ignores one (main._reclaimed_by_its_machine).
+  # 5. The run roots are 1777, so the record is written through a fresh
+  #    temporary file (mkstemp), synced, and renamed over the record's name,
+  #    which never follows a link left there. It is read without following
+  #    one or blocking on a FIFO, and only as a regular file of at most 64
+  #    KiB. It is 0644, for the client to read as the runner.
+  #
+  # Azure, once it is a pool, adds one reader: Scheduled Events
+  # (/metadata/scheduledevents, the Metadata:true header, once a second),
+  # whose Preempt event naming this VM is the notice, with NotBefore its
+  # time. Its first answer can take up to two minutes, which is why the
+  # watcher starts at boot. Its eviction keeps the disks (Deallocate), so
+  # there the record matters more than the pull. The watcher pushes
+  # nothing: this machine holds no credential for any store of results.
+  # Each run logs: journalctl -u cassini-fleet-reclaim-watch.
+  - path: /usr/local/lib/cassini-fleet/reclaim-watch.py
+    permissions: "0755"
+    encoding: gz+b64
+    content: |
+      #!/usr/bin/env python3
+      """End every live cassini run here, recording why, once the provider posts a
+      reclaim notice. The rules: cassini/fleet/cloud-init.yaml in the cassini repository."""
+
+      import argparse, json, os, stat, subprocess, sys, tempfile, time
+      import urllib.error, urllib.request
+      from datetime import datetime, timezone
+
+      RECORD = "__RECLAIM_RECORD__"
+      ROOTS = "__RUN_ROOTS__".split()
+      BOOT_ID = "__BOOT_ID_PATH__"
+      LARGEST = 64 * 1024
+      SUPERVISOR = "__SUPERVISOR_LABEL__"
+      NAMES = ("__RUN_ID_LABEL__", "__WID_LABEL__", "__KIND_LABEL__")
+      FENCE_OP = "__RECLAIM_OP__"
+
+      def log(message):
+          print(message, flush=True)
+
+      def call(method, url, headers):
+          with urllib.request.urlopen(urllib.request.Request(url, method=method, headers=headers), timeout=5) as r:
+              return r.read().decode()
+
+      def aws(imds):
+          token = call("PUT", f"{imds}/latest/api/token", {"X-aws-ec2-metadata-token-ttl-seconds": "60"})
+          try:
+              answer = call("GET", f"{imds}/latest/meta-data/spot/instance-action", {"X-aws-ec2-metadata-token": token})
+          except urllib.error.HTTPError as exc:
+              if exc.code == 404:
+                  return None
+              raise
+          try:
+              found = json.loads(answer)
+              return {"action": str(found["action"]), "at": str(found.get("time") or "")}
+          except (ValueError, KeyError, TypeError):
+              raise OSError(f"spot/instance-action said {answer[:80]!r}") from None
+
+      def docker(args, socket, *verb):
+          try:
+              done = subprocess.run([args.docker, "-H", f"unix://{socket}", *verb], capture_output=True, text=True, timeout=30)
+          except (OSError, subprocess.SubprocessError) as exc:
+              log(f"{socket}: docker {verb[0]} could not be asked: {exc}")
+              return subprocess.CompletedProcess(verb, 1, "", "")
+          if done.returncode:
+              log(f"{socket}: docker {verb[0]} answered {done.returncode}: {done.stderr.strip()[-200:]}")
+          return done
+
+      def live(args, owner):
+          fmt = "\t".join(["{{.ID}}"] + ['{{.Label "%s"}}' % name for name in NAMES])
+          found = []
+          for socket in args.socket or ["/var/run/docker.sock", "/run/user/1003/docker.sock"]:
+              if os.path.exists(socket):
+                  done = docker(args, socket, "ps", "--filter", f"label={owner}", "--filter", f"label={SUPERVISOR}", "--format", fmt)
+                  found += [(socket, *row.split("\t")) for row in done.stdout.splitlines() if row.count("\t") == 3]
+          return found
+
+      def boot_id(path):
+          try:
+              with open(path) as handle:
+                  return handle.read(64).strip()
+          except OSError:
+              return ""
+
+      def recorded(roots, boot):
+          for root in roots:
+              try:
+                  fd = os.open(os.path.join(root, RECORD), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+              except OSError:
+                  continue
+              try:
+                  raw = os.read(fd, LARGEST + 1) if stat.S_ISREG(os.fstat(fd).st_mode) else b""
+              except OSError:
+                  raw = b""
+              finally:
+                  os.close(fd)
+              try:
+                  found = json.loads(raw) if 0 < len(raw) <= LARGEST else None
+              except ValueError:
+                  found = None
+              if isinstance(found, dict) and isinstance(found.get("runs"), list):
+                  if found.get("boot_id") == boot:
+                      return found
+                  log(f"{root}: discarded a reclaim record of an earlier boot")
+          return {}
+
+      def write(roots, record):
+          for root in roots:
+              tmp = None
+              try:
+                  fd, tmp = tempfile.mkstemp(dir=root, prefix=".reclaim-")
+                  with os.fdopen(fd, "w") as handle:
+                      json.dump(record, handle)
+                      handle.flush()
+                      os.fsync(handle.fileno())
+                  os.chmod(tmp, 0o644)
+                  os.replace(tmp, os.path.join(root, RECORD))
+                  tmp = None
+                  dirfd = os.open(root, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+                  try:
+                      os.fsync(dirfd)
+                  finally:
+                      os.close(dirfd)
+              except OSError as exc:
+                  log(f"could not record the reclaim in {root}: {exc}")
+              finally:
+                  if tmp is not None and os.path.lexists(tmp):
+                      os.unlink(tmp)
+
+      def fence(args, conf):
+          argv = [sys.executable, "-I", args.slots or conf.get("slot_script", ""), "fence"]
+          try:
+              argv += [(args.root or ROOTS)[0], FENCE_OP, conf["fence_ttl_s"]]
+              done = subprocess.run(argv, capture_output=True, text=True, timeout=30)
+              if done.returncode:
+                  raise OSError((done.stdout + done.stderr).strip()[-200:] or f"exit {done.returncode}")
+          except (OSError, subprocess.SubprocessError, KeyError) as exc:
+              log(f"the box is not fenced ({exc}): a run placed here now starts, and is ended at the next poll")
+
+      def end_runs(args, provider, conf, notice):
+          fence(args, conf)
+          owner = conf["owner_label"]
+          roots = [root for root in args.root or ROOTS if os.path.isdir(root)]
+          boot = boot_id(args.boot_id_file)
+          before = recorded(roots, boot)
+          named = [r for r in before.get("runs", []) if isinstance(r, dict) and r.get("wid")]
+          found = live(args, owner)
+          have = {(n.get("run_id"), n["wid"]) for n in named}
+          ending = [(c, {"run_id": r, "wid": w, "kind": k}) for _, c, r, w, k in found if w and (r, w) not in have]
+          first = before.get("noticed_at") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+          record = {"format": 2, "provider": provider, **notice, "noticed_at": first, "boot_id": boot}
+          record["runs"] = named + [entry for _, entry in ending]
+          if not before:
+              log(f"reclaim notice from {provider}: {notice['action']} at {notice['at'] or 'an unstated time'}")
+          if record != before:
+              write(roots, record)
+          ended = set()
+          for socket, cid, r, w, k in found:
+              if docker(args, socket, "kill", cid).returncode == 0:
+                  ended.add(cid)
+                  log(f"ended run {r or '(no run id)'} of {w or '?'} ({k}): killed its supervisor {cid}")
+          kept = named + [entry for cid, entry in ending if cid in ended]
+          if kept != record["runs"]:
+              record["runs"] = kept
+              write(roots, record)
+          log(f"the reclaim is on record in {' '.join(roots)}, naming {len(record['runs'])} run(s)")
+
+      def main(argv=None):
+          parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+          parser.add_argument("--conf", default="/etc/cassini-fleet/idle-guard.conf")
+          parser.add_argument("--imds", default="http://169.254.169.254")
+          parser.add_argument("--docker", default="docker")
+          parser.add_argument("--socket", action="append")
+          parser.add_argument("--root", action="append")
+          parser.add_argument("--slots")
+          parser.add_argument("--boot-id-file", default=BOOT_ID)
+          parser.add_argument("--once", action="store_true")
+          args = parser.parse_args(argv)
+          with open(args.conf) as handle:
+              conf = dict(line.strip().partition("=")[::2] for line in handle if "=" in line)
+          provider = conf.get("provider")
+          reader, interval = {"aws": (aws, 5)}.get(provider, (None, 0))
+          if reader is None:
+              log(f"provider {provider!r} posts no reclaim notice this watcher reads: nothing to watch")
+              return 0
+          failing = None
+          while True:
+              try:
+                  notice = reader(args.imds)
+                  if notice is not None:
+                      end_runs(args, provider, conf, notice)
+                  failing = None
+              except (OSError, subprocess.SubprocessError) as exc:
+                  if str(exc) != failing:
+                      log(f"{type(exc).__name__}: {exc}: ended nothing, asking again in {interval} s")
+                  failing = str(exc)
+                  if args.once:
+                      return 1
+              if args.once:
+                  return 0
+              time.sleep(interval)
+
+      if __name__ == "__main__":
+          sys.exit(main())
+  - path: /etc/systemd/system/cassini-fleet-reclaim-watch.service
+    content: |
+      [Unit]
+      Description=cassini fleet: end every live run as reclaimed when the provider posts a reclaim notice
+      Wants=network-online.target
+      After=network-online.target
+
+      [Service]
+      Type=simple
+      ExecStart=/usr/bin/python3 /usr/local/lib/cassini-fleet/reclaim-watch.py
+      Restart=on-failure
+      RestartSec=5
+
+      [Install]
+      WantedBy=multi-user.target
+  # The metadata service (169.254.169.254, and fd00:ec2::254 on AWS) hands
+  # whoever asks this server's user_data, with the Tailscale key and on
+  # Hetzner the fleet token, and on AWS the instance role's credentials
+  # (cassini-9rx5.38). The IMDS hop limit does not stop a test container:
+  # rootless Docker's network helper ends each container connection in user
+  # space and opens it again from this host as sacirunner. So the host
+  # refuses uid 1003 that address, a REJECT so a library probing for a cloud
+  # fails at once. The uid, not the name: on first boot this runs before
+  # useradd. Root, the idle guard and Tailscale included, is not matched.
+  # Kernel rules do not outlive a reboot, so a unit applies them early in
+  # every boot, a baked image's too: before network-pre.target, which comes
+  # before Tailscale, sshd, Docker, and sacirunner's own systemd. It opts out
+  # of default dependencies, which would order it after sysinit.target and,
+  # with cloud-init's network stage before that target, make a cycle.
+  - path: /usr/local/lib/cassini-fleet/metadata-block
+    content: |
+      b() { r="OUTPUT -d $2 -m owner --uid-owner 1003 -j REJECT"; $1 -C $r 2>/dev/null || $1 -I $r; }
+      b iptables 169.254.169.254
+      b ip6tables fd00:ec2::254
+  - path: /etc/systemd/system/cassini-fleet-metadata-block.service
+    content: |
+      [Unit]
+      Description=cassini fleet metadata block
+      DefaultDependencies=no
+      Wants=network-pre.target
+      Before=network-pre.target
+
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      ExecStart=/bin/sh -e /usr/local/lib/cassini-fleet/metadata-block
+
+      [Install]
+      WantedBy=sysinit.target
+  # The reaper every cassini box runs (fingerprint.py records the boxes'
+  # crontab line), so a leftover sidecar, network, or image does not stay
+  # until the server goes (cassini-9rx5.29). As sacirunner, on the workload
+  # host itself (CASSINI_LOCAL=1), against the rootless daemon its runs use:
+  # cron's environment has no XDG_RUNTIME_DIR, and without DOCKER_HOST the
+  # reaper would read the rootful daemon. cassini arrives with the first
+  # run (sync.py push_box_copy); until then the job does nothing.
+  - path: /etc/cron.d/cassini-reap
+    permissions: "0644"
+    content: |
+      CASSINI_LOCAL=1
+      DOCKER_HOST=unix:///run/user/1003/docker.sock
+      */15 * * * * sacirunner test -x /home/sacirunner/.local/bin/cassini || exit 0; /home/sacirunner/.local/bin/cassini reap >> /home/sacirunner/cassini-reap.log 2>&1
+  # The scoped exception to kernel.apparmor_restrict_unprivileged_userns
+  # (below), so the box-wide restriction can stay ON instead of the sysctl=0
+  # bypass the original spike used. "Do the sysctl for the spike, the profile
+  # for the migration" (cassini-qay.17). Path matches the static installer's
+  # own layout (get.docker.com/rootless -> $HOME/bin), which the runcmd
+  # section installs to for sacirunner specifically.
+  - path: /etc/apparmor.d/rootlesskit-sacirunner
+    content: |
+      abi <abi/4.0>,
+      include <tunables/global>
+
+      /home/sacirunner/bin/rootlesskit flags=(unconfined) {
+        userns,
+      }
+
+  # A dead daemon's containers die with it (cassini-tjzo): the drop-in kills
+  # every docker-*.scope once docker.service stops. docs/vm-cloud-init.yaml
+  # explains it; docs/architecture/topology.md, "A daemon's death", has why.
+  - path: /etc/systemd/user/docker.service.d/50-cassini-stop-containers.conf
+    content: |
+      [Service]
+      # cassini-tjzo: once dockerd stops, kill its containers' docker-<id>.scope units.
+      ExecStopPost=-/usr/bin/timeout 60 /usr/bin/systemctl --user kill --signal=SIGKILL docker-*.scope
+
+runcmd:
+  # Tailscale first, so a failure later in this file still leaves a server
+  # the owner can reach to diagnose it. The key file is deleted once used.
+  - command -v tailscale >/dev/null || curl -fsSL https://tailscale.com/install.sh | sh
+  - tailscale up --auth-key=file:/etc/cassini-fleet/tailscale-authkey --hostname="$(hostname)"
+  - rm -f /etc/cassini-fleet/tailscale-authkey
+  # The idle guard next, for the same reason: a server whose provisioning
+  # fails below must still delete itself once nothing uses it.
+  - systemctl daemon-reload
+  - systemctl enable --now cassini-fleet-idle-guard.timer
+  # The reclaim watcher with it, from boot: a notice can come at any time.
+  - systemctl enable --now cassini-fleet-reclaim-watch
+  # The metadata block (above), before sacirunner exists, so no run ever
+  # starts without it.
+  - systemctl enable --now cassini-fleet-metadata-block
+  - getent group ci >/dev/null || groupadd -g 1001 ci
+  # ci is VESTIGIAL under the validated fix, not load-bearing — recorded
+  # honestly rather than left to look intentional. cassini-qay.24.3 first
+  # tried pinning TEST_GID to ci's numeral to bridge ownership across
+  # containers, and measured it does NOTHING useful: under rootless's default
+  # single-ID mapping, only uid/gid 0 map 1:1 to the real host user
+  # (sacirunner); any non-zero value — ci's gid=1001 included — maps into an
+  # unrelated subordinate range. The actual fix was making every container in
+  # a run (cassini's own supervisor AND the app stack it orchestrates) agree
+  # on 0:0, so they all resolve to the SAME real identity regardless of `ci`.
+  # Left in place because removing it is a decision with its own blast
+  # radius (does anything on the box still read it manually?), tracked
+  # separately as cassini-qay.24.4 rather than made here as a side effect.
+  - id -u sacirunner >/dev/null 2>&1 || useradd -m -u 1003 -U -G ci,docker,sudo -s /bin/bash sacirunner
+  # cron, started by the packages step, rejected the reap job's line while
+  # sacirunner did not exist, and reads the file again only once its mtime
+  # changes (cassini-9rx5.38).
+  - touch /etc/cron.d/cassini-reap
+  - mkdir -p /home/sacirunner/.ssh
+  # The fleet's own key (the .pub beside [pool] identity_file, by default
+  # ~/.ssh/cassini-fleet.pub), never a personal key: it opens fleet servers
+  # and nothing else. Rendered as one quoted printf, overwriting the file.
+  - __AUTHORIZED_KEYS__
+  - chown -R sacirunner:sacirunner /home/sacirunner/.ssh
+  - chmod 700 /home/sacirunner/.ssh
+  - chmod 600 /home/sacirunner/.ssh/authorized_keys
+  - echo "sacirunner ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/90-sacirunner
+  - chmod 440 /etc/sudoers.d/90-sacirunner
+  - systemctl enable --now docker
+  - mkdir -p /srv/sa-runs /srv/sa-tests
+  - chown sacirunner:ci /srv/sa-runs /srv/sa-tests
+  # 1777 (sticky + world-writable), not 2775 -- cassini-qwv9 measured that
+  # group-writable does not actually cross identities under rootless Docker
+  # (a container's user namespace maps only its own invoker's uid; it never
+  # presents that identity's supplementary groups, so a directory's group
+  # bits are evaluated as "other" from inside the container). Multiple real
+  # colleagues share this tree, each creating their own top-level entries
+  # (a wid directory, a sibling .cassini-build-override.yml) -- the sticky
+  # bit is what keeps one identity from deleting another's, the same
+  # convention /tmp itself uses for exactly this multi-tenant shape.
+  - chmod 1777 /srv/sa-runs /srv/sa-tests
+
+  # ── Rootless docker (cassini-qay.24.2/.17) ──────────────────────────────
+  # Additive throughout: the rootful daemon above is untouched by every step
+  # below, and stays the box's DEFAULT docker context. cassini-qay.24.3
+  # found this default does not even need to change for CASSINI's own
+  # correctness — cassini points its OWN dedicated docker context at
+  # rootless directly (runtime.py resolves it per process), so every one of
+  # its own docker calls agrees on one daemon without touching what `docker`
+  # means for anyone else logged into this box. Switching the BOX-WIDE
+  # default is downgraded from "required" to "manual-use convenience" —
+  # cassini-qay.24.5 either does it as a courtesy or is closed as
+  # unnecessary, the owner's call either way, not part of provisioning.
+  #
+  # Load the scoped AppArmor exception BEFORE restricting unprivileged
+  # userns, so the restriction is never on without its carve-out also being
+  # on — the two lines below are one atomic step, not two.
+  - apparmor_parser -r /etc/apparmor.d/rootlesskit-sacirunner
+  - sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
+  - echo "kernel.apparmor_restrict_unprivileged_userns=1" > /etc/sysctl.d/99-rootless-docker.conf
+  # loginctl enable-linger is NOT optional: without it, systemd tears down
+  # /run/user/<uid> and every running container on last logout — this box's
+  # whole model is detached long-running supervisors started over SSH
+  # (cassini-qay.17 SECTION 2, B5).
+  - loginctl enable-linger sacirunner
+  # Static install (get.docker.com/rootless), not docker-ce-rootless-extras:
+  # docker-ce CONFLICTS with the installed docker.io package and would remove
+  # it, taking the live rootful daemon down. FORCE_ROOTLESS_INSTALL=1
+  # overrides the installer's own guard against installing alongside a
+  # working rootful setup, which coexistence here is deliberately doing.
+  # The installer runs dockerd-rootless-setuptool.sh itself, which creates
+  # and enables ~/.config/systemd/user/docker.service — no separate enable
+  # step needed (confirmed on the box: "enabled; preset: enabled" from this
+  # one command alone).
+  - test -x /home/sacirunner/bin/dockerd || su - sacirunner -c 'curl -fsSL https://get.docker.com/rootless | FORCE_ROOTLESS_INSTALL=1 sh'
+  # The installer's own side effect: it switches the CLI's DEFAULT context to
+  # rootless. Undone immediately so every other session on the box keeps
+  # seeing the rootful daemon's containers, matching cassini-qay.24.5's own
+  # "explicit owner decision, not a provisioning side effect" boundary.
+  - su - sacirunner -c 'docker context use default'
+  # The drop-in (write_files) reaches a docker.service sacirunner's manager
+  # already loaded, as on a server booted from an image baked before it, only
+  # on a reload. Never a restart: that would end its runs (cassini-tjzo).
+  - systemctl is-active --quiet user@1003.service && sudo -u sacirunner XDG_RUNTIME_DIR=/run/user/1003 systemctl --user daemon-reload || true
+
+  # ── Additions over the KVM guest template ───────────────────────────────
+  - sysctl -w vm.max_map_count=1048576
+  - echo "vm.max_map_count=1048576" > /etc/sysctl.d/99-cassini-fleet.conf
+  # uv system-wide, as on worker-a-vm (/usr/local/bin/uv).
+  - command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh
+  # The slot cap cassini's supervisor reads: the pool's runs_per_server, the
+  # run count placement sizes this server for. cassini provisions the slot
+  # files themselves (slots.provision()).
+  - mkdir -p /srv/sa-runs/.slots /srv/sa-tests/.slots
+  - echo __SLOT_CAP__ > /srv/sa-runs/.slots/.cap
+  - chown -R sacirunner:ci /srv/sa-runs/.slots /srv/sa-tests/.slots
+  - chmod 777 /srv/sa-runs/.slots /srv/sa-tests/.slots
+  # Done only with the metadata block on (cassini-9rx5.42). runcmd does not
+  # stop at a failing step, so this step is where a failed block shows: no
+  # done marker, which the bake checks before it seals, and, as runcmd's
+  # last step, a failed runcmd that cloud-init reports. systemctl prints the
+  # unit's state to /var/log/cloud-init-output.log.
+  - systemctl is-active cassini-fleet-metadata-block && touch /var/lib/cassini-fleet-cloud-init-done

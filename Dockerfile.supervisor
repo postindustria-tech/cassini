@@ -1,0 +1,138 @@
+# The supervisor image. One run lives inside one of these.
+#
+# It is deliberately thin: the supervisor holds a slot, launches the suite's
+# own containers through the mounted daemon socket, and records the result. It
+# does not contain the test environment — that is the app repo's image, built
+# from the synced tree, and duplicating it here would give the box two places
+# to disagree about what "the tests" are.
+FROM python:3.12-slim
+
+# The docker CLI, because the supervisor creates the run's containers. Pinned
+# to the repo package rather than a curl|sh installer so the image is
+# reproducible and auditable.
+#
+# git too: run_all_tests.sh reconstructs the tree's git state, and the run
+# directory is an rsync mirror rather than a clone.
+# curl because scripts/test-stack.sh probes the server with
+# `curl -sf http://localhost:$MCP_PORT/health`. Without it EVERY run died with
+# "Timeout waiting for services" after burning the full 360s budget — while the
+# stack was healthy and the port was answering 200. Postgres's check is
+# `dc exec postgres pg_isready`, which needs no host tooling, so the failure
+# looked like a half-working stack rather than a missing binary
+# (cassini-03k.5.16).
+#
+# docker-ce-cli, docker-compose-plugin and docker-buildx-plugin EXPLICITLY, not
+# `docker.io`. On Debian 13 (trixie, which python:3.12-slim now is) docker.io
+# only RECOMMENDS the CLI, so --no-install-recommends installed the package and
+# left no `docker` binary at all — the run reached "Starting Docker test
+# stack..." and died with 127. Naming what is actually needed beats relying on
+# a recommends graph that changes between releases. docker-buildx-plugin is
+# needed because the app's compose file builds images with the modern builder —
+# a heredoc COPY in Dockerfile.test silently fails under the legacy one, which
+# docs/vm-cloud-init.yaml already records as a real failure on the VM.
+#
+# From Docker's OWN apt repo, not Debian's trixie packages, and PINNED rather
+# than floating. Debian trixie ships its own docker-compose/docker-buildx
+# packages under those exact names, but they trail Docker's releases badly —
+# measured the same day as the box host's own toolchain: docker 26.1.5,
+# compose 2.26.1, buildx 0.13.1, against the box's 29.1.3 / 2.40.3 / 0.30.1.
+# Compose 2.26.1 predates --provenance/--sbom (added in Compose v2.30), and
+# lifecycle.py's compose build always carries those flags to keep the
+# retag's bare `FROM` from resolving a BuildKit-attestation OCI index
+# (cassini-2b6c). The two Dockers had disagreed for one afternoon before
+# anyone noticed, because testing by hand happens on the box host's modern
+# toolchain and every real run happens inside this image's older one — the
+# outage this pins against (cassini-1ufy, cassini-hq3s). Pinning here to
+# versions matching the box host keeps the two from drifting apart silently
+# again; bump both sides together next time either moves.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates curl gnupg \
+    && install -m 0755 -d /etc/apt/keyrings \
+    && curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc \
+    && chmod a+r /etc/apt/keyrings/docker.asc \
+    && . /etc/os-release \
+    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian ${VERSION_CODENAME} stable" \
+        > /etc/apt/sources.list.d/docker.list \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
+        docker-ce-cli=5:29.1.3-1~debian.13~trixie \
+        docker-compose-plugin=2.40.3-1~debian.13~trixie \
+        docker-buildx-plugin=0.30.1-1~debian.13~trixie \
+        git \
+    && rm -rf /var/lib/apt/lists/*
+
+# uv, and ONLY uv — not the app's dependencies.
+#
+# run_all_tests.sh delegates `ci <suite>` to run_all_tests_host.sh, which opens
+# with `uv run python -c "from src.core.tools import ..."`. On the box that
+# works because the box has uv and the tree has a lockfile. The supervisor
+# container had neither, so a real run died at "Import validation failed!"
+# before touching a single container (cassini-03k.5.11).
+#
+# Installing uv rather than the app's requirements is the distinction that
+# keeps this image honest: uv RESOLVES the app's environment from the mounted
+# tree's own pyproject/lockfile at run time, so there is still exactly one
+# definition of what the tests need — the app repo's — and this image does not
+# become a second place that can disagree with it.
+# BOTH binaries. uvx is a separate executable in that image, and the suite's
+# security audit invokes it — "Security audit FAILED — uvx not on PATH" ended
+# every run with exit=1 over 0 failures.
+#
+# It is a containerization regression, not a missing package: the old path ran
+# run_all_tests.sh with `setsid bash` on the box HOST, where uvx is at
+# /usr/local/bin/uvx. Running it inside this image lost it. Measured today —
+# host: uvx present; image: uv present, uvx MISSING.
+COPY --from=ghcr.io/astral-sh/uv:0.5.11 /uv /uvx /usr/local/bin/
+
+# tox + tox-uv, the same pair salesagent's own run_all_tests_host.sh
+# documents as a prerequisite ("Prerequisites: tox + tox-uv") for its
+# "quick" (no-Docker unit+integration) path, which runs `tox -e
+# unit,integration -p` directly and assumes it is already on PATH. That
+# assumption held on the box's OLD host-execution path (a human had run
+# `uv tool install tox --with tox-uv` under sacirunner's own account), and
+# broke silently the moment `quick` started running inside THIS
+# containerized supervisor instead — every `quick` run failed immediately
+# with "tox: command not found", 0 tests ever executed, exit=1 read as "not
+# the tests, something else failed" (cassini-e4q's investigation).
+#
+# `uv pip install --system`, not `uv tool install`: this image sets no
+# USER (identity is supplied at RUN TIME by lifecycle.start_run(), and can
+# be a different uid on every launch — see the note below). `uv tool
+# install`'s shims land under whichever uid's $HOME happens to be active at
+# install time, which is exactly the kind of uid-dependent placement that
+# would make tox resolve for one identity and silently vanish for another.
+# Installing into the SAME system site-packages `pip install .` already
+# uses two lines down keeps tox's console script beside cassini's own
+# entrypoint — one location, no uid to get right.
+RUN uv pip install --system tox tox-uv
+
+WORKDIR /opt/cassini
+COPY pyproject.toml README.md LICENSE NOTICE ./
+COPY cassini ./cassini
+# cassini-iux8: pyproject.toml's [tool.hatch.build.targets.wheel.force-include]
+# ships Dockerfile.supervisor inside any wheel this pip install builds -- an
+# UNCONDITIONAL rule, so `pip install .` right below needs the file present in
+# ITS OWN build context too, or hatchling raises `FileNotFoundError: Forced
+# include not found`. Copying it to itself looks circular; it isn't -- the
+# image has no other use for it, this COPY exists solely to satisfy the wheel
+# build hatchling runs as part of installing this same package.
+COPY Dockerfile.supervisor ./
+
+RUN pip install --no-cache-dir .
+
+# Stamp the source this image was built from, so a stale image is DETECTABLE.
+# The package is baked in above, and nothing otherwise forces the image and the
+# working tree to agree — a drifted image runs old code silently and produces a
+# confident wrong answer (cassini-03k.5.12). start_run compares this label
+# against the running source and refuses on mismatch.
+ARG CASSINI_SRC_FINGERPRINT=unknown
+LABEL cassini.src-fingerprint=$CASSINI_SRC_FINGERPRINT
+
+# No USER directive here on purpose. The identity is supplied at run time by
+# lifecycle.start_run() from identity.py, which resolves uid:gid on whichever
+# machine docker actually runs on. Baking one in would be the mistake
+# the move to rootless Docker removed from the app repo's Dockerfile.test: a uid that is
+# right on one machine and wrong on another.
+
+ENTRYPOINT ["cassini-supervisor"]

@@ -1,0 +1,63 @@
+{
+  "groups": {
+    "group:cassini-users": [
+      "maintainer@example.com",
+      "operator@example.com"
+    ]
+  },
+  "tagOwners": {
+    "tag:cassini-controller": ["maintainer@example.com"],
+    "tag:cassini-fleet": ["maintainer@example.com"]
+  },
+  "grants": [
+    {
+      "src": ["maintainer@example.com"],
+      "dst": ["*"],
+      "ip": ["*"]
+    },
+    {
+      "src": ["group:cassini-users"],
+      "dst": ["tag:cassini-controller", "tag:cassini-fleet"],
+      "ip": ["tcp:22"]
+    },
+    {
+      "src": ["tag:cassini-controller"],
+      "dst": ["tag:cassini-fleet"],
+      "ip": ["tcp:22"]
+    }
+  ],
+  "ssh": [
+    {
+      "src": ["autogroup:member"],
+      "dst": ["autogroup:self"],
+      "users": ["autogroup:nonroot", "root"],
+      "action": "check"
+    },
+    {
+      "src": ["group:cassini-users"],
+      "dst": ["tag:cassini-controller"],
+      "users": ["cassini"],
+      "action": "accept"
+    },
+    {
+      "src": ["group:cassini-users", "tag:cassini-controller"],
+      "dst": ["tag:cassini-fleet"],
+      "users": ["sacirunner"],
+      "action": "accept"
+    }
+  ],
+  "tests": [
+    {
+      "src": "operator@example.com",
+      "deny": ["100.64.10.11:22", "100.64.10.12:22", "100.64.10.13:3306"]
+    },
+    {
+      "src": "tag:cassini-controller",
+      "deny": ["100.64.10.11:22", "100.64.10.12:22", "100.64.10.13:3306"]
+    },
+    {
+      "src": "tag:cassini-fleet",
+      "deny": ["100.64.10.11:22", "100.64.10.12:22", "100.64.10.13:3306"]
+    }
+  ]
+}

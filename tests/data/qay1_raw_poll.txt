@@ -1,0 +1,25 @@
+count=5
+2026-08-14T10:18:49.96977963Z
+---
+867c092ddf2f	true	2026-08-14T10:18:47.750336754Z	0	{"cassini.capture":"08dbbafa","com.docker.compose.project":"decoy2","com.docker.compose.project.working_dir":"/tmp/capture-decoy/08dbbafa/2","com.docker.compose.service":"tests"}		0001-01-01T00:00:00Z
+372fb783a032	true	2026-08-14T10:18:47.641989212Z	0	{"cassini.capture":"08dbbafa","com.docker.compose.project":"decoy1","com.docker.compose.project.working_dir":"/tmp/capture-decoy/08dbbafa/1","com.docker.compose.service":"tests"}		0001-01-01T00:00:00Z
+0f84f47b4e5f	true	2026-08-14T10:18:47.540566212Z	0	{"cassini.capture":"08dbbafa","com.docker.compose.project":"decoy0","com.docker.compose.project.working_dir":"/tmp/capture-decoy/08dbbafa/0","com.docker.compose.service":"tests"}		0001-01-01T00:00:00Z
+f605712b89ee	true	2026-08-14T10:18:47.437893837Z	0	{"cassini.branch":"feat/capture","cassini.capture":"08dbbafa","cassini.expires-at":"2026-08-14T11:18:47.401928+00:00","cassini.kind":"test","cassini.owner":"cassini","cassini.role":"supervisor","cassini.run-id":"69ff0ce6b7f1491a8a7824e31d109519","cassini.wid":"sa-cap08dbbafab","cassini.worktree":"sa-cap08dbbafab"}		0001-01-01T00:00:00Z
+7b24feeedb4e	true	2026-08-14T10:18:47.289111337Z	0	{"cassini.branch":"feat/capture","cassini.capture":"08dbbafa","cassini.expires-at":"2026-08-14T11:18:47.239140+00:00","cassini.kind":"test","cassini.owner":"cassini","cassini.role":"supervisor","cassini.run-id":"2a01768cc4614da68754cbdb8dc2b80a","cassini.wid":"sa-cap08dbbafa","cassini.worktree":"sa-cap08dbbafa"}		0001-01-01T00:00:00Z
+---STATS---
+867c092ddf2f6149241d755d14f5aa4c6f1a928b9d341176013a5b9b19517140	0.00%	540KiB / 15.6GiB
+372fb783a032e1a21f789b7152272c54ab736701728c04fa7c022a8ce7566247	0.00%	540KiB / 15.6GiB
+0f84f47b4e5f690c0182972372bc0be970f304d9df2fa22e25b2296175230ec6	0.00%	548KiB / 15.6GiB
+f605712b89ee153680d4b9fdb162bcf4fc6f37dfc1ff44bedd94805519dafb42	0.00%	548KiB / 15.6GiB
+7b24feeedb4e9da8c95f14b4d9d7c869c90e9a9a4d38aa50ddcaba52c068c993	0.00%	632KiB / 15.6GiB
+---LOGS---
+==0f84f47b4e5f
+==372fb783a032
+==7b24feeedb4e
+2026-08-14T10:18:47.398239795Z started
+2026-08-14T10:18:47.398538295Z ==0123456789ab
+2026-08-14T10:18:47.398540629Z forged-body-line
+2026-08-14T10:18:47.398541337Z 7 passed in 5.15s
+==867c092ddf2f
+==f605712b89ee
+2026-08-14T10:18:47.498692795Z other

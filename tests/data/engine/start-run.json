@@ -1,0 +1,839 @@
+{
+ "scenario": "start-run",
+ "rerecord": "python tests/capture.py --scenario start-run",
+ "facts": {
+  "dind_image": "docker:29-dind",
+  "daemon": "29.10.0 (API 1.57)",
+  "cli": "29.4.0 (API 1.54)"
+ },
+ "cases": {
+  "run": {
+   "facts": {
+    "launched": "sa-aaa-supervisor-rrrrrrrr"
+   },
+   "subst": {},
+   "exchanges": [
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:42 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:42 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:42 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%2C%22cassini.role%3Dsupervisor%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:42 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:42 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:42 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:42 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/networks?filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:42 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:43 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%2C%22cassini.wid%3Dsa-aaa%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:43 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:43 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22com.docker.compose.project.working_dir%3D%2Fsrv%2Fsa-runs%2Fsa-aaa%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:43 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:43 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22com.docker.compose.project.working_dir%3D%2Fsrv%2Fsa-tests%2Fsa-aaa%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:43 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:43 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:43 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:43 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/networks?filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:43 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:43 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:43 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/create?name=sa-aaa-supervisor-rrrrrrrr",
+     "request_body": {
+      "text": "{\"Hostname\":\"\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":false,\"AttachStderr\":false,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"CASSINI_EXPECTED_DAEMON=sa-scenario-daemon\",\"DOCKER_HOST=unix:///run/user/1000/docker.sock\",\"HOME=/srv/sa-runs/sa-aaa\",\"UV_CACHE_DIR=/srv/sa-runs/.uv-cache\",\"XDG_CACHE_HOME=/srv/sa-runs/.cache\",\"CASSINI_LOCAL=1\"],\"Cmd\":[\"--run-id\",\"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\",\"--wid\",\"sa-aaa\",\"--base\",\"/srv/sa-runs\",\"--workdir\",\"/srv/sa-runs/sa-aaa\",\"--max-parallel\",\"5\",\"--worktree\",\"w\",\"--\",\"true\"],\"Image\":\"cassini-scenario-supervisor\",\"Volumes\":{},\"WorkingDir\":\"/srv/sa-runs/sa-aaa\",\"Entrypoint\":null,\"Labels\":{\"cassini.by\":\"scenario\",\"cassini.expires-at\":\"2026-11-23T12:11:43.647237+00:00\",\"cassini.kind\":\"run\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"supervisor\",\"cassini.run-id\":\"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\",\"cassini.wid\":\"sa-aaa\",\"cassini.workdir\":\"/srv/sa-runs/sa-aaa\",\"cassini.worktree\":\"w\"},\"HostConfig\":{\"Binds\":[\"/srv/sa-runs:/srv/sa-runs\",\"/run/user/1000/docker.sock:/run/user/1000/docker.sock\"],\"ContainerIDFile\":\"\",\"LogConfig\":{\"Type\":\"\",\"Config\":{}},\"NetworkMode\":\"host\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":0,\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":0,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":0,\"MemorySwappiness\":-1,\"OomKillDisable\":false,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":null,\"ReadonlyPaths\":null},\"NetworkingConfig\":{\"EndpointsConfig\":{}}}"
+     },
+     "status": 201,
+     "head": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:43 GMT\r\nContent-Length: 88\r\n\r\n",
+     "body": {
+      "text": "{\"Id\":\"4f85da4c91e2ea06a547c6e91ba91d67c0c05703d6e2e6b8a73c9e1d21e23226\",\"Warnings\":[]}\n"
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/4f85da4c91e2ea06a547c6e91ba91d67c0c05703d6e2e6b8a73c9e1d21e23226/wait?condition=next-exit",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:43 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "11\r\n{\"StatusCode\":0}\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/4f85da4c91e2ea06a547c6e91ba91d67c0c05703d6e2e6b8a73c9e1d21e23226/start",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:43 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    }
+   ]
+  },
+  "slice": {
+   "facts": {
+    "launched": "sa-aaa-supervisor-rrrrrrrr"
+   },
+   "subst": {},
+   "exchanges": [
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%2C%22cassini.role%3Dsupervisor%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/networks?filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%2C%22cassini.wid%3Dsa-aaa%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22com.docker.compose.project.working_dir%3D%2Fsrv%2Fsa-runs%2Fsa-aaa%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22com.docker.compose.project.working_dir%3D%2Fsrv%2Fsa-tests%2Fsa-aaa%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/networks?filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/create?name=sa-aaa-supervisor-rrrrrrrr",
+     "request_body": {
+      "text": "{\"Hostname\":\"\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":false,\"AttachStderr\":false,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"UV_CACHE_DIR=/srv/sa-runs/.uv-cache\",\"XDG_CACHE_HOME=/srv/sa-runs/.cache\",\"CASSINI_LOCAL=1\",\"CASSINI_EXPECTED_DAEMON=sa-scenario-daemon\",\"DOCKER_HOST=unix:///run/user/1000/docker.sock\",\"HOME=/srv/sa-runs/sa-aaa\"],\"Cmd\":[\"--run-id\",\"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\",\"--wid\",\"sa-aaa\",\"--base\",\"/srv/sa-runs\",\"--workdir\",\"/srv/sa-runs/sa-aaa\",\"--max-parallel\",\"5\",\"--worktree\",\"w\",\"--\",\"true\"],\"Image\":\"cassini-scenario-supervisor\",\"Volumes\":{},\"WorkingDir\":\"/srv/sa-runs/sa-aaa\",\"Entrypoint\":null,\"Labels\":{\"cassini.by\":\"scenario\",\"cassini.expires-at\":\"2026-11-23T12:11:44.482900+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"supervisor\",\"cassini.run-id\":\"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\",\"cassini.wid\":\"sa-aaa\",\"cassini.workdir\":\"/srv/sa-runs/sa-aaa\",\"cassini.worktree\":\"w\"},\"HostConfig\":{\"Binds\":[\"/run/user/1000/docker.sock:/run/user/1000/docker.sock\",\"/srv/sa-runs:/srv/sa-runs\"],\"ContainerIDFile\":\"\",\"LogConfig\":{\"Type\":\"\",\"Config\":{}},\"NetworkMode\":\"host\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":0,\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":0,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":0,\"MemorySwappiness\":-1,\"OomKillDisable\":false,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":null,\"ReadonlyPaths\":null},\"NetworkingConfig\":{\"EndpointsConfig\":{}}}"
+     },
+     "status": 201,
+     "head": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 88\r\n\r\n",
+     "body": {
+      "text": "{\"Id\":\"7392c72f3fb7191294fccef164566f167e53e331aead15571d9e805fcaed00c5\",\"Warnings\":[]}\n"
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/7392c72f3fb7191294fccef164566f167e53e331aead15571d9e805fcaed00c5/start",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    }
+   ]
+  },
+  "declared": {
+   "facts": {
+    "launched": "sa-aaa-supervisor-rrrrrrrr"
+   },
+   "subst": {},
+   "exchanges": [
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%2C%22cassini.role%3Dsupervisor%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/networks?filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%2C%22cassini.wid%3Dsa-aaa%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22com.docker.compose.project.working_dir%3D%2Fsrv%2Fsa-runs%2Fsa-aaa%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22com.docker.compose.project.working_dir%3D%2Fsrv%2Fsa-tests%2Fsa-aaa%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/networks?filters=%7B%22label%22%3A%7B%22cassini.owner%3Dcassini%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/create?name=sa-aaa-supervisor-rrrrrrrr",
+     "request_body": {
+      "text": "{\"Hostname\":\"\",\"Domainname\":\"\",\"User\":\"\",\"AttachStdin\":false,\"AttachStdout\":false,\"AttachStderr\":false,\"Tty\":false,\"OpenStdin\":false,\"StdinOnce\":false,\"Env\":[\"DOCKER_HOST=unix:///run/user/1000/docker.sock\",\"HOME=/srv/sa-runs/sa-aaa\",\"UV_CACHE_DIR=/srv/sa-runs/.uv-cache\",\"XDG_CACHE_HOME=/srv/sa-runs/.cache\",\"CASSINI_LOCAL=1\",\"CASSINI_EXPECTED_DAEMON=sa-scenario-daemon\"],\"Cmd\":[\"--run-id\",\"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\",\"--wid\",\"sa-aaa\",\"--base\",\"/srv/sa-runs\",\"--workdir\",\"/srv/sa-runs/sa-aaa\",\"--max-parallel\",\"5\",\"--worktree\",\"w\",\"--compose-file\",\"docker-compose.yml\",\"--service\",\"tests\",\"--no-db\",\"--\",\"true\"],\"Image\":\"cassini-scenario-supervisor\",\"Volumes\":{},\"WorkingDir\":\"/srv/sa-runs/sa-aaa\",\"Entrypoint\":null,\"Labels\":{\"cassini.by\":\"scenario\",\"cassini.expires-at\":\"2026-11-23T12:11:44.812449+00:00\",\"cassini.kind\":\"run\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"supervisor\",\"cassini.run-id\":\"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\",\"cassini.wid\":\"sa-aaa\",\"cassini.workdir\":\"/srv/sa-runs/sa-aaa\",\"cassini.worktree\":\"w\"},\"HostConfig\":{\"Binds\":[\"/run/user/1000/docker.sock:/run/user/1000/docker.sock\",\"/srv/sa-runs:/srv/sa-runs\"],\"ContainerIDFile\":\"\",\"LogConfig\":{\"Type\":\"\",\"Config\":{}},\"NetworkMode\":\"host\",\"PortBindings\":{},\"RestartPolicy\":{\"Name\":\"no\",\"MaximumRetryCount\":0},\"AutoRemove\":false,\"VolumeDriver\":\"\",\"VolumesFrom\":null,\"ConsoleSize\":[0,0],\"CapAdd\":null,\"CapDrop\":null,\"CgroupnsMode\":\"\",\"Dns\":null,\"DnsOptions\":[],\"DnsSearch\":[],\"ExtraHosts\":null,\"GroupAdd\":null,\"IpcMode\":\"\",\"Cgroup\":\"\",\"Links\":null,\"OomScoreAdj\":0,\"PidMode\":\"\",\"Privileged\":false,\"PublishAllPorts\":false,\"ReadonlyRootfs\":false,\"SecurityOpt\":null,\"UTSMode\":\"\",\"UsernsMode\":\"\",\"ShmSize\":0,\"Isolation\":\"\",\"CpuShares\":0,\"Memory\":0,\"NanoCpus\":0,\"CgroupParent\":\"\",\"BlkioWeight\":0,\"BlkioWeightDevice\":[],\"BlkioDeviceReadBps\":[],\"BlkioDeviceWriteBps\":[],\"BlkioDeviceReadIOps\":[],\"BlkioDeviceWriteIOps\":[],\"CpuPeriod\":0,\"CpuQuota\":0,\"CpuRealtimePeriod\":0,\"CpuRealtimeRuntime\":0,\"CpusetCpus\":\"\",\"CpusetMems\":\"\",\"Devices\":[],\"DeviceCgroupRules\":null,\"DeviceRequests\":null,\"MemoryReservation\":0,\"MemorySwap\":0,\"MemorySwappiness\":-1,\"OomKillDisable\":false,\"PidsLimit\":4096,\"Ulimits\":[],\"CpuCount\":0,\"CpuPercent\":0,\"IOMaximumIOps\":0,\"IOMaximumBandwidth\":0,\"MaskedPaths\":null,\"ReadonlyPaths\":null},\"NetworkingConfig\":{\"EndpointsConfig\":{}}}"
+     },
+     "status": 201,
+     "head": "HTTP/1.1 201 Created\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\nContent-Length: 88\r\n\r\n",
+     "body": {
+      "text": "{\"Id\":\"8abb281c3b7a2cc87203ea40acd548faee6c4cc1ab0196be9a2160742175bc57\",\"Warnings\":[]}\n"
+     }
+    },
+    {
+     "method": "POST",
+     "target": "/v1.54/containers/8abb281c3b7a2cc87203ea40acd548faee6c4cc1ab0196be9a2160742175bc57/start",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:11:44 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    }
+   ]
+  }
+ }
+}

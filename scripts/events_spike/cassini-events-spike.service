@@ -1,0 +1,29 @@
+# cassini-7d5r.1's subscriber: docker events beside cassini's own poll, on this box.
+# A throwaway spike; scripts/events_spike/subscriber.py says how to deploy and read it.
+#
+# A systemd USER unit for sacirunner: ~/.config/systemd/user/cassini-events-spike.service.
+# Linger is on for sacirunner (scripts/setup-rootless-docker.sh), so it runs without a login
+# and starts at boot, after the rootless daemon. It has the environment the box's reap cron
+# has (cassini/fleet/cloud-init.yaml): CASSINI_LOCAL=1 makes cassini's poll run on this box,
+# and DOCKER_HOST names the rootless daemon, for the poll and for `docker events` alike.
+# %t is XDG_RUNTIME_DIR (/run/user/<uid>) and %h the home directory.
+#
+# Exit 2 is the subscriber refusing to start because cassini would poll another machine;
+# restarting cannot fix that, so it is not restarted. Any other failure is, after 10 s.
+
+[Unit]
+Description=cassini-7d5r.1 spike: docker events beside cassini's poll
+After=docker.service
+
+[Service]
+Type=simple
+Environment=CASSINI_LOCAL=1
+Environment=DOCKER_HOST=unix://%t/docker.sock
+Environment=PATH=%h/bin:%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/.local/share/uv/tools/cassini/bin/python %h/cassini-diag/7d5r/subscriber.py --log %h/cassini-diag/7d5r/events-spike.jsonl --interval 60
+Restart=on-failure
+RestartSec=10
+RestartPreventExitStatus=2
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,56 @@
+# Shared team fleet configuration.
+# No secret values belong in this file. Keep each person's SSH login in ~/.ssh/config.
+secrets_region = "us-east-1"
+secrets_profile = "cassini-secrets"
+controller_host = "cassini-controller"
+
+[[machine]]
+name = "worker-a-vm"
+ssh_alias = "worker-a-vm"
+max_runs = 1
+
+[[pool]]
+name = "spot"
+provider = "aws"
+profile = "cassini-fleet"
+market = "spot"
+max_servers = 3
+runs_per_server = 1
+server_types = ["m8a.12xlarge", "c8a.24xlarge", "m8azn.12xlarge"]
+locations = ["eu-central-1b", "eu-central-1a", "eu-central-1c"]
+image = "cassini-box"
+archive_root = "~/.local/state/cassini/fleet-archive"
+tailscale_authkey_file = "ssm:/example/cassini-fleet/tailscale-authkey"
+identity_file = "~/.ssh/cassini-fleet"
+tailnet_domain = "tail1234.ts.net"
+
+[[pool]]
+name = "ondemand"
+provider = "aws"
+profile = "cassini-fleet"
+market = "on-demand"
+max_servers = 2
+runs_per_server = 1
+server_types = ["m8a.12xlarge", "c8a.24xlarge", "m8azn.12xlarge"]
+locations = ["eu-central-1b", "eu-central-1a", "eu-central-1c"]
+image = "cassini-box"
+archive_root = "~/.local/state/cassini/fleet-archive"
+tailscale_authkey_file = "ssm:/example/cassini-fleet/tailscale-authkey"
+identity_file = "~/.ssh/cassini-fleet"
+tailnet_domain = "tail1234.ts.net"
+
+[[pool]]
+name = "burst"
+provider = "hetzner"
+token_file = "ssm:/example/cassini-fleet/hcloud-token"
+firewalls = ["cassini-fleet"]
+ssh_keys = ["cassini-fleet"]
+max_servers = 3
+runs_per_server = 1
+server_types = ["ccx63"]
+locations = ["hel1", "fsn1", "nbg1"]
+image = "cassini-box"
+archive_root = "~/.local/state/cassini/fleet-archive"
+tailscale_authkey_file = "ssm:/example/cassini-fleet/tailscale-authkey"
+identity_file = "~/.ssh/cassini-fleet"
+tailnet_domain = "tail1234.ts.net"

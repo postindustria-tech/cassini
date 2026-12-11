@@ -1,0 +1,10 @@
+[Unit]
+Description=Keep permanent Cassini worker %i on the fleet tailnet
+Wants=network-online.target
+After=network-online.target tailscaled.service
+Requires=tailscaled.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/tailscale up --auth-key=file:/etc/cassini/tailscale-fleet-authkey --hostname=%i --advertise-tags=tag:cassini-fleet --ssh --accept-dns=false --accept-routes=false --timeout=45s
+TimeoutStartSec=60s

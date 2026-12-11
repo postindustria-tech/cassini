@@ -1,0 +1,1476 @@
+{
+  "ids": {
+    "built": "6a88c9adc142",
+    "not_built": "bb74ea3f0630",
+    "forged_header_id": "0123456789ab",
+    "decoys": "58c68e8a62c2,0ba6240b36f8,625616d9fe90",
+    "corpse": "669e77434b3d",
+    "corpse_wid": "sa-cap26ccabc3c",
+    "network": "sa-cap26ccabc3c-net",
+    "expired": "0a12b3719bda",
+    "expired_wid": "sa-cap26ccabc3x",
+    "expired_network": "sa-cap26ccabc3x-net",
+    "reap_now": "2026-11-25T14:47:40.270937+00:00",
+    "followed": "73d35a703436",
+    "src_fingerprint": "4771602b4365153b",
+    "sidecar_wid": "sa-cap26ccabc3s",
+    "relabel_wid": "sa-cap26ccabc3f",
+    "slice_run_id": "a79309ebf6f34102ba0e82c7cbc8b42b",
+    "compose_workdir": "/tmp/capture-compose/26ccabc3",
+    "killed_wid": "sa-cap26ccabc3k",
+    "reaped": "sa-cap26ccabc3x-pg,sa-cap26ccabc3x-net",
+    "started_run_id": "a7d5cf9622ca4b98ba8563e949470ff3",
+    "started_wid": "sa-cap26ccabc3r"
+  },
+  "calls": [
+    {
+      "driver": "_reap_candidates",
+      "argv": [
+        "ps",
+        "-a",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--format",
+        "{{.Names}}\t{{.State}}\t{{.Labels}}"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3c-pg\texited\tcassini.capture=26ccabc3,cassini.expires-at=2026-11-25T12:47:40.406136+00:00,cassini.owner=cassini,cassini.role=sidecar,cassini.wid=sa-cap26ccabc3c,cassini.worktree=sa-cap26ccabc3c\nsa-cap26ccabc3x-pg\trunning\tcassini.capture=26ccabc3,cassini.expires-at=2026-11-25T14:47:39.930985+00:00,cassini.owner=cassini,cassini.role=sidecar,cassini.wid=sa-cap26ccabc3x,cassini.worktree=sa-cap26ccabc3x\nsa-cap26ccabc3-supervisor-2\trunning\tcassini.branch=feat/capture,cassini.capture=26ccabc3,cassini.expires-at=2026-11-25T14:47:36.959876+00:00,cassini.kind=test,cassini.owner=cassini,cassini.role=supervisor,cassini.run-id=c3a298b7db114f71972341369e64d793,cassini.wid=sa-cap26ccabc3b,cassini.worktree=sa-cap26ccabc3b\nsa-cap26ccabc3-supervisor-1\trunning\tcassini.branch=feat/capture,cassini.capture=26ccabc3,cassini.expires-at=2026-11-25T14:47:36.569810+00:00,cassini.kind=test,cassini.owner=cassini,cassini.role=supervisor,cassini.run-id=77c2df733ce5400fa64ccf94e8ead584,cassini.wid=sa-cap26ccabc3,cassini.worktree=sa-cap26ccabc3\n",
+      "stderr": ""
+    },
+    {
+      "driver": "_reap_candidates",
+      "argv": [
+        "inspect",
+        "--format",
+        "{{.Name}}\t{{.State.StartedAt}}\t{{.State.FinishedAt}}",
+        "sa-cap26ccabc3c-pg",
+        "sa-cap26ccabc3x-pg",
+        "sa-cap26ccabc3-supervisor-2",
+        "sa-cap26ccabc3-supervisor-1"
+      ],
+      "rc": 0,
+      "stdout": "/sa-cap26ccabc3c-pg\t2026-11-25T13:47:40.577062878Z\t2026-11-25T13:47:40.645412962Z\n/sa-cap26ccabc3x-pg\t2026-11-25T13:47:40.165928545Z\t0001-01-01T00:00:00Z\n/sa-cap26ccabc3-supervisor-2\t2026-11-25T13:47:37.069051627Z\t0001-01-01T00:00:00Z\n/sa-cap26ccabc3-supervisor-1\t2026-11-25T13:47:36.843514585Z\t0001-01-01T00:00:00Z\n",
+      "stderr": ""
+    },
+    {
+      "driver": "_reap_candidates",
+      "argv": [
+        "network",
+        "ls",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--format",
+        "{{.Name}}\t{{.CreatedAt}}\t{{.Labels}}"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3c-net\t2026-11-25 13:47:40.677442878 +0000 UTC\tcassini.worktree=sa-cap26ccabc3c,cassini.capture=26ccabc3,cassini.expires-at=2026-11-25T12:47:40.406136+00:00,cassini.owner=cassini,cassini.role=net,cassini.wid=sa-cap26ccabc3c\nsa-cap26ccabc3x-net\t2026-11-25 13:47:40.270937545 +0000 UTC\tcassini.capture=26ccabc3,cassini.expires-at=2026-11-25T14:47:40.245754+00:00,cassini.owner=cassini,cassini.role=net,cassini.wid=sa-cap26ccabc3x,cassini.worktree=sa-cap26ccabc3x\n",
+      "stderr": ""
+    },
+    {
+      "driver": "_compose_candidates",
+      "argv": [
+        "ps",
+        "--format",
+        "{{.Names}}\t{{.Label \"com.docker.compose.project.working_dir\"}}\t{{.CreatedAt}}"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3x-pg\t\t2026-11-25 14:47:39 +0100 CET\ndecoy-26ccabc3-2\t/tmp/capture-decoy/26ccabc3/2\t2026-11-25 14:47:37 +0100 CET\ndecoy-26ccabc3-1\t/tmp/capture-decoy/26ccabc3/1\t2026-11-25 14:47:37 +0100 CET\ndecoy-26ccabc3-0\t/tmp/capture-decoy/26ccabc3/0\t2026-11-25 14:47:37 +0100 CET\nsa-cap26ccabc3-supervisor-2\t\t2026-11-25 14:47:37 +0100 CET\nsa-cap26ccabc3-supervisor-1\t\t2026-11-25 14:47:36 +0100 CET\n",
+      "stderr": ""
+    },
+    {
+      "driver": "_compose_candidates",
+      "argv": [
+        "ps",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--filter",
+        "label=cassini.role=supervisor",
+        "--format",
+        "{{.Label \"cassini.wid\"}}"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3b\nsa-cap26ccabc3\n",
+      "stderr": ""
+    },
+    {
+      "driver": "find_supervisor",
+      "argv": [
+        "ps",
+        "-q",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--filter",
+        "label=cassini.role=supervisor",
+        "--filter",
+        "label=cassini.wid=sa-cap26ccabc3"
+      ],
+      "rc": 0,
+      "stdout": "6a88c9adc142\n",
+      "stderr": ""
+    },
+    {
+      "driver": "find_supervisor(running_only=False)",
+      "argv": [
+        "ps",
+        "-q",
+        "-a",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--filter",
+        "label=cassini.role=supervisor",
+        "--filter",
+        "label=cassini.wid=sa-cap26ccabc3"
+      ],
+      "rc": 0,
+      "stdout": "6a88c9adc142\n",
+      "stderr": ""
+    },
+    {
+      "driver": "compose_projects_for",
+      "argv": [
+        "ps",
+        "-a",
+        "--filter",
+        "label=com.docker.compose.project.working_dir=/tmp/capture-decoy/26ccabc3/0",
+        "--format",
+        "{{.Label \"com.docker.compose.project\"}}"
+      ],
+      "rc": 0,
+      "stdout": "decoy0\n",
+      "stderr": ""
+    },
+    {
+      "driver": "_inspect_labels",
+      "argv": [
+        "ps",
+        "-q",
+        "-a",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--filter",
+        "label=cassini.role=supervisor",
+        "--filter",
+        "label=cassini.wid=sa-cap26ccabc3"
+      ],
+      "rc": 0,
+      "stdout": "6a88c9adc142\n",
+      "stderr": ""
+    },
+    {
+      "driver": "_inspect_labels",
+      "argv": [
+        "inspect",
+        "--format",
+        "{{.Id}}\t{{json .Config.Labels}}",
+        "6a88c9adc142"
+      ],
+      "rc": 0,
+      "stdout": "6a88c9adc14218ff67014786e92fd3254e6962cecb6f5005fb8d7dba974a9214\t{\"cassini.branch\":\"feat/capture\",\"cassini.capture\":\"26ccabc3\",\"cassini.expires-at\":\"2026-11-25T14:47:36.569810+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"supervisor\",\"cassini.run-id\":\"77c2df733ce5400fa64ccf94e8ead584\",\"cassini.wid\":\"sa-cap26ccabc3\",\"cassini.worktree\":\"sa-cap26ccabc3\"}\n",
+      "stderr": ""
+    },
+    {
+      "driver": "_state_of",
+      "argv": [
+        "ps",
+        "-q",
+        "-a",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--filter",
+        "label=cassini.role=supervisor",
+        "--filter",
+        "label=cassini.wid=sa-cap26ccabc3"
+      ],
+      "rc": 0,
+      "stdout": "6a88c9adc142\n",
+      "stderr": ""
+    },
+    {
+      "driver": "_state_of",
+      "argv": [
+        "inspect",
+        "--format",
+        "{{.Id}}\t{{.State.Running}}",
+        "6a88c9adc142"
+      ],
+      "rc": 0,
+      "stdout": "6a88c9adc14218ff67014786e92fd3254e6962cecb6f5005fb8d7dba974a9214\ttrue\n",
+      "stderr": ""
+    },
+    {
+      "driver": "containers_for",
+      "argv": [
+        "ps",
+        "-q",
+        "-a",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--filter",
+        "label=cassini.wid=sa-cap26ccabc3"
+      ],
+      "rc": 0,
+      "stdout": "6a88c9adc142\n",
+      "stderr": ""
+    },
+    {
+      "driver": "containers_for",
+      "argv": [
+        "inspect",
+        "--format",
+        "{{.Id}}\t{{json .Config.Labels}}",
+        "6a88c9adc142"
+      ],
+      "rc": 0,
+      "stdout": "6a88c9adc14218ff67014786e92fd3254e6962cecb6f5005fb8d7dba974a9214\t{\"cassini.branch\":\"feat/capture\",\"cassini.capture\":\"26ccabc3\",\"cassini.expires-at\":\"2026-11-25T14:47:36.569810+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"supervisor\",\"cassini.run-id\":\"77c2df733ce5400fa64ccf94e8ead584\",\"cassini.wid\":\"sa-cap26ccabc3\",\"cassini.worktree\":\"sa-cap26ccabc3\"}\n",
+      "stderr": ""
+    },
+    {
+      "driver": "containers_for",
+      "argv": [
+        "inspect",
+        "--format",
+        "{{.Id}}\t{{.State.Running}}",
+        "6a88c9adc142"
+      ],
+      "rc": 0,
+      "stdout": "6a88c9adc14218ff67014786e92fd3254e6962cecb6f5005fb8d7dba974a9214\ttrue\n",
+      "stderr": ""
+    },
+    {
+      "driver": "containers_for",
+      "argv": [
+        "ps",
+        "-a",
+        "--filter",
+        "label=com.docker.compose.project.working_dir=/srv/sa-runs/sa-cap26ccabc3",
+        "--format",
+        "{{.Label \"com.docker.compose.project\"}}"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "containers_for",
+      "argv": [
+        "ps",
+        "-a",
+        "--filter",
+        "label=com.docker.compose.project.working_dir=/srv/sa-tests/sa-cap26ccabc3",
+        "--format",
+        "{{.Label \"com.docker.compose.project\"}}"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "containers_for(run_id=)",
+      "argv": [
+        "ps",
+        "-q",
+        "-a",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--filter",
+        "label=cassini.wid=sa-cap26ccabc3",
+        "--filter",
+        "label=cassini.run-id=deadbeefdeadbeef"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "containers_for(run_id=)",
+      "argv": [
+        "ps",
+        "-a",
+        "--filter",
+        "label=com.docker.compose.project.working_dir=/srv/sa-runs/sa-cap26ccabc3",
+        "--format",
+        "{{.Label \"com.docker.compose.project\"}}"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "containers_for(run_id=)",
+      "argv": [
+        "ps",
+        "-a",
+        "--filter",
+        "label=com.docker.compose.project.working_dir=/srv/sa-tests/sa-cap26ccabc3",
+        "--format",
+        "{{.Label \"com.docker.compose.project\"}}"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "containers_for(run_id=)",
+      "argv": [
+        "ps",
+        "-q",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--filter",
+        "label=cassini.wid=sa-cap26ccabc3"
+      ],
+      "rc": 0,
+      "stdout": "6a88c9adc142\n",
+      "stderr": ""
+    },
+    {
+      "driver": "containers_for(run_id=)",
+      "argv": [
+        "inspect",
+        "--format",
+        "{{.Id}}\t{{json .Config.Labels}}",
+        "6a88c9adc142"
+      ],
+      "rc": 0,
+      "stdout": "6a88c9adc14218ff67014786e92fd3254e6962cecb6f5005fb8d7dba974a9214\t{\"cassini.branch\":\"feat/capture\",\"cassini.capture\":\"26ccabc3\",\"cassini.expires-at\":\"2026-11-25T14:47:36.569810+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"supervisor\",\"cassini.run-id\":\"77c2df733ce5400fa64ccf94e8ead584\",\"cassini.wid\":\"sa-cap26ccabc3\",\"cassini.worktree\":\"sa-cap26ccabc3\"}\n",
+      "stderr": ""
+    },
+    {
+      "driver": "foreign_compose_projects",
+      "argv": [
+        "ps",
+        "--format",
+        "{{.Label \"com.docker.compose.project\"}}\t{{.Label \"com.docker.compose.project.working_dir\"}}"
+      ],
+      "rc": 0,
+      "stdout": "\t\ndecoy2\t/tmp/capture-decoy/26ccabc3/2\ndecoy1\t/tmp/capture-decoy/26ccabc3/1\ndecoy0\t/tmp/capture-decoy/26ccabc3/0\n\t\n\t\n",
+      "stderr": ""
+    },
+    {
+      "driver": "_assert_image_matches_source",
+      "argv": [
+        "image",
+        "inspect",
+        "cassini-supervisor",
+        "--format",
+        "{{index .Config.Labels \"cassini.src-fingerprint\"}}"
+      ],
+      "rc": 1,
+      "stdout": "\n",
+      "stderr": "Error response from daemon: No such image: cassini-supervisor:latest\n"
+    },
+    {
+      "driver": "_assert_image_matches_source",
+      "argv": [
+        "build",
+        "-q",
+        "-f",
+        "/tmp/capture-build-26ccabc3/Dockerfile.supervisor",
+        "--build-arg",
+        "CASSINI_SRC_FINGERPRINT=4771602b4365153b",
+        "-t",
+        "cassini-supervisor",
+        "/tmp/capture-build-26ccabc3"
+      ],
+      "rc": 0,
+      "stdout": "sha256:601cd8996b0d092795909c23529534e65c70a0eb98793794b201f37f17ff927e\n",
+      "stderr": ""
+    },
+    {
+      "driver": "_assert_image_matches_source",
+      "argv": [
+        "image",
+        "inspect",
+        "cassini-supervisor"
+      ],
+      "rc": 0,
+      "stdout": "[\n    {\n        \"Id\": \"sha256:601cd8996b0d092795909c23529534e65c70a0eb98793794b201f37f17ff927e\",\n        \"RepoTags\": [\n            \"cassini-supervisor:latest\"\n        ],\n        \"RepoDigests\": [\n            \"cassini-supervisor@sha256:601cd8996b0d092795909c23529534e65c70a0eb98793794b201f37f17ff927e\"\n        ],\n        \"Comment\": \"buildkit.dockerfile.v0\",\n        \"Created\": \"2026-11-25T13:50:40.02700792Z\",\n        \"Config\": {\n            \"Env\": [\n                \"PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\",\n                \"LANG=C.UTF-8\",\n                \"GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305\",\n                \"PYTHON_VERSION=3.12.16\",\n                \"PYTHON_SHA256=b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c\"\n            ],\n            \"Entrypoint\": [\n                \"cassini-supervisor\"\n            ],\n            \"WorkingDir\": \"/opt/cassini\",\n            \"Labels\": {\n                \"cassini.src-fingerprint\": \"4771602b4365153b\"\n            }\n        },\n        \"Architecture\": \"arm64\",\n        \"Os\": \"linux\",\n        \"Size\": 872300362,\n        \"RootFS\": {\n            \"Type\": \"layers\",\n            \"Layers\": [\n                \"sha256:1f75ccad0a0d377a87a5f8c58b8a254a5dcfb680fe54cc9cce526208b85968ea\",\n                \"sha256:3dbe47b5ccff57841348dddd889455b14e37a9bac909e3e068f462f9af8c3cda\",\n                \"sha256:bd2d673982c8603ad2d26b63139bee075833a0f8d4256676089d3284b541c646\",\n                \"sha256:0856999ec0fa377bc06ca1b1189d04498d24a4797f158446bd8ab5557ee98e1d\",\n                \"sha256:88a735a51007844d3a55c6295662244e1edb9f08d8e34e4bfde582f2e8978be4\",\n                \"sha256:a8ce79e05d82b2490fd1686bd43dd7641cec265553463e56f9e205574993d102\",\n                \"sha256:37ee1bff4b9f06c937501b96de1847599e4575d1f604b89dda80ad0748ec1760\",\n                \"sha256:2a2adbe31e42f73251ef383dd8be1cfa6f232f1c6718c840d62e6a043b5665fd\",\n                \"sha256:8023ba32f21228c5ea080f76783ee43087eebe7756a87159af226384696de0cc\",\n                \"sha256:47ad8622351a2e9d694ab227f102cb8b756c75952bba96ab1eaee25cf71b1986\",\n                \"sha256:1a718dc569142ad9da05b1f7d9e277dcc5cf1b760ca82f343d838cdaf99a38a0\",\n                \"sha256:9d4bb3eb40f5a92b11e10abae4813a1bf4df831ee5926441921d849c1c1afdfd\"\n            ]\n        },\n        \"Metadata\": {\n            \"LastTagTime\": \"2026-11-25T13:50:45.685131298Z\"\n        },\n        \"Descriptor\": {\n            \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n            \"digest\": \"sha256:601cd8996b0d092795909c23529534e65c70a0eb98793794b201f37f17ff927e\",\n            \"size\": 856\n        },\n        \"Identity\": {\n            \"Build\": [\n                {\n                    \"Ref\": \"u43ohsg7s9bo69lwbdk1i7op4\",\n                    \"CreatedAt\": \"2026-11-25T13:50:47.85818459Z\"\n                }\n            ]\n        }\n    }\n]\n",
+      "stderr": ""
+    },
+    {
+      "driver": "ensure_image",
+      "argv": [
+        "image",
+        "inspect",
+        "sa-cap26ccabc3-tests"
+      ],
+      "rc": 0,
+      "stdout": "[\n    {\n        \"Id\": \"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\n        \"RepoTags\": [\n            \"alpine:latest\",\n            \"sa-cap26ccabc3-tests:latest\"\n        ],\n        \"RepoDigests\": [\n            \"alpine@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\n            \"sa-cap26ccabc3-tests@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\"\n        ],\n        \"Comment\": \"buildkit.dockerfile.v0\",\n        \"Created\": \"2026-11-05T18:00:31.536531372Z\",\n        \"Config\": {\n            \"Env\": [\n                \"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n            ],\n            \"Cmd\": [\n                \"/bin/sh\"\n            ],\n            \"WorkingDir\": \"/\"\n        },\n        \"Architecture\": \"arm64\",\n        \"Variant\": \"v8\",\n        \"Os\": \"linux\",\n        \"Size\": 13502455,\n        \"RootFS\": {\n            \"Type\": \"layers\",\n            \"Layers\": [\n                \"sha256:3d971ddbca237031066ab6609a11ae2e9e5b109da24d5c5d94d2e584dd94bd54\"\n            ]\n        },\n        \"Metadata\": {\n            \"LastTagTime\": \"2026-11-25T13:47:41.175409629Z\"\n        },\n        \"Descriptor\": {\n            \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n            \"digest\": \"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\n            \"size\": 9218\n        },\n        \"Identity\": {\n            \"Pull\": [\n                {\n                    \"Repository\": \"docker.io/library/alpine\"\n                }\n            ]\n        }\n    }\n]\n",
+      "stderr": ""
+    },
+    {
+      "driver": "ensure_image",
+      "argv": [
+        "image",
+        "inspect",
+        "sa-cap26ccabc3-tests"
+      ],
+      "rc": 0,
+      "stdout": "[\n    {\n        \"Id\": \"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\n        \"RepoTags\": [\n            \"alpine:latest\",\n            \"sa-cap26ccabc3-tests:latest\"\n        ],\n        \"RepoDigests\": [\n            \"alpine@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\n            \"sa-cap26ccabc3-tests@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\"\n        ],\n        \"Comment\": \"buildkit.dockerfile.v0\",\n        \"Created\": \"2026-11-05T18:00:31.536531372Z\",\n        \"Config\": {\n            \"Env\": [\n                \"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n            ],\n            \"Cmd\": [\n                \"/bin/sh\"\n            ],\n            \"WorkingDir\": \"/\"\n        },\n        \"Architecture\": \"arm64\",\n        \"Variant\": \"v8\",\n        \"Os\": \"linux\",\n        \"Size\": 13502455,\n        \"RootFS\": {\n            \"Type\": \"layers\",\n            \"Layers\": [\n                \"sha256:3d971ddbca237031066ab6609a11ae2e9e5b109da24d5c5d94d2e584dd94bd54\"\n            ]\n        },\n        \"Metadata\": {\n            \"LastTagTime\": \"2026-11-25T13:47:41.175409629Z\"\n        },\n        \"Descriptor\": {\n            \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n            \"digest\": \"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\n            \"size\": 9218\n        },\n        \"Identity\": {\n            \"Pull\": [\n                {\n                    \"Repository\": \"docker.io/library/alpine\"\n                }\n            ]\n        }\n    }\n]\n",
+      "stderr": ""
+    },
+    {
+      "driver": "follow_supervisor",
+      "argv": [
+        "logs",
+        "-f",
+        "--timestamps",
+        "--since",
+        "0",
+        "73d35a703436"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "follow_supervisor",
+      "argv": [
+        "inspect",
+        "73d35a703436",
+        "--format",
+        "{{.State.ExitCode}}"
+      ],
+      "rc": 0,
+      "stdout": "3\n",
+      "stderr": ""
+    },
+    {
+      "driver": "(issued directly)",
+      "argv": [
+        "images",
+        "--format",
+        "{{.Repository}}"
+      ],
+      "rc": 0,
+      "stdout": "cassini-supervisor\nalpine\nsa-cap26ccabc3-tests\n",
+      "stderr": ""
+    },
+    {
+      "driver": "ensure_sidecar",
+      "argv": [
+        "ps",
+        "-q",
+        "-f",
+        "name=^sa-cap26ccabc3s-pg$"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "ensure_sidecar",
+      "argv": [
+        "rm",
+        "-f",
+        "sa-cap26ccabc3s-pg"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": "Error response from daemon: No such container: sa-cap26ccabc3s-pg\n"
+    },
+    {
+      "driver": "ensure_sidecar",
+      "argv": [
+        "network",
+        "inspect",
+        "sa-cap26ccabc3s-net",
+        "--format",
+        "{{index .Labels \"cassini.owner\"}}"
+      ],
+      "rc": 1,
+      "stdout": "\n",
+      "stderr": "Error response from daemon: network sa-cap26ccabc3s-net not found\n"
+    },
+    {
+      "driver": "ensure_sidecar",
+      "argv": [
+        "network",
+        "create",
+        "--label",
+        "cassini.owner=cassini",
+        "--label",
+        "cassini.role=net",
+        "--label",
+        "cassini.wid=sa-cap26ccabc3s",
+        "--label",
+        "cassini.worktree=sa-cap26ccabc3s",
+        "--label",
+        "cassini.expires-at=2026-11-25T14:50:48.216167+00:00",
+        "sa-cap26ccabc3s-net"
+      ],
+      "rc": 0,
+      "stdout": "01b4617fe266cbab5eb962acb85b737e8f513e6f86c88592803a7e59fbb16a26\n",
+      "stderr": ""
+    },
+    {
+      "driver": "ensure_sidecar",
+      "argv": [
+        "run",
+        "-d",
+        "--name",
+        "sa-cap26ccabc3s-pg",
+        "--network",
+        "sa-cap26ccabc3s-net",
+        "--network-alias",
+        "postgres",
+        "--label",
+        "cassini.owner=cassini",
+        "--label",
+        "cassini.role=sidecar",
+        "--label",
+        "cassini.wid=sa-cap26ccabc3s",
+        "--label",
+        "cassini.worktree=sa-cap26ccabc3s",
+        "--label",
+        "cassini.expires-at=2026-11-25T14:50:48.216204+00:00",
+        "--pids-limit",
+        "4096",
+        "--memory",
+        "4g",
+        "-e",
+        "POSTGRES_USER=adcp_user",
+        "-e",
+        "POSTGRES_PASSWORD=secure_password_change_me",
+        "-e",
+        "POSTGRES_DB=adcp",
+        "--tmpfs",
+        "/var/lib/postgresql/data:size=10g",
+        "postgres:17-alpine",
+        "postgres",
+        "-c",
+        "max_connections=300"
+      ],
+      "rc": 0,
+      "stdout": "1cb96842c4eba4e77bcc2c2a6aba5b31b9f698552852cbd554a56eb9c9d521d5\n",
+      "stderr": "Unable to find image 'postgres:17-alpine' locally\n17-alpine: Pulling from library/postgres\nb676e8dda7b6: Pulling fs layer\nb90627b8f429: Pulling fs layer\nf86e4657755a: Pulling fs layer\ndfbf9407261c: Pulling fs layer\n93f7e7f92102: Pulling fs layer\n1556f653026c: Pulling fs layer\n4af753d0f2d9: Pulling fs layer\n1fcf7eae97e4: Pulling fs layer\nf875252804ca: Pulling fs layer\nb90627b8f429: Already exists\nf875252804ca: Download complete\ndfbf9407261c: Download complete\nb676e8dda7b6: Download complete\nf86e4657755a: Download complete\ndfbf9407261c: Pull complete\nf86e4657755a: Pull complete\n93f7e7f92102: Download complete\n93f7e7f92102: Pull complete\n4af753d0f2d9: Download complete\n1fcf7eae97e4: Download complete\nc0d9c7ee0efe: Download complete\n7e6ee56e67c1: Download complete\n1556f653026c: Download complete\nf875252804ca: Pull complete\nb676e8dda7b6: Pull complete\n4af753d0f2d9: Pull complete\n1fcf7eae97e4: Pull complete\n1556f653026c: Pull complete\nDigest: sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73\nStatus: Downloaded newer image for postgres:17-alpine\n"
+    },
+    {
+      "driver": "ensure_sidecar",
+      "argv": [
+        "exec",
+        "sa-cap26ccabc3s-pg",
+        "sh",
+        "-c",
+        "for i in $(seq 1 30); do pg_isready -U adcp_user >/dev/null 2>&1 && break; sleep 1; done"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "ensure_sidecar(relabel)",
+      "argv": [
+        "ps",
+        "-q",
+        "-f",
+        "name=^sa-cap26ccabc3f-pg$"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "ensure_sidecar(relabel)",
+      "argv": [
+        "rm",
+        "-f",
+        "sa-cap26ccabc3f-pg"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": "Error response from daemon: No such container: sa-cap26ccabc3f-pg\n"
+    },
+    {
+      "driver": "ensure_sidecar(relabel)",
+      "argv": [
+        "network",
+        "inspect",
+        "sa-cap26ccabc3f-net",
+        "--format",
+        "{{index .Labels \"cassini.owner\"}}"
+      ],
+      "rc": 0,
+      "stdout": "\n",
+      "stderr": ""
+    },
+    {
+      "driver": "ensure_sidecar(relabel)",
+      "argv": [
+        "ps",
+        "-aq",
+        "--filter",
+        "network=sa-cap26ccabc3f-net"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "ensure_sidecar(relabel)",
+      "argv": [
+        "network",
+        "rm",
+        "sa-cap26ccabc3f-net"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3f-net\n",
+      "stderr": ""
+    },
+    {
+      "driver": "ensure_sidecar(relabel)",
+      "argv": [
+        "network",
+        "create",
+        "--label",
+        "cassini.owner=cassini",
+        "--label",
+        "cassini.role=net",
+        "--label",
+        "cassini.wid=sa-cap26ccabc3f",
+        "--label",
+        "cassini.worktree=sa-cap26ccabc3f",
+        "--label",
+        "cassini.expires-at=2026-11-25T14:51:54.001126+00:00",
+        "sa-cap26ccabc3f-net"
+      ],
+      "rc": 0,
+      "stdout": "6a988083484ab79ca15dd223e2b6f612b4e0ec5787e14dabd488729aad587a60\n",
+      "stderr": ""
+    },
+    {
+      "driver": "ensure_sidecar(relabel)",
+      "argv": [
+        "run",
+        "-d",
+        "--name",
+        "sa-cap26ccabc3f-pg",
+        "--network",
+        "sa-cap26ccabc3f-net",
+        "--network-alias",
+        "postgres",
+        "--label",
+        "cassini.owner=cassini",
+        "--label",
+        "cassini.role=sidecar",
+        "--label",
+        "cassini.wid=sa-cap26ccabc3f",
+        "--label",
+        "cassini.worktree=sa-cap26ccabc3f",
+        "--label",
+        "cassini.expires-at=2026-11-25T14:51:54.001156+00:00",
+        "--pids-limit",
+        "4096",
+        "--memory",
+        "4g",
+        "-e",
+        "POSTGRES_USER=adcp_user",
+        "-e",
+        "POSTGRES_PASSWORD=secure_password_change_me",
+        "-e",
+        "POSTGRES_DB=adcp",
+        "--tmpfs",
+        "/var/lib/postgresql/data:size=10g",
+        "postgres:17-alpine",
+        "postgres",
+        "-c",
+        "max_connections=300"
+      ],
+      "rc": 0,
+      "stdout": "1a6b0f607378ca23837848b3aa94167cc7618da129596c7118c71180e0c199c1\n",
+      "stderr": ""
+    },
+    {
+      "driver": "ensure_sidecar(relabel)",
+      "argv": [
+        "exec",
+        "sa-cap26ccabc3f-pg",
+        "sh",
+        "-c",
+        "for i in $(seq 1 30); do pg_isready -U adcp_user >/dev/null 2>&1 && break; sleep 1; done"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "run_slice_supervised",
+      "argv": [
+        "image",
+        "inspect",
+        "sa-cap26ccabc3-tests"
+      ],
+      "rc": 0,
+      "stdout": "[\n    {\n        \"Id\": \"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\n        \"RepoTags\": [\n            \"alpine:latest\",\n            \"sa-cap26ccabc3-tests:latest\"\n        ],\n        \"RepoDigests\": [\n            \"alpine@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\n            \"sa-cap26ccabc3-tests@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\"\n        ],\n        \"Comment\": \"buildkit.dockerfile.v0\",\n        \"Created\": \"2026-11-05T18:00:31.536531372Z\",\n        \"Config\": {\n            \"Env\": [\n                \"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n            ],\n            \"Cmd\": [\n                \"/bin/sh\"\n            ],\n            \"WorkingDir\": \"/\"\n        },\n        \"Architecture\": \"arm64\",\n        \"Variant\": \"v8\",\n        \"Os\": \"linux\",\n        \"Size\": 13502455,\n        \"RootFS\": {\n            \"Type\": \"layers\",\n            \"Layers\": [\n                \"sha256:3d971ddbca237031066ab6609a11ae2e9e5b109da24d5c5d94d2e584dd94bd54\"\n            ]\n        },\n        \"Metadata\": {\n            \"LastTagTime\": \"2026-11-25T13:47:41.175409629Z\"\n        },\n        \"Descriptor\": {\n            \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n            \"digest\": \"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\n            \"size\": 9218\n        },\n        \"Identity\": {\n            \"Pull\": [\n                {\n                    \"Repository\": \"docker.io/library/alpine\"\n                }\n            ]\n        }\n    }\n]\n",
+      "stderr": ""
+    },
+    {
+      "driver": "run_slice_supervised",
+      "argv": [
+        "image",
+        "inspect",
+        "sa-cap26ccabc3-tests"
+      ],
+      "rc": 0,
+      "stdout": "[\n    {\n        \"Id\": \"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\n        \"RepoTags\": [\n            \"alpine:latest\",\n            \"sa-cap26ccabc3-tests:latest\"\n        ],\n        \"RepoDigests\": [\n            \"alpine@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\n            \"sa-cap26ccabc3-tests@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\"\n        ],\n        \"Comment\": \"buildkit.dockerfile.v0\",\n        \"Created\": \"2026-11-05T18:00:31.536531372Z\",\n        \"Config\": {\n            \"Env\": [\n                \"PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\n            ],\n            \"Cmd\": [\n                \"/bin/sh\"\n            ],\n            \"WorkingDir\": \"/\"\n        },\n        \"Architecture\": \"arm64\",\n        \"Variant\": \"v8\",\n        \"Os\": \"linux\",\n        \"Size\": 13502455,\n        \"RootFS\": {\n            \"Type\": \"layers\",\n            \"Layers\": [\n                \"sha256:3d971ddbca237031066ab6609a11ae2e9e5b109da24d5c5d94d2e584dd94bd54\"\n            ]\n        },\n        \"Metadata\": {\n            \"LastTagTime\": \"2026-11-25T13:47:41.175409629Z\"\n        },\n        \"Descriptor\": {\n            \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n            \"digest\": \"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\n            \"size\": 9218\n        },\n        \"Identity\": {\n            \"Pull\": [\n                {\n                    \"Repository\": \"docker.io/library/alpine\"\n                }\n            ]\n        }\n    }\n]\n",
+      "stderr": ""
+    },
+    {
+      "driver": "run_slice_supervised",
+      "argv": [
+        "run",
+        "--name",
+        "sa-cap26ccabc3-slice-a79309eb",
+        "--cidfile",
+        "/var/folders/0z/g4qgmgb52z9_p3mr6ckpsgj80000gn/T/cassini-slice-dth8wwqb/cid",
+        "--label",
+        "cassini.owner=cassini",
+        "--label",
+        "cassini.role=slice",
+        "--label",
+        "cassini.wid=sa-cap26ccabc3",
+        "--label",
+        "cassini.worktree=sa-cap26ccabc3",
+        "--label",
+        "cassini.expires-at=2026-11-25T14:51:55.514075+00:00",
+        "--label",
+        "cassini.run-id=a79309ebf6f34102ba0e82c7cbc8b42b",
+        "--label",
+        "cassini.branch=feat/capture",
+        "--label",
+        "cassini.kind=test",
+        "--pids-limit",
+        "4096",
+        "--memory",
+        "32g",
+        "-v",
+        "/tmp:/tmp",
+        "-w",
+        "/tmp/capture-unused",
+        "-e",
+        "HOME=/tmp/capture-unused",
+        "sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf",
+        "true",
+        "--junitxml=/tmp/capture-unused/.cassini-slice-a79309ebf6f34102ba0e82c7cbc8b42b.xml"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "run_slice_supervised",
+      "argv": [
+        "container",
+        "inspect",
+        "--format",
+        "{{.State.StartedAt}}",
+        "sa-cap26ccabc3-slice-a79309eb"
+      ],
+      "rc": 0,
+      "stdout": "2026-11-25T13:51:55.563179344Z\n",
+      "stderr": ""
+    },
+    {
+      "driver": "run_slice_supervised",
+      "argv": [
+        "inspect",
+        "sa-cap26ccabc3-slice-a79309eb",
+        "--format",
+        "{{.State.OOMKilled}}"
+      ],
+      "rc": 0,
+      "stdout": "false\n",
+      "stderr": ""
+    },
+    {
+      "driver": "run_slice_supervised",
+      "argv": [
+        "rm",
+        "-f",
+        "sa-cap26ccabc3-slice-a79309eb"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3-slice-a79309eb\n",
+      "stderr": ""
+    },
+    {
+      "driver": "remove_compose_stack",
+      "argv": [
+        "ps",
+        "-a",
+        "--filter",
+        "label=com.docker.compose.project.working_dir=/tmp/capture-compose/26ccabc3",
+        "--format",
+        "{{.Label \"com.docker.compose.project\"}}"
+      ],
+      "rc": 0,
+      "stdout": "capw26ccabc3\n",
+      "stderr": ""
+    },
+    {
+      "driver": "remove_compose_stack",
+      "argv": [
+        "ps",
+        "-aq",
+        "--filter",
+        "label=com.docker.compose.project=capw26ccabc3",
+        "--filter",
+        "label=com.docker.compose.project.working_dir=/tmp/capture-compose/26ccabc3"
+      ],
+      "rc": 0,
+      "stdout": "f7b4a2aa7e58\n",
+      "stderr": ""
+    },
+    {
+      "driver": "remove_compose_stack",
+      "argv": [
+        "rm",
+        "-f",
+        "f7b4a2aa7e58"
+      ],
+      "rc": 0,
+      "stdout": "f7b4a2aa7e58\n",
+      "stderr": ""
+    },
+    {
+      "driver": "remove_compose_stack",
+      "argv": [
+        "network",
+        "ls",
+        "--filter",
+        "label=com.docker.compose.project=capw26ccabc3",
+        "--format",
+        "{{.Name}}"
+      ],
+      "rc": 0,
+      "stdout": "capw26ccabc3-net\n",
+      "stderr": ""
+    },
+    {
+      "driver": "remove_compose_stack",
+      "argv": [
+        "network",
+        "rm",
+        "capw26ccabc3-net"
+      ],
+      "rc": 0,
+      "stdout": "capw26ccabc3-net\n",
+      "stderr": ""
+    },
+    {
+      "driver": "remove_compose_stack",
+      "argv": [
+        "volume",
+        "ls",
+        "--filter",
+        "label=com.docker.compose.project=capw26ccabc3",
+        "--format",
+        "{{.Name}}"
+      ],
+      "rc": 0,
+      "stdout": "capw26ccabc3-vol\n",
+      "stderr": ""
+    },
+    {
+      "driver": "remove_compose_stack",
+      "argv": [
+        "volume",
+        "rm",
+        "capw26ccabc3-vol"
+      ],
+      "rc": 0,
+      "stdout": "capw26ccabc3-vol\n",
+      "stderr": ""
+    },
+    {
+      "driver": "kill_supervisor",
+      "argv": [
+        "ps",
+        "-q",
+        "-a",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--filter",
+        "label=cassini.wid=sa-cap26ccabc3k"
+      ],
+      "rc": 0,
+      "stdout": "4d6b2a8f010b\n",
+      "stderr": ""
+    },
+    {
+      "driver": "kill_supervisor",
+      "argv": [
+        "inspect",
+        "--format",
+        "{{.Id}}\t{{json .Config.Labels}}",
+        "4d6b2a8f010b"
+      ],
+      "rc": 0,
+      "stdout": "4d6b2a8f010b775b294f86b6ca8b1044d5fb2faec69ca279d53ac7f9ae7adea9\t{\"cassini.branch\":\"feat/capture\",\"cassini.capture\":\"26ccabc3\",\"cassini.expires-at\":\"2026-11-25T14:51:56.409352+00:00\",\"cassini.kind\":\"test\",\"cassini.owner\":\"cassini\",\"cassini.role\":\"supervisor\",\"cassini.run-id\":\"885388269378455cb983ec7a8e9614e6\",\"cassini.wid\":\"sa-cap26ccabc3k\",\"cassini.workdir\":\"/srv/sa-runs/sa-cap26ccabc3k\",\"cassini.worktree\":\"sa-cap26ccabc3k\"}\n",
+      "stderr": ""
+    },
+    {
+      "driver": "kill_supervisor",
+      "argv": [
+        "inspect",
+        "--format",
+        "{{.Id}}\t{{.State.Running}}",
+        "4d6b2a8f010b"
+      ],
+      "rc": 0,
+      "stdout": "4d6b2a8f010b775b294f86b6ca8b1044d5fb2faec69ca279d53ac7f9ae7adea9\ttrue\n",
+      "stderr": ""
+    },
+    {
+      "driver": "kill_supervisor",
+      "argv": [
+        "ps",
+        "-a",
+        "--filter",
+        "label=com.docker.compose.project.working_dir=/srv/sa-runs/sa-cap26ccabc3k",
+        "--format",
+        "{{.Label \"com.docker.compose.project\"}}"
+      ],
+      "rc": 0,
+      "stdout": "capk26ccabc3\n",
+      "stderr": ""
+    },
+    {
+      "driver": "kill_supervisor",
+      "argv": [
+        "ps",
+        "-a",
+        "--filter",
+        "label=com.docker.compose.project.working_dir=/srv/sa-tests/sa-cap26ccabc3k",
+        "--format",
+        "{{.Label \"com.docker.compose.project\"}}"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "kill_supervisor",
+      "argv": [
+        "ps",
+        "-aq",
+        "--filter",
+        "label=com.docker.compose.project=capk26ccabc3",
+        "--filter",
+        "label=com.docker.compose.project.working_dir=/srv/sa-runs/sa-cap26ccabc3k"
+      ],
+      "rc": 0,
+      "stdout": "678d723b695d\n",
+      "stderr": ""
+    },
+    {
+      "driver": "kill_supervisor",
+      "argv": [
+        "ps",
+        "-aq",
+        "--filter",
+        "label=com.docker.compose.project=capk26ccabc3",
+        "--filter",
+        "label=com.docker.compose.project.working_dir=/srv/sa-tests/sa-cap26ccabc3k"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "kill_supervisor",
+      "argv": [
+        "ps",
+        "-aq",
+        "--filter",
+        "label=com.docker.compose.project=capk26ccabc3"
+      ],
+      "rc": 0,
+      "stdout": "678d723b695d\n",
+      "stderr": ""
+    },
+    {
+      "driver": "kill_supervisor",
+      "argv": [
+        "inspect",
+        "--format",
+        "{{.Id}}\t{{json .Config.Labels}}",
+        "678d723b695d"
+      ],
+      "rc": 0,
+      "stdout": "678d723b695db102acd14bdde7f4b5c38080cbf34206b60e578231661474a863\t{\"cassini.capture\":\"26ccabc3\",\"com.docker.compose.project\":\"capk26ccabc3\",\"com.docker.compose.project.working_dir\":\"/srv/sa-runs/sa-cap26ccabc3k\"}\n",
+      "stderr": ""
+    },
+    {
+      "driver": "kill_supervisor",
+      "argv": [
+        "inspect",
+        "--format",
+        "{{.Id}}\t{{.State.Running}}",
+        "678d723b695d"
+      ],
+      "rc": 0,
+      "stdout": "678d723b695db102acd14bdde7f4b5c38080cbf34206b60e578231661474a863\ttrue\n",
+      "stderr": ""
+    },
+    {
+      "driver": "kill_supervisor",
+      "argv": [
+        "rm",
+        "-f",
+        "4d6b2a8f010b"
+      ],
+      "rc": 0,
+      "stdout": "4d6b2a8f010b\n",
+      "stderr": ""
+    },
+    {
+      "driver": "kill_supervisor",
+      "argv": [
+        "rm",
+        "-f",
+        "678d723b695d"
+      ],
+      "rc": 0,
+      "stdout": "678d723b695d\n",
+      "stderr": ""
+    },
+    {
+      "driver": "kill_supervisor",
+      "argv": [
+        "network",
+        "ls",
+        "--filter",
+        "label=com.docker.compose.project=capk26ccabc3",
+        "--format",
+        "{{.Name}}"
+      ],
+      "rc": 0,
+      "stdout": "capk26ccabc3-net\n",
+      "stderr": ""
+    },
+    {
+      "driver": "kill_supervisor",
+      "argv": [
+        "network",
+        "rm",
+        "capk26ccabc3-net"
+      ],
+      "rc": 0,
+      "stdout": "capk26ccabc3-net\n",
+      "stderr": ""
+    },
+    {
+      "driver": "kill_supervisor",
+      "argv": [
+        "volume",
+        "ls",
+        "--filter",
+        "label=com.docker.compose.project=capk26ccabc3",
+        "--format",
+        "{{.Name}}"
+      ],
+      "rc": 0,
+      "stdout": "capk26ccabc3-vol\n",
+      "stderr": ""
+    },
+    {
+      "driver": "kill_supervisor",
+      "argv": [
+        "volume",
+        "rm",
+        "capk26ccabc3-vol"
+      ],
+      "rc": 0,
+      "stdout": "capk26ccabc3-vol\n",
+      "stderr": ""
+    },
+    {
+      "driver": "purge_stale_data",
+      "argv": [
+        "images",
+        "--format",
+        "{{.Repository}}"
+      ],
+      "rc": 0,
+      "stdout": "cassini-supervisor\npostgres\nalpine\nsa-cap26ccabc3-tests\nzzcap26ccabc3-tests\n",
+      "stderr": ""
+    },
+    {
+      "driver": "purge_stale_data",
+      "argv": [
+        "builder",
+        "prune",
+        "-f",
+        "--reserved-space",
+        "42949672960"
+      ],
+      "rc": 0,
+      "stdout": "Total:\t0B\n",
+      "stderr": ""
+    },
+    {
+      "driver": "reap_expired",
+      "argv": [
+        "ps",
+        "--format",
+        "{{.Names}}\t{{.Label \"com.docker.compose.project.working_dir\"}}\t{{.CreatedAt}}"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3f-pg\t\t2026-11-25 14:51:54 +0100 CET\nsa-cap26ccabc3s-pg\t\t2026-11-25 14:51:52 +0100 CET\nsa-cap26ccabc3x-pg\t\t2026-11-25 14:47:39 +0100 CET\ndecoy-26ccabc3-2\t/tmp/capture-decoy/26ccabc3/2\t2026-11-25 14:47:37 +0100 CET\ndecoy-26ccabc3-1\t/tmp/capture-decoy/26ccabc3/1\t2026-11-25 14:47:37 +0100 CET\ndecoy-26ccabc3-0\t/tmp/capture-decoy/26ccabc3/0\t2026-11-25 14:47:37 +0100 CET\nsa-cap26ccabc3-supervisor-2\t\t2026-11-25 14:47:37 +0100 CET\nsa-cap26ccabc3-supervisor-1\t\t2026-11-25 14:47:36 +0100 CET\n",
+      "stderr": ""
+    },
+    {
+      "driver": "reap_expired",
+      "argv": [
+        "ps",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--filter",
+        "label=cassini.role=supervisor",
+        "--format",
+        "{{.Label \"cassini.wid\"}}"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3b\nsa-cap26ccabc3\n",
+      "stderr": ""
+    },
+    {
+      "driver": "reap_expired",
+      "argv": [
+        "ps",
+        "-a",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--format",
+        "{{.Names}}\t{{.State}}\t{{.Labels}}"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3f-pg\trunning\tcassini.expires-at=2026-11-25T14:51:54.001156+00:00,cassini.owner=cassini,cassini.role=sidecar,cassini.wid=sa-cap26ccabc3f,cassini.worktree=sa-cap26ccabc3f\nsa-cap26ccabc3s-pg\trunning\tcassini.expires-at=2026-11-25T14:50:48.216204+00:00,cassini.owner=cassini,cassini.role=sidecar,cassini.wid=sa-cap26ccabc3s,cassini.worktree=sa-cap26ccabc3s\nsa-cap26ccabc3c-pg\texited\tcassini.capture=26ccabc3,cassini.expires-at=2026-11-25T12:47:40.406136+00:00,cassini.owner=cassini,cassini.role=sidecar,cassini.wid=sa-cap26ccabc3c,cassini.worktree=sa-cap26ccabc3c\nsa-cap26ccabc3x-pg\trunning\tcassini.capture=26ccabc3,cassini.expires-at=2026-11-25T14:47:39.930985+00:00,cassini.owner=cassini,cassini.role=sidecar,cassini.wid=sa-cap26ccabc3x,cassini.worktree=sa-cap26ccabc3x\nsa-cap26ccabc3-supervisor-2\trunning\tcassini.branch=feat/capture,cassini.capture=26ccabc3,cassini.expires-at=2026-11-25T14:47:36.959876+00:00,cassini.kind=test,cassini.owner=cassini,cassini.role=supervisor,cassini.run-id=c3a298b7db114f71972341369e64d793,cassini.wid=sa-cap26ccabc3b,cassini.worktree=sa-cap26ccabc3b\nsa-cap26ccabc3-supervisor-1\trunning\tcassini.branch=feat/capture,cassini.capture=26ccabc3,cassini.expires-at=2026-11-25T14:47:36.569810+00:00,cassini.kind=test,cassini.owner=cassini,cassini.role=supervisor,cassini.run-id=77c2df733ce5400fa64ccf94e8ead584,cassini.wid=sa-cap26ccabc3,cassini.worktree=sa-cap26ccabc3\n",
+      "stderr": ""
+    },
+    {
+      "driver": "reap_expired",
+      "argv": [
+        "inspect",
+        "--format",
+        "{{.Name}}\t{{.State.StartedAt}}\t{{.State.FinishedAt}}",
+        "sa-cap26ccabc3f-pg",
+        "sa-cap26ccabc3s-pg",
+        "sa-cap26ccabc3c-pg",
+        "sa-cap26ccabc3x-pg",
+        "sa-cap26ccabc3-supervisor-2",
+        "sa-cap26ccabc3-supervisor-1"
+      ],
+      "rc": 0,
+      "stdout": "/sa-cap26ccabc3f-pg\t2026-11-25T13:51:54.294037802Z\t0001-01-01T00:00:00Z\n/sa-cap26ccabc3s-pg\t2026-11-25T13:51:52.864599343Z\t0001-01-01T00:00:00Z\n/sa-cap26ccabc3c-pg\t2026-11-25T13:47:40.577062878Z\t2026-11-25T13:47:40.645412962Z\n/sa-cap26ccabc3x-pg\t2026-11-25T13:47:40.165928545Z\t0001-01-01T00:00:00Z\n/sa-cap26ccabc3-supervisor-2\t2026-11-25T13:47:37.069051627Z\t0001-01-01T00:00:00Z\n/sa-cap26ccabc3-supervisor-1\t2026-11-25T13:47:36.843514585Z\t0001-01-01T00:00:00Z\n",
+      "stderr": ""
+    },
+    {
+      "driver": "reap_expired",
+      "argv": [
+        "network",
+        "ls",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--format",
+        "{{.Name}}\t{{.CreatedAt}}\t{{.Labels}}"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3c-net\t2026-11-25 13:47:40.677442878 +0000 UTC\tcassini.worktree=sa-cap26ccabc3c,cassini.capture=26ccabc3,cassini.expires-at=2026-11-25T12:47:40.406136+00:00,cassini.owner=cassini,cassini.role=net,cassini.wid=sa-cap26ccabc3c\nsa-cap26ccabc3f-net\t2026-11-25 13:51:54.226299885 +0000 UTC\tcassini.expires-at=2026-11-25T14:51:54.001126+00:00,cassini.owner=cassini,cassini.role=net,cassini.wid=sa-cap26ccabc3f,cassini.worktree=sa-cap26ccabc3f\nsa-cap26ccabc3s-net\t2026-11-25 13:50:48.349511257 +0000 UTC\tcassini.expires-at=2026-11-25T14:50:48.216167+00:00,cassini.owner=cassini,cassini.role=net,cassini.wid=sa-cap26ccabc3s,cassini.worktree=sa-cap26ccabc3s\nsa-cap26ccabc3x-net\t2026-11-25 13:47:40.270937545 +0000 UTC\tcassini.worktree=sa-cap26ccabc3x,cassini.capture=26ccabc3,cassini.expires-at=2026-11-25T14:47:40.245754+00:00,cassini.owner=cassini,cassini.role=net,cassini.wid=sa-cap26ccabc3x\n",
+      "stderr": ""
+    },
+    {
+      "driver": "reap_expired",
+      "argv": [
+        "rm",
+        "-f",
+        "sa-cap26ccabc3x-pg"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3x-pg\n",
+      "stderr": ""
+    },
+    {
+      "driver": "reap_expired",
+      "argv": [
+        "network",
+        "rm",
+        "sa-cap26ccabc3x-net"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3x-net\n",
+      "stderr": ""
+    },
+    {
+      "driver": "start_run",
+      "argv": [
+        "image",
+        "inspect",
+        "cassini-supervisor",
+        "--format",
+        "{{index .Config.Labels \"cassini.src-fingerprint\"}}"
+      ],
+      "rc": 0,
+      "stdout": "4771602b4365153b\n",
+      "stderr": ""
+    },
+    {
+      "driver": "start_run",
+      "argv": [
+        "image",
+        "inspect",
+        "cassini-supervisor"
+      ],
+      "rc": 0,
+      "stdout": "[\n    {\n        \"Id\": \"sha256:601cd8996b0d092795909c23529534e65c70a0eb98793794b201f37f17ff927e\",\n        \"RepoTags\": [\n            \"cassini-supervisor:latest\"\n        ],\n        \"RepoDigests\": [\n            \"cassini-supervisor@sha256:601cd8996b0d092795909c23529534e65c70a0eb98793794b201f37f17ff927e\"\n        ],\n        \"Comment\": \"buildkit.dockerfile.v0\",\n        \"Created\": \"2026-11-25T13:50:40.02700792Z\",\n        \"Config\": {\n            \"Env\": [\n                \"PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\",\n                \"LANG=C.UTF-8\",\n                \"GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305\",\n                \"PYTHON_VERSION=3.12.16\",\n                \"PYTHON_SHA256=b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c\"\n            ],\n            \"Entrypoint\": [\n                \"cassini-supervisor\"\n            ],\n            \"WorkingDir\": \"/opt/cassini\",\n            \"Labels\": {\n                \"cassini.src-fingerprint\": \"4771602b4365153b\"\n            }\n        },\n        \"Architecture\": \"arm64\",\n        \"Os\": \"linux\",\n        \"Size\": 872300362,\n        \"RootFS\": {\n            \"Type\": \"layers\",\n            \"Layers\": [\n                \"sha256:1f75ccad0a0d377a87a5f8c58b8a254a5dcfb680fe54cc9cce526208b85968ea\",\n                \"sha256:3dbe47b5ccff57841348dddd889455b14e37a9bac909e3e068f462f9af8c3cda\",\n                \"sha256:bd2d673982c8603ad2d26b63139bee075833a0f8d4256676089d3284b541c646\",\n                \"sha256:0856999ec0fa377bc06ca1b1189d04498d24a4797f158446bd8ab5557ee98e1d\",\n                \"sha256:88a735a51007844d3a55c6295662244e1edb9f08d8e34e4bfde582f2e8978be4\",\n                \"sha256:a8ce79e05d82b2490fd1686bd43dd7641cec265553463e56f9e205574993d102\",\n                \"sha256:37ee1bff4b9f06c937501b96de1847599e4575d1f604b89dda80ad0748ec1760\",\n                \"sha256:2a2adbe31e42f73251ef383dd8be1cfa6f232f1c6718c840d62e6a043b5665fd\",\n                \"sha256:8023ba32f21228c5ea080f76783ee43087eebe7756a87159af226384696de0cc\",\n                \"sha256:47ad8622351a2e9d694ab227f102cb8b756c75952bba96ab1eaee25cf71b1986\",\n                \"sha256:1a718dc569142ad9da05b1f7d9e277dcc5cf1b760ca82f343d838cdaf99a38a0\",\n                \"sha256:9d4bb3eb40f5a92b11e10abae4813a1bf4df831ee5926441921d849c1c1afdfd\"\n            ]\n        },\n        \"Metadata\": {\n            \"LastTagTime\": \"2026-11-25T13:50:45.685131298Z\"\n        },\n        \"Descriptor\": {\n            \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n            \"digest\": \"sha256:601cd8996b0d092795909c23529534e65c70a0eb98793794b201f37f17ff927e\",\n            \"size\": 856\n        },\n        \"Identity\": {\n            \"Build\": [\n                {\n                    \"Ref\": \"u43ohsg7s9bo69lwbdk1i7op4\",\n                    \"CreatedAt\": \"2026-11-25T13:50:47.85818459Z\"\n                }\n            ]\n        }\n    }\n]\n",
+      "stderr": ""
+    },
+    {
+      "driver": "start_run",
+      "argv": [
+        "ps",
+        "--format",
+        "{{.Names}}\t{{.Label \"com.docker.compose.project.working_dir\"}}\t{{.CreatedAt}}"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3f-pg\t\t2026-11-25 14:51:54 +0100 CET\nsa-cap26ccabc3s-pg\t\t2026-11-25 14:51:52 +0100 CET\ndecoy-26ccabc3-2\t/tmp/capture-decoy/26ccabc3/2\t2026-11-25 14:47:37 +0100 CET\ndecoy-26ccabc3-1\t/tmp/capture-decoy/26ccabc3/1\t2026-11-25 14:47:37 +0100 CET\ndecoy-26ccabc3-0\t/tmp/capture-decoy/26ccabc3/0\t2026-11-25 14:47:37 +0100 CET\nsa-cap26ccabc3-supervisor-2\t\t2026-11-25 14:47:37 +0100 CET\nsa-cap26ccabc3-supervisor-1\t\t2026-11-25 14:47:36 +0100 CET\n",
+      "stderr": ""
+    },
+    {
+      "driver": "start_run",
+      "argv": [
+        "ps",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--filter",
+        "label=cassini.role=supervisor",
+        "--format",
+        "{{.Label \"cassini.wid\"}}"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3b\nsa-cap26ccabc3\n",
+      "stderr": ""
+    },
+    {
+      "driver": "start_run",
+      "argv": [
+        "ps",
+        "-a",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--format",
+        "{{.Names}}\t{{.State}}\t{{.Labels}}"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3f-pg\trunning\tcassini.expires-at=2026-11-25T14:51:54.001156+00:00,cassini.owner=cassini,cassini.role=sidecar,cassini.wid=sa-cap26ccabc3f,cassini.worktree=sa-cap26ccabc3f\nsa-cap26ccabc3s-pg\trunning\tcassini.expires-at=2026-11-25T14:50:48.216204+00:00,cassini.owner=cassini,cassini.role=sidecar,cassini.wid=sa-cap26ccabc3s,cassini.worktree=sa-cap26ccabc3s\nsa-cap26ccabc3c-pg\texited\tcassini.capture=26ccabc3,cassini.expires-at=2026-11-25T12:47:40.406136+00:00,cassini.owner=cassini,cassini.role=sidecar,cassini.wid=sa-cap26ccabc3c,cassini.worktree=sa-cap26ccabc3c\nsa-cap26ccabc3-supervisor-2\trunning\tcassini.branch=feat/capture,cassini.capture=26ccabc3,cassini.expires-at=2026-11-25T14:47:36.959876+00:00,cassini.kind=test,cassini.owner=cassini,cassini.role=supervisor,cassini.run-id=c3a298b7db114f71972341369e64d793,cassini.wid=sa-cap26ccabc3b,cassini.worktree=sa-cap26ccabc3b\nsa-cap26ccabc3-supervisor-1\trunning\tcassini.branch=feat/capture,cassini.capture=26ccabc3,cassini.expires-at=2026-11-25T14:47:36.569810+00:00,cassini.kind=test,cassini.owner=cassini,cassini.role=supervisor,cassini.run-id=77c2df733ce5400fa64ccf94e8ead584,cassini.wid=sa-cap26ccabc3,cassini.worktree=sa-cap26ccabc3\n",
+      "stderr": ""
+    },
+    {
+      "driver": "start_run",
+      "argv": [
+        "inspect",
+        "--format",
+        "{{.Name}}\t{{.State.StartedAt}}\t{{.State.FinishedAt}}",
+        "sa-cap26ccabc3f-pg",
+        "sa-cap26ccabc3s-pg",
+        "sa-cap26ccabc3c-pg",
+        "sa-cap26ccabc3-supervisor-2",
+        "sa-cap26ccabc3-supervisor-1"
+      ],
+      "rc": 0,
+      "stdout": "/sa-cap26ccabc3f-pg\t2026-11-25T13:51:54.294037802Z\t0001-01-01T00:00:00Z\n/sa-cap26ccabc3s-pg\t2026-11-25T13:51:52.864599343Z\t0001-01-01T00:00:00Z\n/sa-cap26ccabc3c-pg\t2026-11-25T13:47:40.577062878Z\t2026-11-25T13:47:40.645412962Z\n/sa-cap26ccabc3-supervisor-2\t2026-11-25T13:47:37.069051627Z\t0001-01-01T00:00:00Z\n/sa-cap26ccabc3-supervisor-1\t2026-11-25T13:47:36.843514585Z\t0001-01-01T00:00:00Z\n",
+      "stderr": ""
+    },
+    {
+      "driver": "start_run",
+      "argv": [
+        "network",
+        "ls",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--format",
+        "{{.Name}}\t{{.CreatedAt}}\t{{.Labels}}"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3c-net\t2026-11-25 13:47:40.677442878 +0000 UTC\tcassini.capture=26ccabc3,cassini.expires-at=2026-11-25T12:47:40.406136+00:00,cassini.owner=cassini,cassini.role=net,cassini.wid=sa-cap26ccabc3c,cassini.worktree=sa-cap26ccabc3c\nsa-cap26ccabc3f-net\t2026-11-25 13:51:54.226299885 +0000 UTC\tcassini.expires-at=2026-11-25T14:51:54.001126+00:00,cassini.owner=cassini,cassini.role=net,cassini.wid=sa-cap26ccabc3f,cassini.worktree=sa-cap26ccabc3f\nsa-cap26ccabc3s-net\t2026-11-25 13:50:48.349511257 +0000 UTC\tcassini.wid=sa-cap26ccabc3s,cassini.worktree=sa-cap26ccabc3s,cassini.expires-at=2026-11-25T14:50:48.216167+00:00,cassini.owner=cassini,cassini.role=net\n",
+      "stderr": ""
+    },
+    {
+      "driver": "start_run",
+      "argv": [
+        "ps",
+        "-q",
+        "-a",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--filter",
+        "label=cassini.wid=sa-cap26ccabc3r"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "start_run",
+      "argv": [
+        "ps",
+        "-a",
+        "--filter",
+        "label=com.docker.compose.project.working_dir=/srv/sa-runs/sa-cap26ccabc3r",
+        "--format",
+        "{{.Label \"com.docker.compose.project\"}}"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "start_run",
+      "argv": [
+        "ps",
+        "-a",
+        "--filter",
+        "label=com.docker.compose.project.working_dir=/srv/sa-tests/sa-cap26ccabc3r",
+        "--format",
+        "{{.Label \"com.docker.compose.project\"}}"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "start_run",
+      "argv": [
+        "ps",
+        "-a",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--format",
+        "{{.Names}}\t{{.State}}\t{{.Labels}}"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3f-pg\trunning\tcassini.expires-at=2026-11-25T14:51:54.001156+00:00,cassini.owner=cassini,cassini.role=sidecar,cassini.wid=sa-cap26ccabc3f,cassini.worktree=sa-cap26ccabc3f\nsa-cap26ccabc3s-pg\trunning\tcassini.expires-at=2026-11-25T14:50:48.216204+00:00,cassini.owner=cassini,cassini.role=sidecar,cassini.wid=sa-cap26ccabc3s,cassini.worktree=sa-cap26ccabc3s\nsa-cap26ccabc3c-pg\texited\tcassini.capture=26ccabc3,cassini.expires-at=2026-11-25T12:47:40.406136+00:00,cassini.owner=cassini,cassini.role=sidecar,cassini.wid=sa-cap26ccabc3c,cassini.worktree=sa-cap26ccabc3c\nsa-cap26ccabc3-supervisor-2\trunning\tcassini.branch=feat/capture,cassini.capture=26ccabc3,cassini.expires-at=2026-11-25T14:47:36.959876+00:00,cassini.kind=test,cassini.owner=cassini,cassini.role=supervisor,cassini.run-id=c3a298b7db114f71972341369e64d793,cassini.wid=sa-cap26ccabc3b,cassini.worktree=sa-cap26ccabc3b\nsa-cap26ccabc3-supervisor-1\trunning\tcassini.branch=feat/capture,cassini.capture=26ccabc3,cassini.expires-at=2026-11-25T14:47:36.569810+00:00,cassini.kind=test,cassini.owner=cassini,cassini.role=supervisor,cassini.run-id=77c2df733ce5400fa64ccf94e8ead584,cassini.wid=sa-cap26ccabc3,cassini.worktree=sa-cap26ccabc3\n",
+      "stderr": ""
+    },
+    {
+      "driver": "start_run",
+      "argv": [
+        "inspect",
+        "--format",
+        "{{.Name}}\t{{.State.StartedAt}}\t{{.State.FinishedAt}}",
+        "sa-cap26ccabc3f-pg",
+        "sa-cap26ccabc3s-pg",
+        "sa-cap26ccabc3c-pg",
+        "sa-cap26ccabc3-supervisor-2",
+        "sa-cap26ccabc3-supervisor-1"
+      ],
+      "rc": 0,
+      "stdout": "/sa-cap26ccabc3f-pg\t2026-11-25T13:51:54.294037802Z\t0001-01-01T00:00:00Z\n/sa-cap26ccabc3s-pg\t2026-11-25T13:51:52.864599343Z\t0001-01-01T00:00:00Z\n/sa-cap26ccabc3c-pg\t2026-11-25T13:47:40.577062878Z\t2026-11-25T13:47:40.645412962Z\n/sa-cap26ccabc3-supervisor-2\t2026-11-25T13:47:37.069051627Z\t0001-01-01T00:00:00Z\n/sa-cap26ccabc3-supervisor-1\t2026-11-25T13:47:36.843514585Z\t0001-01-01T00:00:00Z\n",
+      "stderr": ""
+    },
+    {
+      "driver": "start_run",
+      "argv": [
+        "network",
+        "ls",
+        "--filter",
+        "label=cassini.owner=cassini",
+        "--format",
+        "{{.Name}}\t{{.CreatedAt}}\t{{.Labels}}"
+      ],
+      "rc": 0,
+      "stdout": "sa-cap26ccabc3c-net\t2026-11-25 13:47:40.677442878 +0000 UTC\tcassini.capture=26ccabc3,cassini.expires-at=2026-11-25T12:47:40.406136+00:00,cassini.owner=cassini,cassini.role=net,cassini.wid=sa-cap26ccabc3c,cassini.worktree=sa-cap26ccabc3c\nsa-cap26ccabc3f-net\t2026-11-25 13:51:54.226299885 +0000 UTC\tcassini.wid=sa-cap26ccabc3f,cassini.worktree=sa-cap26ccabc3f,cassini.expires-at=2026-11-25T14:51:54.001126+00:00,cassini.owner=cassini,cassini.role=net\nsa-cap26ccabc3s-net\t2026-11-25 13:50:48.349511257 +0000 UTC\tcassini.wid=sa-cap26ccabc3s,cassini.worktree=sa-cap26ccabc3s,cassini.expires-at=2026-11-25T14:50:48.216167+00:00,cassini.owner=cassini,cassini.role=net\n",
+      "stderr": ""
+    },
+    {
+      "driver": "start_run",
+      "argv": [
+        "ps",
+        "-a",
+        "--filter",
+        "label=com.docker.compose.project.working_dir=/tmp/capture-unused-workdir",
+        "--format",
+        "{{.Label \"com.docker.compose.project\"}}"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "driver": "start_run",
+      "argv": [
+        "run",
+        "-d",
+        "--name",
+        "sa-cap26ccabc3r-supervisor-a7d5cf96",
+        "--pids-limit",
+        "4096",
+        "--label",
+        "cassini.owner=cassini",
+        "--label",
+        "cassini.role=supervisor",
+        "--label",
+        "cassini.wid=sa-cap26ccabc3r",
+        "--label",
+        "cassini.worktree=sa-cap26ccabc3r",
+        "--label",
+        "cassini.expires-at=2026-11-25T19:51:58.829963+00:00",
+        "--label",
+        "cassini.run-id=a7d5cf9622ca4b98ba8563e949470ff3",
+        "--label",
+        "cassini.by=maintainer",
+        "--label",
+        "cassini.workdir=/tmp/capture-unused-workdir",
+        "--label",
+        "cassini.branch=feat/capture",
+        "--label",
+        "cassini.kind=run",
+        "--network",
+        "host",
+        "-v",
+        "/var/run/docker.sock:/var/run/docker.sock",
+        "-e",
+        "DOCKER_HOST=unix:///var/run/docker.sock",
+        "-v",
+        "/tmp/capture-unused-base:/tmp/capture-unused-base",
+        "-v",
+        "/tmp:/tmp",
+        "-w",
+        "/tmp/capture-unused-workdir",
+        "-e",
+        "HOME=/tmp/capture-unused-workdir",
+        "-e",
+        "UV_CACHE_DIR=/tmp/capture-unused-base/.uv-cache",
+        "-e",
+        "XDG_CACHE_HOME=/tmp/capture-unused-base/.cache",
+        "-e",
+        "CASSINI_LOCAL=1",
+        "-e",
+        "CASSINI_EXPECTED_DAEMON=3eb5dffe66a8",
+        "sha256:601cd8996b0d092795909c23529534e65c70a0eb98793794b201f37f17ff927e",
+        "--run-id",
+        "a7d5cf9622ca4b98ba8563e949470ff3",
+        "--wid",
+        "sa-cap26ccabc3r",
+        "--base",
+        "/tmp/capture-unused-base",
+        "--workdir",
+        "/tmp/capture-unused-workdir",
+        "--max-parallel",
+        "5",
+        "--worktree",
+        "sa-cap26ccabc3r",
+        "--branch",
+        "feat/capture",
+        "--suite",
+        "unit",
+        "--",
+        "true"
+      ],
+      "rc": 0,
+      "stdout": "99f9ca6b207e402ecbf4733dcdcc1b6a71e9ffa4cb5e95ca9419e09535846158\n",
+      "stderr": ""
+    }
+  ]
+}

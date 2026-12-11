@@ -1,0 +1,352 @@
+{
+ "scenario": "compose-stack",
+ "rerecord": "python tests/capture.py --scenario compose-stack",
+ "facts": {
+  "dind_image": "docker:29-dind",
+  "daemon": "29.10.0 (API 1.57)",
+  "cli": "29.4.0 (API 1.54)"
+ },
+ "cases": {
+  "with-network": {
+   "facts": {
+    "ids": {
+     "c1": "f7c8f23aa03e",
+     "c2": "4e0628da0aa7"
+    },
+    "removed": [
+     "p: 2 container(s)",
+     "p: network p_default"
+    ]
+   },
+   "subst": {},
+   "exchanges": [
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:10:18 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22com.docker.compose.project.working_dir%3D%2Fsrv%2Fsa-runs%2Fsa-ccd9dee7%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:10:18 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "d60\r\n[{\"Id\":\"4e0628da0aa7bc643c97fc28d60108acaed8270596fabc45c689b9a09be98e54\",\"Names\":[\"/p-c2\"],\"Image\":\"alpine\",\"ImageID\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}},\"Command\":\"sleep 600\",\"Created\":1795414218,\"Ports\":[],\"Labels\":{\"com.docker.compose.project\":\"p\",\"com.docker.compose.project.working_dir\":\"/srv/sa-runs/sa-ccd9dee7\"},\"State\":\"running\",\"Status\":\"Up Less than a second\",\"HostConfig\":{\"NetworkMode\":\"p_default\"},\"Health\":{\"Status\":\"none\",\"FailingStreak\":0},\"NetworkSettings\":{\"Networks\":{\"p_default\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"20f24e746d835cf72cf39914633c8a0fa6c4e27fa51290ee5857e3b029c0b28e\",\"EndpointID\":\"ae038aefddbfb2debc7821ffacd8662d2c5f5f9e051f913926a62582340de1cf\",\"Gateway\":\"172.19.0.1\",\"IPAddress\":\"172.19.0.3\",\"MacAddress\":\"72:12:68:5b:c0:5e\",\"IPPrefixLen\":16,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}},\"Mounts\":[]},{\"Id\":\"f7c8f23aa03e17b34a18891de3d0f01390106d00c0cb7e7c75f43eb1b7f0ddc8\",\"Names\":[\"/p-c1\"],\"Image\":\"alpine\",\"ImageID\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}},\"Command\":\"sleep 600\",\"Created\":1795414218,\"Ports\":[],\"Labels\":{\"com.docker.compose.project\":\"p\",\"com.docker.compose.project.working_dir\":\"/srv/sa-runs/sa-ccd9dee7\"},\"State\":\"running\",\"Status\":\"Up Less than a second\",\"HostConfig\":{\"NetworkMode\":\"p_default\"},\"Health\":{\"Status\":\"none\",\"FailingStreak\":0},\"NetworkSettings\":{\"Networks\":{\"p_default\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"20f24e746d835cf72cf39914633c8a0fa6c4e27fa51290ee5857e3b029c0b28e\",\"EndpointID\":\"4c1cb83d67aa320d470110bd354b1a4d86e1c858d5f1107975d768da665ae191\",\"Gateway\":\"172.19.0.1\",\"IPAddress\":\"172.19.0.2\",\"MacAddress\":\"46:24:08:00:9e:4b\",\"IPPrefixLen\":16,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}},\"Mounts\":[]}]\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:10:18 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22com.docker.compose.project.working_dir%3D%2Fsrv%2Fsa-runs%2Fsa-ccd9dee7%22%3Atrue%2C%22com.docker.compose.project%3Dp%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:10:18 GMT\r\nTransfer-Encoding: chunked\r\n\r\n",
+     "body": {
+      "text": "d60\r\n[{\"Id\":\"4e0628da0aa7bc643c97fc28d60108acaed8270596fabc45c689b9a09be98e54\",\"Names\":[\"/p-c2\"],\"Image\":\"alpine\",\"ImageID\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}},\"Command\":\"sleep 600\",\"Created\":1795414218,\"Ports\":[],\"Labels\":{\"com.docker.compose.project\":\"p\",\"com.docker.compose.project.working_dir\":\"/srv/sa-runs/sa-ccd9dee7\"},\"State\":\"running\",\"Status\":\"Up Less than a second\",\"HostConfig\":{\"NetworkMode\":\"p_default\"},\"Health\":{\"Status\":\"none\",\"FailingStreak\":0},\"NetworkSettings\":{\"Networks\":{\"p_default\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"20f24e746d835cf72cf39914633c8a0fa6c4e27fa51290ee5857e3b029c0b28e\",\"EndpointID\":\"ae038aefddbfb2debc7821ffacd8662d2c5f5f9e051f913926a62582340de1cf\",\"Gateway\":\"172.19.0.1\",\"IPAddress\":\"172.19.0.3\",\"MacAddress\":\"72:12:68:5b:c0:5e\",\"IPPrefixLen\":16,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}},\"Mounts\":[]},{\"Id\":\"f7c8f23aa03e17b34a18891de3d0f01390106d00c0cb7e7c75f43eb1b7f0ddc8\",\"Names\":[\"/p-c1\"],\"Image\":\"alpine\",\"ImageID\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}},\"Command\":\"sleep 600\",\"Created\":1795414218,\"Ports\":[],\"Labels\":{\"com.docker.compose.project\":\"p\",\"com.docker.compose.project.working_dir\":\"/srv/sa-runs/sa-ccd9dee7\"},\"State\":\"running\",\"Status\":\"Up Less than a second\",\"HostConfig\":{\"NetworkMode\":\"p_default\"},\"Health\":{\"Status\":\"none\",\"FailingStreak\":0},\"NetworkSettings\":{\"Networks\":{\"p_default\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"20f24e746d835cf72cf39914633c8a0fa6c4e27fa51290ee5857e3b029c0b28e\",\"EndpointID\":\"4c1cb83d67aa320d470110bd354b1a4d86e1c858d5f1107975d768da665ae191\",\"Gateway\":\"172.19.0.1\",\"IPAddress\":\"172.19.0.2\",\"MacAddress\":\"46:24:08:00:9e:4b\",\"IPPrefixLen\":16,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}},\"Mounts\":[]}]\n\r\n0\r\n\r\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:10:18 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "DELETE",
+     "target": "/v1.54/containers/4e0628da0aa7?force=1",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:10:18 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "DELETE",
+     "target": "/v1.54/containers/f7c8f23aa03e?force=1",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:10:18 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:10:18 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/networks?filters=%7B%22label%22%3A%7B%22com.docker.compose.project%3Dp%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:10:18 GMT\r\nContent-Length: 467\r\n\r\n",
+     "body": {
+      "text": "[{\"Name\":\"p_default\",\"Id\":\"20f24e746d835cf72cf39914633c8a0fa6c4e27fa51290ee5857e3b029c0b28e\",\"Created\":\"2026-11-23T06:10:18.489441342Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"172.19.0.0/16\",\"Gateway\":\"172.19.0.1\"}]},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{\"com.docker.compose.project\":\"p\"}}]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:10:18 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/networks/p_default",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:10:18 GMT\r\nContent-Length: 572\r\n\r\n",
+     "body": {
+      "text": "{\"Name\":\"p_default\",\"Id\":\"20f24e746d835cf72cf39914633c8a0fa6c4e27fa51290ee5857e3b029c0b28e\",\"Created\":\"2026-11-23T06:10:18.489441342Z\",\"Scope\":\"local\",\"Driver\":\"bridge\",\"EnableIPv4\":true,\"EnableIPv6\":false,\"IPAM\":{\"Driver\":\"default\",\"Options\":{},\"Config\":[{\"Subnet\":\"172.19.0.0/16\",\"Gateway\":\"172.19.0.1\"}]},\"Internal\":false,\"Attachable\":false,\"Ingress\":false,\"ConfigFrom\":{\"Network\":\"\"},\"ConfigOnly\":false,\"Options\":{},\"Labels\":{\"com.docker.compose.project\":\"p\"},\"Containers\":{},\"Status\":{\"IPAM\":{\"Subnets\":{\"172.19.0.0/16\":{\"IPsInUse\":3,\"DynamicIPsAvailable\":65533}}}}}\n"
+     }
+    },
+    {
+     "method": "DELETE",
+     "target": "/v1.54/networks/p_default",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:10:19 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:10:19 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/volumes?filters=%7B%22label%22%3A%7B%22com.docker.compose.project%3Dp%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:10:19 GMT\r\nContent-Length: 31\r\n\r\n",
+     "body": {
+      "text": "{\"Volumes\":[],\"Warnings\":null}\n"
+     }
+    }
+   ]
+  },
+  "with-volume": {
+   "facts": {
+    "ids": {
+     "c1": "7c3dad404c9b"
+    },
+    "removed": [
+     "p: 1 container(s)",
+     "p: volume p_creative_pg_data"
+    ]
+   },
+   "subst": {},
+   "exchanges": [
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:10:19 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22com.docker.compose.project.working_dir%3D%2Fsrv%2Fsa-runs%2Fsa-ccd9dee7%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:10:19 GMT\r\nContent-Length: 1889\r\n\r\n",
+     "body": {
+      "text": "[{\"Id\":\"7c3dad404c9be791a2de400e436caa51fd645e30594d4de6991d89f2603ac80e\",\"Names\":[\"/p-c1\"],\"Image\":\"alpine\",\"ImageID\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}},\"Command\":\"sleep 600\",\"Created\":1795414219,\"Ports\":[],\"Labels\":{\"com.docker.compose.project\":\"p\",\"com.docker.compose.project.working_dir\":\"/srv/sa-runs/sa-ccd9dee7\"},\"State\":\"running\",\"Status\":\"Up Less than a second\",\"HostConfig\":{\"NetworkMode\":\"bridge\"},\"Health\":{\"Status\":\"none\",\"FailingStreak\":0},\"NetworkSettings\":{\"Networks\":{\"bridge\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"ac32bc331ea7daf9bb3d1ced2c39ca7b61d903af4077b38b868c47c0b2326182\",\"EndpointID\":\"ea0c2ae22ff7e0d3d89b33f9b13e4ca848534b6159999efe885a2ca2aeb1671d\",\"Gateway\":\"172.18.0.1\",\"IPAddress\":\"172.18.0.2\",\"MacAddress\":\"ea:eb:a9:99:35:d8\",\"IPPrefixLen\":16,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}},\"Mounts\":[{\"Type\":\"volume\",\"Name\":\"p_creative_pg_data\",\"Source\":\"/var/lib/docker/volumes/p_creative_pg_data/_data\",\"Destination\":\"/data\",\"Driver\":\"local\",\"Mode\":\"z\",\"RW\":true,\"Propagation\":\"\"}]}]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:10:19 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/containers/json?all=1&filters=%7B%22label%22%3A%7B%22com.docker.compose.project.working_dir%3D%2Fsrv%2Fsa-runs%2Fsa-ccd9dee7%22%3Atrue%2C%22com.docker.compose.project%3Dp%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:10:19 GMT\r\nContent-Length: 1889\r\n\r\n",
+     "body": {
+      "text": "[{\"Id\":\"7c3dad404c9be791a2de400e436caa51fd645e30594d4de6991d89f2603ac80e\",\"Names\":[\"/p-c1\"],\"Image\":\"alpine\",\"ImageID\":\"sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf\",\"ImageManifestDescriptor\":{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:1829893486be257df5049ab3b7fc95afbd0fc09d89803cbc580bda1ba5386b29\",\"size\":1025,\"annotations\":{\"com.docker.official-images.bashbrew.arch\":\"arm64v8\",\"org.opencontainers.image.base.name\":\"scratch\",\"org.opencontainers.image.created\":\"2026-11-05T18:00:09Z\",\"org.opencontainers.image.revision\":\"0c9af76133a2dd9a31dedf3600e423087b29a879\",\"org.opencontainers.image.source\":\"https://github.com/alpinelinux/docker-alpine.git#0c9af76133a2dd9a31dedf3600e423087b29a879:aarch64\",\"org.opencontainers.image.url\":\"https://hub.docker.com/_/alpine\",\"org.opencontainers.image.version\":\"3.24.4\"},\"platform\":{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}},\"Command\":\"sleep 600\",\"Created\":1795414219,\"Ports\":[],\"Labels\":{\"com.docker.compose.project\":\"p\",\"com.docker.compose.project.working_dir\":\"/srv/sa-runs/sa-ccd9dee7\"},\"State\":\"running\",\"Status\":\"Up Less than a second\",\"HostConfig\":{\"NetworkMode\":\"bridge\"},\"Health\":{\"Status\":\"none\",\"FailingStreak\":0},\"NetworkSettings\":{\"Networks\":{\"bridge\":{\"IPAMConfig\":null,\"Links\":null,\"Aliases\":null,\"DriverOpts\":null,\"GwPriority\":0,\"NetworkID\":\"ac32bc331ea7daf9bb3d1ced2c39ca7b61d903af4077b38b868c47c0b2326182\",\"EndpointID\":\"ea0c2ae22ff7e0d3d89b33f9b13e4ca848534b6159999efe885a2ca2aeb1671d\",\"Gateway\":\"172.18.0.1\",\"IPAddress\":\"172.18.0.2\",\"MacAddress\":\"ea:eb:a9:99:35:d8\",\"IPPrefixLen\":16,\"IPv6Gateway\":\"\",\"GlobalIPv6Address\":\"\",\"GlobalIPv6PrefixLen\":0,\"DNSNames\":null}}},\"Mounts\":[{\"Type\":\"volume\",\"Name\":\"p_creative_pg_data\",\"Source\":\"/var/lib/docker/volumes/p_creative_pg_data/_data\",\"Destination\":\"/data\",\"Driver\":\"local\",\"Mode\":\"z\",\"RW\":true,\"Propagation\":\"\"}]}]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:10:19 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "DELETE",
+     "target": "/v1.54/containers/7c3dad404c9b?force=1",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:10:19 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:10:19 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/networks?filters=%7B%22label%22%3A%7B%22com.docker.compose.project%3Dp%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:10:19 GMT\r\nContent-Length: 3\r\n\r\n",
+     "body": {
+      "text": "[]\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:10:19 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "GET",
+     "target": "/v1.54/volumes?filters=%7B%22label%22%3A%7B%22com.docker.compose.project%3Dp%22%3Atrue%7D%7D",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nContent-Type: application/json\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:10:19 GMT\r\nContent-Length: 251\r\n\r\n",
+     "body": {
+      "text": "{\"Volumes\":[{\"CreatedAt\":\"2026-11-23T06:10:19Z\",\"Driver\":\"local\",\"Labels\":{\"com.docker.compose.project\":\"p\"},\"Mountpoint\":\"/var/lib/docker/volumes/p_creative_pg_data/_data\",\"Name\":\"p_creative_pg_data\",\"Options\":null,\"Scope\":\"local\"}],\"Warnings\":null}\n"
+     }
+    },
+    {
+     "method": "HEAD",
+     "target": "/_ping",
+     "request_body": {
+      "text": ""
+     },
+     "status": 200,
+     "head": "HTTP/1.1 200 OK\r\nApi-Version: 1.57\r\nBuilder-Version: 2\r\nCache-Control: no-cache, no-store, must-revalidate\r\nContent-Length: 0\r\nContent-Type: text/plain; charset=utf-8\r\nDocker-Experimental: false\r\nOstype: linux\r\nPragma: no-cache\r\nServer: Docker/29.10.0 (linux)\r\nSwarm: inactive\r\nDate: Mon, 23 Nov 2026 06:10:19 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    },
+    {
+     "method": "DELETE",
+     "target": "/v1.54/volumes/p_creative_pg_data",
+     "request_body": {
+      "text": ""
+     },
+     "status": 204,
+     "head": "HTTP/1.1 204 No Content\r\nApi-Version: 1.57\r\nDocker-Experimental: false\r\nOstype: linux\r\nServer: Docker/29.10.0 (linux)\r\nDate: Mon, 23 Nov 2026 06:10:19 GMT\r\n\r\n",
+     "body": {
+      "text": ""
+     }
+    }
+   ]
+  }
+ }
+}
