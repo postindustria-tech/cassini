@@ -1,12 +1,15 @@
 # cassini
 
-A CI dispatch/monitoring toolchain for offloading a project's test runs from a
-laptop onto a dedicated test VM on a remote Linux box, instead of running them
-locally (see `docs/architecture/topology.md` for why the VM exists, and
-`docs/box-provisioning-checklist.md` for how it's built — the physical host
-itself never runs the workload). Built
-first for `salesagent`, still its most complete profile, but not specific to
-it — see "Add your own project" below.
+A CLI for running, monitoring and archiving a project's tests on remote Linux
+workers. Use an existing worker or a fleet of permanent machines and temporary
+AWS or Hetzner Cloud servers. A fleet controller preserves results and retires
+idle temporary workers.
+
+Built first for `salesagent`, still its most complete profile, but not specific
+to it — see "Add your own project" below. See
+[`docs/architecture/topology.md`](docs/architecture/topology.md) and
+[`docs/box-provisioning-checklist.md`](docs/box-provisioning-checklist.md) for
+worker isolation and provisioning.
 
 Used by more than one person against shared remote boxes. If you're
 new here, read "Install" and "Remote box access" below, then skim "How you
@@ -23,7 +26,7 @@ run things" for the actual command surface.
   `sync`, `start-run`, `follow`) — the dependency runs this direction only;
   `cassini run` never invokes it.
 
-## Status
+## Architecture
 
 `docs/architecture/` describes cassini as it should be: the principles, the
 target design for each area, how far `main` is from it, and the beads that
@@ -33,8 +36,9 @@ architecture work lands in.
 
 ## Public source and deployment examples
 
-Licensed under [Apache-2.0](LICENSE); see [NOTICE](NOTICE). This source import
-includes the fleet archive/reaping repair. It is not a tagged release.
+Licensed under [Apache-2.0](LICENSE); see [NOTICE](NOTICE). Versioned packages,
+checksums and release notes are available from
+[GitHub Releases](https://github.com/postindustria-tech/cassini/releases).
 
 Checked-in accounts, hostnames, addresses, ACL identities and controller SSH
 keys are illustrative examples. Configure your own deployment values and
@@ -48,7 +52,23 @@ Prerequisites: [`uv`](https://docs.astral.sh/uv/), Docker (or a Docker
 context reachable via SSH — see below), and SSH access to whichever remote
 box you'll be pointing at (see "Remote box access").
 
+Install the v0.2.10 wheel from the public release:
+
+```bash
+uv tool install --python 3.12 --from \
+  https://github.com/postindustria-tech/cassini/releases/download/v0.2.10/cassini-0.2.10-py3-none-any.whl \
+  cassini
+cassini --version
 ```
+
+Download the wheel and `SHA256SUMS` from the same release to verify the package
+before installing. The [changelog](CHANGELOG.md) describes changes by version.
+
+### Development checkout
+
+For an editable development installation:
+
+```bash
 git clone https://github.com/postindustria-tech/cassini.git
 cd cassini
 uv tool install --editable .
@@ -58,6 +78,25 @@ ln -sf "$(pwd)/bin/salesagent-remote-run" ~/.local/bin/salesagent-remote-run
 
 `--editable` means the installed `cassini` command always reflects this
 checkout live — `git pull` is enough to pick up changes, no reinstall needed.
+
+### Configuration and existing installations
+
+Keep deployment settings and credentials outside the installed package:
+
+- `~/.config/cassini/fleet.toml` selects the controller, permanent workers and
+  cloud pools.
+- `~/.config/cassini/<profile name>.env` holds the private values a profile
+  forwards, such as SalesAgent's GAM credentials and suite settings.
+- SSH aliases, authenticated host keys and cloud credentials stay in their
+  existing SSH and provider configuration files.
+
+Project behavior comes from a project profile or Cassini's bundled integration
+profile. Replacing the package can change bundled defaults. Before moving an
+existing customized installation to a public release, compare its effective
+profile and preserve any private overrides. `CASSINI_PROFILE` can explicitly
+select a profile outside the checkout; it selects a complete profile rather
+than merging individual settings. Initial team setup writes deployment
+configuration and is separate from changing the installed package version.
 
 ## Remote box access
 
@@ -88,6 +127,9 @@ cassini follow [id]           # stream an in-flight run's logs
 cassini logs [id]             # dump a run's persisted log
 cassini kill [id]             # by label, re-polls until the worktree is genuinely clear
 cassini sync                  # mirror this worktree to the box without launching anything
+cassini fleet status          # fleet workers, capacity and health
+cassini fleet dashboard       # fleet and costs TUI; refreshes every five minutes
+cassini fleet costs           # monetary charges, elapsed and allocated machine time
 ```
 
 `REMOTE_TEST_HOST=<ssh-alias>` picks which box a command targets; unset, it
@@ -117,14 +159,11 @@ result.
 
 ## Issue tracking
 
-Beads (`bd`) tracks this project's own development issues, backed by a Dolt
-server — `bd prime` for full workflow context if you're contributing code,
-not just running tests. `.beads/` is gitignored (it's a passive, per-machine
-export of that server, not committed history) — a fresh clone will not have
-one. If you need shared access to the actual issue database, ask the owner;
-`bd bootstrap` is the recovery command that connects a fresh checkout to a
-configured remote, but only run it once you know what it will do
-(`bd bootstrap --dry-run` shows the plan without executing it).
+Report bugs and feature requests in
+[GitHub Issues](https://github.com/postindustria-tech/cassini/issues).
+Contributors with a configured Beads workspace can use `bd prime` for its
+workflow. The internal issue database and private deployment records are not
+distributed with the source or packages.
 
 ## Add your own project
 
@@ -177,9 +216,9 @@ silently inheriting salesagent's):
   before the container runs); every other gitignored path stays excluded, e.g.
   `include = ["tests/storyboard/runner/adcp-*/"]`
 
-`cassini/profiles/salesagent.toml` is a fully-worked real example; `cassini/profile.py`'s
-own module docstring has the full field-by-field rationale. A private repo commits
-`.cassini.toml` directly. A repo that must stay public (like salesagent) instead ships
-its profile inside cassini itself (`cassini/profiles/*.toml`, matched by marker files),
-so nothing project-specific leaks into the public tree — see that module's docstring
-for why.
+`cassini/profiles/salesagent.toml` is a worked integration example;
+`cassini/profile.py` documents the fields and profile selection order. Commit
+non-secret project settings in `.cassini.toml` or `pyproject.toml` when they
+should travel with the project. Keep credentials and installation-specific
+values outside the checkout. Bundled profiles (`cassini/profiles/*.toml`) are
+selected by project marker files when no explicit or project profile is found.

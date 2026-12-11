@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.2.10 (unreleased)
+## 0.2.10 (2026-12-11)
+
+- Publish Cassini under Apache-2.0 from `postindustria-tech/cassini`, with
+  installable packages, checksums and deployment examples. Private deployment
+  values and credentials stay outside the distribution.
 
 - Retire idle temporary workers after preserving interrupted and orphaned results,
   without turning provisional records into completed test verdicts. Snapshot
@@ -47,8 +51,8 @@
 - Preserve and enrich exact-generation billing metadata independently of
   workload health, including closed records and listed-gone instances.
   Refuse conflicting known facts and keep historical missing data unpriced.
-- Offline SDK regressions prove repaired metadata reaches charges; real
-  priced-data acceptance and explicit owner release approval remain required.
+- Reports distinguish priced charges from incomplete historical data; missing
+  amounts are never presented as zero.
 
 ## 0.2.7 (2026-12-03)
 
