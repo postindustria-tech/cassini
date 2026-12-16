@@ -125,9 +125,27 @@ def offences(source: str, filename: str) -> list[tuple[str, int, str]]:
     spelled as a string, an attribute looked up by a name the code does not
     spell (DYNAMIC; the package's own are listed in DYNAMIC_LOOKUPS), a
     Condemned built or subclassed under any name it was imported as, and
-    the gate's private mint reached at all, by name or by string."""
+    the gate's private mint reached at all, by name or by string. Hetzner
+    compares its wire Action.command to the token inside the receipt parser."""
     tree = ast.parse(source)
     docstrings = _docstrings(tree)
+    # The Hetzner adapter checks the provider's wire Action.command, which
+    # has the same spelling as the gate-only Python method.
+    wire_commands = {
+        id(node.comparators[0])
+        for parser in ast.walk(tree)
+        if filename == "fleet/hetzner.py"
+        and isinstance(parser, ast.FunctionDef)
+        and parser.name == "_builder_termination"
+        for node in ast.walk(parser)
+        if isinstance(node, ast.Compare)
+        and isinstance(node.left, ast.Attribute)
+        and node.left.attr == "command"
+        and isinstance(node.left.value, ast.Name)
+        and node.left.value.id == "action"
+        and len(node.ops) == 1
+        and isinstance(node.ops[0], ast.NotEq)
+    }
     names = set(_NAMES)
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom):
@@ -141,7 +159,7 @@ def offences(source: str, filename: str) -> list[tuple[str, int, str]]:
         elif isinstance(node, ast.ImportFrom) and any(alias.name in _MINT for alias in node.names):
             found.append((filename, node.lineno, MINT))
         elif isinstance(node, ast.Constant) and id(node) not in docstrings:
-            if node.value == "delete_server":
+            if node.value == "delete_server" and id(node) not in wire_commands:
                 found.append((filename, node.lineno, "spells delete_server as a string"))
             elif node.value in _MINT:
                 found.append((filename, node.lineno, MINT))
@@ -164,6 +182,22 @@ def _package_offences(root: Path = PKG) -> list[tuple[str, int, str]]:
         if rel(path, root) != GATE
         for hit in offences(path.read_text(), rel(path, root))
         if hit[2] != DYNAMIC
+    ]
+
+
+def test_hetzner_wire_action_name_is_not_a_method_lookup() -> None:
+    source = textwrap.dedent("""\
+        def _builder_termination(action, provider):
+            if action.command != "delete_server": pass
+            getattr(provider, "delete_server")
+            getattr(provider, action.command)
+        def another_check(action):
+            return action.command != "delete_server"
+        """)
+    assert offences(source, "fleet/hetzner.py") == [
+        ("fleet/hetzner.py", 4, DYNAMIC),
+        ("fleet/hetzner.py", 3, "spells delete_server as a string"),
+        ("fleet/hetzner.py", 6, "spells delete_server as a string"),
     ]
 
 

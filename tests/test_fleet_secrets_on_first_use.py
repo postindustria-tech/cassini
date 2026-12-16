@@ -71,6 +71,7 @@ from pathlib import Path
 import pytest
 
 from cassini.fleet import fake
+from cassini.fleet.domain import FleetValue, Selector
 from tests.fleet_world import IDLE, World, busy, paid_hour_ending, server
 from tests.test_fleet_bake import BOOTS_AND_POWERS_OFF
 from tests.test_fleet_burst import burst  # noqa: F401 -- the cassini run harness
@@ -302,8 +303,12 @@ def test_a_hetzner_listing_reads_the_pools_token_and_nothing_else(api, ssm, ram,
 
     assert result.exit_code == 0, result.output
     assert json.loads(result.stdout)["pools"][0]["error"] is None
-    [listing] = api.calls("GET", "/servers")
-    assert listing["authorization"] == f"Bearer {SSM_TOKEN}"
+    listings = api.calls("GET", "/servers")
+    assert [listing["query"]["label_selector"] for listing in listings] == [
+        [Selector.of(FleetValue.EPHEMERAL, "burst")],
+        [Selector.of(FleetValue.EPHEMERAL)],
+    ]
+    assert all(listing["authorization"] == f"Bearer {SSM_TOKEN}" for listing in listings)
     ssm.asked_everything()
 
 

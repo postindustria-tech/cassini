@@ -287,16 +287,44 @@ def test_a_dry_run_says_the_inputs_are_held_and_changes_nothing(world):
     assert sorted(p.name for p in world.state.rglob("*")) == state
 
 
-def test_a_create_the_provider_refused_holds_the_inputs(world):
+def test_an_uncertain_create_holds_the_inputs(world):
     """It asked for a builder: a create that raised may have gone through
     and billed one, and an hourly retry would buy another."""
     world.salesagent()
-    world.make(boot_statuses=BOOTS_AND_POWERS_OFF, create_errors={"burst": "server limit reached"})
+    world.make(boot_statuses=BOOTS_AND_POWERS_OFF, create_errors={"burst": "request timed out"})
     assert world.cli("bake", "--if-changed", "--apply").exit_code == 1
 
     payload = world.json("bake", "--if-changed", "--apply")
 
     assert payload["skipped"] == "failed-attempt"
+
+
+def test_a_builder_capacity_refusal_leaves_the_inputs_eligible_for_retry(world):
+    world.salesagent()
+    world.make(boot_statuses=BOOTS_AND_POWERS_OFF, no_capacity=["burst"])
+
+    failed = world.cli("bake", "--if-changed", "--apply")
+
+    assert failed.exit_code == 1, failed.output
+    assert "capacity" in failed.output
+    assert not world.created()
+    world.make(boot_statuses=BOOTS_AND_POWERS_OFF)
+    payload = world.json("bake", "--if-changed", "--apply")
+    assert payload["baked_image"] is not None, payload
+    assert payload["failed_attempt"] is None
+
+
+def test_an_unreadable_attempt_record_reports_the_pool_on_failure(world):
+    world.salesagent()
+    world.make(boot_statuses=BOOTS_AND_POWERS_OFF)
+    (world.state / "cassini" / f"rebake-failed-burst-{FIXED_TREE_INPUTS}").mkdir(parents=True)
+    before = world.read()
+
+    result = world.cli("bake", "--if-changed", "--apply")
+
+    assert result.exit_code == 1, result.output
+    assert "the record of failed bakes in pool burst could not be read" in result.stderr
+    assert world.read() == before
 
 
 @pytest.mark.parametrize(

@@ -17,6 +17,8 @@ from types import MappingProxyType
 QUANTUM = Decimal("0.000000000001")
 MAX_CHARGES = 4096
 MAX_ENVELOPE_BYTES = 4 * 1024 * 1024
+OBSERVED_END_BASES = frozenset({"observed-gone", "observed-termination"})
+_BUILDER_END_PRIORITY = {"observed-termination": 1, "provider-termination": 2, "provider-delete-action": 2}
 
 
 def money(value: Decimal) -> Decimal:
@@ -88,7 +90,7 @@ class Resource:
         return "/".join((self.provider, self.pool, self.kind, self.server_id, self.started_at.isoformat()))
 
 
-def merge_resource(previous: Resource, current: Resource) -> Resource:
+def merge_resource(previous: Resource, current: Resource, *, prefer_termination: bool = False) -> Resource:
     """Fill missing facts of one exact generation; never rewrite known facts.
 
     Closure is frozen independently of enrichment. Lifecycle dimensions keep
@@ -119,7 +121,15 @@ def merge_resource(previous: Resource, current: Resource) -> Resource:
     dimensions = merge_dimensions(previous.dimensions, fresh_dimensions)
     if previous.dimensions.get("created-at-basis") == "provider-launch-time":
         dimensions["created-at-basis"] = "provider-launch-time"
-    ended_at = previous.ended_at or current.ended_at
+    # Builder cleanup can race with the ordinary gone observer. Until a
+    # price has been published, prefer the closer terminal witness.
+    use_current_end = previous.ended_at is None or (
+        prefer_termination
+        and previous.kind == "builder"
+        and current.ended_at is not None
+        and _BUILDER_END_PRIORITY.get(current.end_basis, 0) > _BUILDER_END_PRIORITY.get(previous.end_basis, 0)
+    )
+    ended_at = current.ended_at if use_current_end else previous.ended_at
     for key in ("compute-ended-at", "resource-ended-at"):
         if dimensions.get(key):
             clock = datetime.fromisoformat(dimensions[key])
@@ -153,8 +163,26 @@ def merge_resource(previous: Resource, current: Resource) -> Resource:
         creator=previous.creator or current.creator,
         ended_at=ended_at,
         dimensions=dimensions,
-        end_basis=previous.end_basis if previous.ended_at is not None else current.end_basis,
+        end_basis=current.end_basis if use_current_end else previous.end_basis,
     )
+
+
+def builder_end_from_read(resource: Resource, dimensions: dict[str, str], observed_at: datetime) -> datetime | None:
+    """Validate the AWS resource clock in a later terminal observation.
+
+    DescribeInstances can retain the stop timestamp after an instance is
+    terminated. Keep an earlier witnessed compute clock independently.
+    """
+    if resource.kind != "builder":
+        return None
+    raw = dimensions.pop("resource-ended-at", None)
+    if raw is None:
+        return None
+    terminal = datetime.fromisoformat(raw)
+    if terminal.tzinfo is None or not resource.started_at < terminal <= observed_at:
+        raise ValueError("billing witness returned an invalid provider terminal clock")
+    compute = resource.dimensions.get("compute-ended-at")
+    return terminal if compute is None or terminal > datetime.fromisoformat(compute) else None
 
 
 @dataclass(frozen=True)

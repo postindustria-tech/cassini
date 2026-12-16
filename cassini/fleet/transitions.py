@@ -97,13 +97,14 @@ from cassini.fleet.billing import (
 from cassini.fleet.domain import (
     BUSY_AT_LABEL,
     INTENT_LABEL,
+    POOL_LABEL,
     SEEN_AT_LABEL,
     CloudServer,
     MachineView,
     Pool,
     Recorded,
 )
-from cassini.fleet.inventory import FleetStatus
+from cassini.fleet.inventory import FleetStatus, OrphanScan
 from cassini.fleet.phases import Anomaly, Intent, Outcome, Phase, Step
 from cassini.fleet.ports import CloudReader, Gone
 
@@ -421,7 +422,7 @@ class Seen:
 
     name: str
     server_id: str
-    pool: str
+    pool: str | None
     provider: str
     observed: Phase
     recorded: Recorded
@@ -437,7 +438,7 @@ class Seen:
     # records none: no step, a listing that returned it gone, or a record
     # it cannot read.
     records: Phase | None = None
-    # Whether its pool's listing returned it (a gone witness included).
+    # Whether a provider listing returned it (a gone witness included).
     listed: bool = True
     # The op of the draining intent on it when this look found it past its
     # deadline, or when it is the controller's own deletion waiting for a
@@ -483,6 +484,8 @@ class Look:
     listed: frozenset[str] = frozenset()
     pools: frozenset[str] = frozenset()
     configured: frozenset[str] = frozenset()
+    orphaned: tuple[Seen, ...] = ()
+    orphan_listing_errors: Mapping[str, str] = field(default_factory=dict)
 
     def carry(self, journal: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
         """The lines a rotation starts the journal's next file with, made
@@ -513,7 +516,7 @@ class Look:
 
     @property
     def anomalies(self) -> tuple[tuple[Seen, Anomaly, str], ...]:
-        return tuple((s, anomaly, why) for s in self.seen for anomaly, why in s.anomalies)
+        return tuple((s, anomaly, why) for s in (*self.seen, *self.orphaned) for anomaly, why in s.anomalies)
 
     @property
     def stuck(self) -> bool:
@@ -533,6 +536,7 @@ def compare(
     *,
     writer: str,
     op: str | None = None,
+    orphan_scan: OrphanScan | None = None,
 ) -> Look:
     """This look's comparison of `fleet` with what the servers record and
     the journal holds (module docstring). `writer` names the command on each
@@ -565,8 +569,7 @@ def compare(
             continue
         pool = fleet.pool_named(str(history.last.get("pool")))
         if pool is None or pool.name in fleet.pool_errors:
-            # A pool that left the configuration (cassini-2i57.32), or one
-            # this look could not list: no observation.
+            # Report removed pools separately. Failed listings give no absence evidence.
             continue
         found, error = _read_by_id(readers, pool, sid, history)
         if error is not None:
@@ -576,7 +579,90 @@ def compare(
     listed = frozenset(m.server.id for m in (*(v.machine for v in fleet.machines), *fleet.gone) if m.server is not None)
     pools = frozenset(pool.name for pool in fleet.pools if pool.name not in fleet.pool_errors)
     configured = frozenset(pool.name for pool in fleet.pools)
-    return Look(op, now, tuple(seen), tuple(builder.lines), tuple(errors), writer, listed, pools, configured)
+    return Look(
+        op,
+        now,
+        tuple(seen),
+        tuple(builder.lines),
+        tuple(errors),
+        writer,
+        listed,
+        pools,
+        configured,
+        orphaned=_orphaned(fleet, orphan_scan, known, configured),
+        orphan_listing_errors=orphan_scan.errors if orphan_scan is not None else {},
+    )
+
+
+def _orphaned(
+    fleet: FleetStatus,
+    scan: OrphanScan | None,
+    known: Mapping[str, _History],
+    configured: frozenset[str],
+) -> tuple[Seen, ...]:
+    """Report provider sightings and fall back to still-open journal records."""
+    witnessed: set[str] = set()
+    found: list[Seen] = []
+    for provider, server in scan.servers if scan is not None else ():
+        pool = server.labels.get(POOL_LABEL) or None
+        history = known.get(server.id)
+        if history is not None and _matches_history(server, provider.value, history):
+            witnessed.add(server.id)
+        if pool not in configured and not server.gone:
+            why = (
+                "its pool is no longer configured; restore the pool or check the server with its provider"
+                if pool is not None
+                else "its cassini.pool label is missing or empty; check the server with its provider"
+            )
+            found.append(
+                Seen(
+                    server.name,
+                    server.id,
+                    pool,
+                    provider.value,
+                    Phase.UNKNOWN,
+                    domain.recorded(server.labels),
+                    anomalies=((Anomaly.ORPHANED, why),),
+                )
+            )
+    for machine in (*(view.machine for view in fleet.machines), *fleet.gone):
+        managed, current_pool = machine.server, fleet.pool_named(machine.pool)
+        if managed is not None and current_pool is not None:
+            history = known.get(managed.id)
+            if history is not None and _matches_history(managed, current_pool.provider.value, history):
+                witnessed.add(managed.id)
+    for sid, history in known.items():
+        if sid in witnessed or history.phase is None or history.phase in phases.TERMINAL:
+            continue
+        pool = _text(history.ids.get("pool"))
+        if not pool or pool in configured:
+            continue
+        name = _text(history.ids.get("server")) or sid
+        provider_name = _text(history.ids.get("provider")) or ""
+        why = "the journal names an open server in a removed pool; its current provider state is unverified"
+        found.append(
+            Seen(
+                name,
+                sid,
+                pool,
+                provider_name,
+                Phase.UNKNOWN,
+                Recorded(history.phase, None, history.intent),
+                anomalies=((Anomaly.ORPHANED, why),),
+                listed=False,
+            )
+        )
+    return tuple(found)
+
+
+def _matches_history(server: CloudServer, provider: str, history: _History) -> bool:
+    if history.ids.get("provider") != provider:
+        return False
+    created = _when(history.created_at)
+    if created is not None:
+        # Older transition lines keep creation times to the second.
+        return server.created_at.replace(microsecond=0) == created.replace(microsecond=0)
+    return server.name == history.ids.get("server") and server.labels.get(POOL_LABEL) == history.ids.get("pool")
 
 
 def carried(
@@ -1105,7 +1191,7 @@ def billing_create_receipt(pool: Pool, server: CloudServer, creator: str | None)
 
 
 def billing_resource_line(resource: Resource) -> dict[str, Any]:
-    """Immutable billing dimensions and first witnessed end, in the journal."""
+    """The billing generation and any positive terminal clock, in the journal."""
     return line(
         "billing",
         CONTROLLER,
@@ -1241,6 +1327,8 @@ def billing_history(lines: Sequence[Mapping[str, Any]]) -> History:
     incomplete_usages: dict[tuple[str, str, str], str] = {}
     envelopes: dict[str, tuple[Charge, ...]] = {}
     envelope_order: dict[str, int] = {}
+    priced_resources: set[str] = set()
+    superseded_builder_ends: dict[str, set[datetime]] = {}
     attempt_failures: dict[str, tuple[int, str]] = {}
     for sequence, row in enumerate(lines):
         event = row.get("event")
@@ -1280,7 +1368,19 @@ def billing_history(lines: Sequence[Mapping[str, Any]]) -> History:
                 )
                 previous = resources.get(resource.key)
                 recorded_resources.add(resource.key)
-                resources[resource.key] = merge_resource(previous, resource) if previous is not None else resource
+                if previous is not None:
+                    incoming = resource
+                    resource = merge_resource(
+                        previous, incoming, prefer_termination=resource.key not in priced_resources
+                    )
+                    if resource.kind == "builder":
+                        for earlier in (previous, incoming):
+                            if earlier.ended_at is not None and earlier.ended_at != resource.ended_at:
+                                superseded_builder_ends.setdefault(resource.key, set()).add(earlier.ended_at)
+                        if previous.ended_at is not None and resource.ended_at != previous.ended_at:
+                            # This unpriced envelope covers a superseded period.
+                            envelopes.pop(resource.key, None)
+                resources[resource.key] = resource
             elif event == "priced-set":
                 entries = data.get("charges")
                 if (
@@ -1289,8 +1389,22 @@ def billing_history(lines: Sequence[Mapping[str, Any]]) -> History:
                     or not 1 <= len(entries) <= MAX_CHARGES
                 ):
                     raise ValueError("invalid bounded pricing envelope")
-                envelopes[str(data["resource_key"])] = tuple(_billing_charge(item) for item in entries)
-                envelope_order[str(data["resource_key"])] = sequence
+                envelope_key = str(data["resource_key"])
+                envelope = tuple(_billing_charge(item) for item in entries)
+                witnessed = resources.get(envelope_key)
+                if witnessed is not None and witnessed.kind == "builder":
+                    # A concurrent reconcile can finish pricing a builder
+                    # after a closer terminal receipt is already journalled.
+                    # Leave that old set out when replaying the append order.
+                    end = max((charge.ended_at for charge in envelope if charge.ended_at is not None), default=None)
+                    if end is not None and end in superseded_builder_ends.get(envelope_key, ()):
+                        validate_charges(replace(witnessed, ended_at=end), envelope)
+                        continue
+                    validate_charges(witnessed, envelope)
+                envelopes[envelope_key] = envelope
+                envelope_order[envelope_key] = sequence
+                if any(charge.amount is not None for charge in envelope):
+                    priced_resources.add(envelope_key)
             elif event in {"priced", "pricing-failed"} and row.get("entity") == "cost":
                 charge = _billing_charge(data)
                 previous_charge = charges.get(charge.key)
@@ -1302,6 +1416,8 @@ def billing_history(lines: Sequence[Mapping[str, Any]]) -> History:
                         conflicting_charges.add(charge.key)
                     continue
                 charges[charge.key] = charge
+                if charge.amount is not None:
+                    priced_resources.add(charge.resource_key)
             elif event == "usage" and row.get("entity") in {BILLING, RUN}:
                 usage = Usage(
                     str(data["resource_key"]),
@@ -1438,7 +1554,12 @@ def billing_history(lines: Sequence[Mapping[str, Any]]) -> History:
                 and previous.started_at.isoformat() == prior_start
                 and previous.dimensions.get("created-at-basis") == "observed-create-response"
             ):
-                superseded.add(previous.key)
+                if previous.key in priced_resources and current.key not in priced_resources:
+                    # Existing amounts belong to their original interval.
+                    # Do not publish a second charge under a corrected key.
+                    superseded.add(current.key)
+                else:
+                    superseded.add(previous.key)
     resources = {key: value for key, value in resources.items() if key not in superseded}
     complete_sets: set[str] = set()
     for envelope_key, envelope in envelopes.items():

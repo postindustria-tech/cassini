@@ -13,6 +13,7 @@ from decimal import Decimal, localcontext
 
 from cassini import initiator
 from cassini.fleet.billing import (
+    OBSERVED_END_BASES,
     Charge,
     CostRow,
     Report,
@@ -179,7 +180,7 @@ def _timing(resources: tuple[Resource, ...], usages: tuple[Usage, ...], since: d
                     left.date(),
                     length,
                     length,
-                    "observed" if resource.end_basis == "observed-gone" else "known",
+                    "observed" if resource.end_basis in OBSERVED_END_BASES else "known",
                 )
         for use in uses:
             if use.ended_at == use.started_at and use.started_at >= start:
@@ -367,7 +368,7 @@ def account(
                             charge.currency,
                             (
                                 "estimated"
-                                if resource.end_basis == "observed-gone" or charge.status == "estimated"
+                                if resource.end_basis in OBSERVED_END_BASES or charge.status == "estimated"
                                 else charge.status
                             )
                             if amount is not None

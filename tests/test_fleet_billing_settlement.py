@@ -1,5 +1,6 @@
 """Durable retry and attribution behavior on real temporary JSONL journals."""
 
+import json
 from dataclasses import replace
 from datetime import timedelta
 from decimal import Decimal
@@ -7,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from cassini import initiator
+from cassini import initiator, runtime
 from cassini.fleet import billing_service, costs, transitions
 from cassini.fleet.billing import Charge
 from cassini.fleet.config import FleetConfig
@@ -26,6 +27,7 @@ from cassini.fleet.domain import (
 from cassini.fleet.inventory import FleetStatus
 from cassini.fleet.journal import JsonlJournal
 from cassini.fleet.ports import CloudImage
+from cassini.fleet.pricing_transport import LocalPricing
 from tests.test_fleet_costs import START, charge, resource
 
 
@@ -183,3 +185,62 @@ def test_reused_provider_id_matches_exact_current_creation_not_history_order(tmp
     usage = next(u for u in history.usages if u.run_id == "new-run")
     assert usage.resource_key == current.key
     assert usage.resource_key != old.key
+
+
+@pytest.mark.parametrize("priced_first", [True, False])
+def test_exact_builder_receipt_and_observed_pricing_can_race(tmp_path, priced_first):
+    fallback = replace(resource(), kind="builder", ended_at=START + timedelta(minutes=130))
+    exact = replace(fallback, ended_at=START + timedelta(minutes=75), end_basis="provider-delete-action")
+    charge_set = transitions.billing_charge_set_line(fallback, (charge(fallback, "3.00"),))
+    ctx, fleet = setup(tmp_path, lambda proposed: (charge(proposed, "2.00"),))
+    ctx.journal.append([transitions.billing_resource_line(fallback)])
+    if priced_first:
+        ctx.journal.append_billing_set(charge_set)
+    else:
+        ctx.journal.append_billing_set(
+            transitions.billing_charge_set_line(
+                fallback, (replace(charge(fallback), amount=None, error="catalogue offline"),)
+            )
+        )
+    ctx.journal.append([transitions.billing_resource_line(exact)] * 2)
+    if not priced_first:
+        ctx.journal.append_billing_set(charge_set)
+    for _ in range(2):
+        assert billing_service.settle(ctx, fleet) == ()
+    history = transitions.billing_history(ctx.journal.history())
+    assert history.resources == ((fallback,) if priced_first else (exact,))
+    [settled] = history.charges
+    assert settled.amount == Decimal("3.00" if priced_first else "2.00")
+    assert settled.ended_at == (fallback.ended_at if priced_first else exact.ended_at)
+    assert not history.issues
+
+
+@pytest.mark.parametrize("stale_stop", [True, False])
+def test_delayed_aws_builder_witness_preserves_the_compute_stop(monkeypatch, tmp_path, stale_stop):
+    stop = START + timedelta(minutes=30)
+    deleted = stop + timedelta(minutes=15)
+    observed = deleted + timedelta(hours=2)
+    open_builder = replace(resource(), kind="builder", ended_at=None, dimensions={"compute-ended-at": stop.isoformat()})
+    clock = stop if stale_stop else deleted
+    payload = {
+        "version": 1,
+        "gone": True,
+        "facts": {
+            "server_id": open_builder.server_id,
+            "name": open_builder.name,
+            "created_at": START.isoformat(),
+            "server_type": open_builder.server_type,
+            "location": open_builder.location,
+            "dimensions": {"compute-ended-at": clock.isoformat(), "resource-ended-at": clock.isoformat()},
+        },
+    }
+    monkeypatch.setattr(
+        runtime, "price_fleet_resource", lambda *_a, **_kw: runtime.CompletedProcess([], 0, json.dumps(payload), "")
+    )
+
+    closed = LocalPricing(tmp_path / "fleet.toml").witness(open_builder, observed, timeout_s=1)
+
+    assert closed is not None
+    assert closed.dimensions["compute-ended-at"] == stop.isoformat()
+    assert closed.ended_at == (observed if stale_stop else deleted)
+    assert closed.end_basis == ("observed-gone" if stale_stop else "provider-termination")

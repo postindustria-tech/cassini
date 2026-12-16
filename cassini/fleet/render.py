@@ -225,9 +225,12 @@ def _look(look: Comparison | None, journal_error: str | None) -> list[str]:
     """One line per anomaly, and per server or journal that could not be read."""
     lines = [
         # A create that never arrived has no server id yet.
-        f"{f'{s.name} (server {s.server_id})' if s.server_id else s.name} in pool {s.pool}: {anomaly.value}: {why}"
+        f"{f'{s.name} (server {s.server_id})' if s.server_id else s.name}"
+        f"{f' in pool {s.pool}' if s.pool is not None else ''}: {anomaly.value}: {why}"
         for s, anomaly, why in (look.anomalies if look is not None else ())
     ]
+    if look is not None:
+        lines += [f"pool {pool}: orphan scan failed: {error}" for pool, error in look.orphan_listing_errors.items()]
     lines += [*(look.errors if look is not None else ()), *([journal_error] if journal_error else [])]
     return lines
 

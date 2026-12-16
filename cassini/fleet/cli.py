@@ -369,8 +369,8 @@ def bake_cmd(
     builds that commit, waits for it to power itself off, snapshots it as
     the pool's `image`, deletes the builder on every exit path, and keeps
     the newest --keep images. On AWS the builder is on-demand and stops on
-    shutdown; the image is an AMI. A bake that asked for a builder and got
-    no image is recorded on this machine, and --if-changed holds its inputs
+    shutdown; the image is an AMI. A bake whose builder create could have billed but
+    got no image is recorded on this machine, and --if-changed holds its inputs
     for that pool until they change or a bake without it tries them. A
     profile that declares no bake, or a pool it cannot bake, is refused and
     exits 2; a repository that cannot be read, or a bake that failed, exits
@@ -393,7 +393,7 @@ def bake_cmd(
 
     try:
         done = _configured(baking)
-    except (ValueError, service.ProviderError, service.ProviderUnavailable) as exc:
+    except (OSError, ValueError, service.ProviderError, service.ProviderUnavailable) as exc:
         typer.echo(f"no image baked: {exc}", err=True)
         raise typer.Exit(exits.FAILED) from None
     if json_:

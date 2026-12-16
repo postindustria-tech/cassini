@@ -1,0 +1,12 @@
+[Unit]
+Description=Sample Cassini controller VM health on the hypervisor
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/cassini-controller/host-health.env
+RuntimeDirectory=cassini-controller-health
+RuntimeDirectoryPreserve=yes
+TimeoutStartSec=25s
+ProtectSystem=strict
+NoNewPrivileges=yes
+ExecStart=/usr/local/sbin/cassini-controller-host-health ${CONTROLLER_DOMAIN} ${CONTROLLER_DISK_TARGET}

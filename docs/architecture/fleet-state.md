@@ -236,7 +236,7 @@ each:
 | `operation-failed` | Observed `failed` on a server recorded past `booting`, or Azure's `Failed` with the power state `Running` | Report it. A running server keeps the phase its reading gives. Any other goes to the gate, never to a deletion without a copy. |
 | `regressed` | Recorded `active` or `off`; observed `booting` | Capacity is `unknown`, so nothing is placed there. The unreachable rule times it. Report it. |
 | `unreadable-record` | A phase or intent label holds a value this version cannot read | Capacity is `unknown`. Write nothing over it, and report it. The deletion rules do not read it, so they still apply. |
-| `orphaned` | The journal's open server names a pool the configuration no longer has | Report it on every look. No automatic delete. An operator deletes it or restores the pool. |
+| `orphaned` | A provider-wide ephemeral listing returns a server with a removed or missing pool, or the journal still has an open record from a removed pool whose current provider state is unverified | Report it on status and reconcile without probing it or applying a pool policy. An operator checks it with the provider or restores the pool. |
 | `stuck` | A deadline passed and its exit did not happen | Report it, exit 1, and try the exit again. |
 
 A listed server with no phase label is not an anomaly. The look records its

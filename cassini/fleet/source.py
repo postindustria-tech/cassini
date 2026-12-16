@@ -50,6 +50,7 @@ import os
 import re
 import shutil
 import time
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 from types import MappingProxyType
@@ -136,7 +137,14 @@ class SshSupervisorBuild:
     def __init__(self, builder: daemon.Builder) -> None:
         self.builder = builder
 
-    def build(self, host: str, source: SupervisorSource, *, timeout_s: float) -> str | None:
+    def build(
+        self,
+        host: str,
+        source: SupervisorSource,
+        *,
+        timeout_s: float,
+        check_builder: Callable[[], None] | None = None,
+    ) -> str | None:
         # The tree the image builds from must be the tree the fingerprint
         # was computed over, and it must still be that tree when rsync reads
         # it: the source cache is refreshed by every reader, so a run that
@@ -159,7 +167,7 @@ class SshSupervisorBuild:
                     f"cassini's source now hashes {current}, not {source.fingerprint}: "
                     "it moved since the bake resolved it"
                 )
-            endpoint = self._await_daemon(host, timeout_s)
+            endpoint = self._await_daemon(host, timeout_s, check_builder)
             if isinstance(endpoint, str):
                 return endpoint
             try:
@@ -214,7 +222,9 @@ class SshSupervisorBuild:
             )
         return None
 
-    def _await_daemon(self, host: str, timeout_s: float) -> daemon.BuilderEndpoint | str:
+    def _await_daemon(
+        self, host: str, timeout_s: float, check_builder: Callable[[], None] | None
+    ) -> daemon.BuilderEndpoint | str:
         """Until the builder's rootless daemon answers, or why it never
         did. The builder's own cloud-init brings it up while this waits.
         Each ask is bounded by the time the wait has left, and so is every
@@ -225,9 +235,15 @@ class SshSupervisorBuild:
         builder that never answered must not read as the same thing."""
         timeout_s = min(timeout_s, _DAEMON_READY_S)
         deadline = time.monotonic() + timeout_s
+        next_check = time.monotonic() + _DAEMON_POLL_S
         last = "no ask was made"
         while True:
-            left = deadline - time.monotonic()
+            now = time.monotonic()
+            if check_builder is not None and next_check <= now < deadline:
+                check_builder()
+                now = time.monotonic()
+                next_check = now + _DAEMON_POLL_S
+            left = deadline - now
             if left <= 0:
                 return (
                     f"the builder's rootless daemon did not answer within {timeout_s / 60:.0f} minutes; "

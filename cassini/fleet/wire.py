@@ -469,7 +469,7 @@ def look(compared: Comparison | None, journal_error: str | None) -> Json:
     server or the journal could not be read."""
     errors = [journal_error] if journal_error else []
     if compared is None:
-        return {"transitions": [], "anomalies": [], "journal_errors": errors}
+        return {"transitions": [], "anomalies": [], "journal_errors": errors, "orphan_listing_errors": {}}
     return {
         "transitions": [
             {
@@ -493,6 +493,7 @@ def look(compared: Comparison | None, journal_error: str | None) -> Json:
                 "name": s.name,
                 "server_id": s.server_id,
                 "pool": s.pool,
+                "provider": s.provider or None,
                 "anomaly": anomaly.value,
                 "why": why,
                 "listed": s.listed,
@@ -501,6 +502,7 @@ def look(compared: Comparison | None, journal_error: str | None) -> Json:
             for s, anomaly, why in compared.anomalies
         ],
         "journal_errors": [*compared.errors, *errors],
+        "orphan_listing_errors": dict(compared.orphan_listing_errors),
     }
 
 

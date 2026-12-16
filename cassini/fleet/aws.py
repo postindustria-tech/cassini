@@ -44,6 +44,7 @@ import gzip
 import hashlib
 import json
 import re
+import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import replace
@@ -65,6 +66,7 @@ from cassini.fleet.ports import (
     OutOfCapacity,
     ParameterAbsent,
     ProviderError,
+    Termination,
     condemned_id,
     newest,
 )
@@ -513,6 +515,7 @@ class AwsProvider:
         pricing: Any = None,
         pricing_factory: Callable[[], Any] | None = None,
         root_reader_factory: Callable[[], EC2Client] | None = None,
+        termination_clock: Callable[[], datetime] | None = None,
     ) -> None:
         if market not in _MARKETS:
             raise ValueError(f"market must be one of {_MARKETS}, not {market!r}")
@@ -527,6 +530,7 @@ class AwsProvider:
         self._pricing = pricing
         self._pricing_factory = pricing_factory
         self._root_reader_factory = root_reader_factory
+        self._termination_clock = termination_clock or (lambda: datetime.now(timezone.utc))
         self._root_reader: EC2Client | None = None
 
     def price_server(self, resource: Resource) -> tuple[Charge, ...]:
@@ -1036,7 +1040,7 @@ class AwsProvider:
                 self.ec2.delete_tags(Resources=[instance_id], Tags=[{"Key": key} for key in removed])
             return self._map_servers([self._instance(instance_id)])[0]
 
-    def delete_server(self, condemned: Condemned) -> None:
+    def delete_server(self, condemned: Condemned) -> Termination | None:
         # ec2 model TerminateInstances: "Terminates (deletes) the specified
         # instances. This operation is idempotent; if you terminate an
         # instance more than once, each call succeeds." Termination, not a
@@ -1047,16 +1051,84 @@ class AwsProvider:
         server_id = condemned_id(condemned)
         instance_id = _instance_id(server_id)
         try:
-            self.ec2.terminate_instances(InstanceIds=[instance_id])
+            terminated = self.ec2.terminate_instances(InstanceIds=[instance_id])
         except ClientError as exc:
             if _code(exc) == _INSTANCE_NOT_FOUND:
-                self._confirm_gone(condemned, exc)
-                return
+                confirmed = self._confirm_gone(condemned, exc)
+                if not condemned.builder:
+                    return None
+                return self._builder_termination(condemned, confirmed, None) or self._await_builder_termination(
+                    condemned, None
+                )
             raise ProviderError(f"delete server {server_id}: {exc}") from exc
         except BotoCoreError as exc:
             raise ProviderError(f"delete server {server_id}: {exc}") from exc
 
-    def _confirm_gone(self, condemned: Condemned, not_found: ClientError) -> None:
+        if not condemned.builder:
+            return None
+        terminal_at = next(
+            (
+                self._termination_clock()
+                for change in terminated.get("TerminatingInstances", ())
+                if change.get("InstanceId") == instance_id
+                and change.get("CurrentState", {}).get("Name") == "terminated"
+            ),
+            None,
+        )
+        return self._await_builder_termination(condemned, terminal_at)
+
+    def _await_builder_termination(self, condemned: Condemned, terminal_at: datetime | None) -> Termination | None:
+        # An accepted TerminateInstances normally reports shutting-down.
+        # Give it a short window to report terminated, then leave pricing to
+        # capture any terminal evidence it gets on a later reconciliation.
+        for delay in (0.0, 1.0, 2.0, 4.0, 5.0):
+            if delay:
+                time.sleep(delay)
+            try:
+                record = self.read_server(condemned.server_id, condemned.created_at)
+            except ProviderError:
+                record = None
+            termination = self._builder_termination(condemned, record, terminal_at)
+            if termination is not None:
+                return termination
+        return None
+
+    def _builder_termination(
+        self, condemned: Condemned, record: CloudServer | Gone | None, terminal_at: datetime | None
+    ) -> Termination | None:
+        observed_at = self._termination_clock()
+        if isinstance(record, Gone):
+            if record.server_id != condemned.server_id:
+                return None
+            terminal_at = terminal_at or observed_at
+        elif record is not None:
+            if (record.id, record.name, record.created_at) != (
+                condemned.server_id,
+                condemned.name,
+                condemned.created_at,
+            ):
+                return None
+            if record.gone:
+                terminal_at = terminal_at or observed_at
+                dimensions = dict(record.billing_dimensions)
+                raw = dimensions.pop("resource-ended-at", None)
+                if raw is not None:
+                    native = datetime.fromisoformat(raw)
+                    before = condemned.server.billing_dimensions.get("compute-ended-at")
+                    # A stop clock may survive in DescribeInstances. Treat
+                    # it as a resource clock only when it follows that stop.
+                    if condemned.created_at < native <= terminal_at and (
+                        before is None or native > datetime.fromisoformat(before) or condemned.server.gone
+                    ):
+                        if condemned.server.reported is Reported.OFF:
+                            dimensions.pop("compute-ended-at", None)
+                            dimensions.pop("interruption-cause", None)
+                        return Termination(native, "provider-termination", dimensions)
+        if terminal_at is not None and terminal_at > condemned.created_at:
+            return Termination(terminal_at, "observed-termination")
+        return None
+
+    def _confirm_gone(self, condemned: Condemned, not_found: ClientError) -> CloudServer | Gone:
         """Whether a terminate EC2 answered InvalidInstanceID.NotFound for
         is done: returns when it is, raises ProviderError when it is not
         (cassini-2i57.9).
@@ -1077,7 +1149,7 @@ class AwsProvider:
         except ProviderError as exc:
             raise ProviderError(f"{what}: not confirmed: the terminate answered {not_found}; then {exc}") from exc
         if isinstance(record, Gone) or record.reported in _GOING:
-            return
+            return record
         raise ProviderError(
             f"{what}: the terminate answered NotFound, but DescribeInstances lists the instance {record.status}: "
             "not deleted"

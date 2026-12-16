@@ -29,13 +29,18 @@ import os
 import socket
 import threading
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from types import SimpleNamespace
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 import pytest
 
+from cassini.fleet import billing_service, hetzner, reconcile, transitions
+from cassini.fleet import context as context_mod
 from cassini.fleet.domain import (
+    DEADLINE_LABEL,
     EPHEMERAL_SELECTOR,
     FLEET_LABEL,
     PHASE_LABEL,
@@ -43,6 +48,7 @@ from cassini.fleet.domain import (
     SEEN_AT_LABEL,
     ServerRequest,
 )
+from cassini.fleet.outcome import DONE
 from cassini.fleet.phases import Reported
 from cassini.fleet.ports import Gone, OutOfCapacity, ProviderError
 from tests.fleet_world import IDLE, WITNESS, WITNESS_READS, code, condemned, stamp
@@ -733,6 +739,80 @@ def test_deleting_a_missing_server_succeeds(api, provider):
     provider.delete_server(condemned(server_id))
 
     assert len(api.calls("DELETE", f"/servers/{server_id}")) == 2
+
+
+@pytest.mark.parametrize("finished_status", ["success", "error"])
+def test_reconcile_uses_the_builder_delete_action_finish_for_started_hours(
+    api, provider, world, monkeypatch, finished_status
+):
+    world.make()
+    start = datetime(2026, 12, 6, 4, 52, tzinfo=timezone.utc)
+    ended = start + timedelta(minutes=75)
+    observed = start + timedelta(minutes=130)
+    raw = api.add_server(
+        "bake-burst-1",
+        {FLEET_LABEL: "builder", POOL_LABEL: "burst", DEADLINE_LABEL: str(int(ended.timestamp()))},
+        created=start.isoformat(),
+    )
+    sid = raw["id"]
+    action = _action("delete_server", sid)
+    handle = api.handle
+    delays = []
+
+    def reply(method, path, query, body):
+        if method == "DELETE" and path == f"/v1/servers/{sid}":
+            if finished_status == "success":
+                del api.servers[sid]
+            return 200, {"action": action}
+        if path == f"/v1/servers/actions/{action['id']}":
+            if sum(delays) < 9:
+                return 200, {"action": action}
+            return 200, {"action": {**action, "status": finished_status, "finished": ended.isoformat()}}
+        if path == "/v1/pricing":
+            return 200, {
+                "pricing": {
+                    "currency": "EUR",
+                    "server_types": [
+                        {
+                            "name": "ccx63",
+                            "prices": [
+                                {"location": "hel1", "price_hourly": {"net": "0.50"}, "price_monthly": {"net": "100"}}
+                            ],
+                        }
+                    ],
+                }
+            }
+        return handle(method, path, query, body)
+
+    monkeypatch.setattr(api, "handle", reply)
+    monkeypatch.setattr(hetzner, "time", SimpleNamespace(sleep=delays.append))
+    ctx = context_mod.build()
+    [pool] = ctx.config.pools
+    builder = provider.read_server(str(sid))
+    assert not isinstance(builder, Gone)
+    billing_service.remember_builder(ctx, pool, builder)
+
+    done = reconcile.reconcile(apply=True, context=ctx, providers=lambda _: provider, now=observed)
+    labeled = transitions.billing_history(world.journal())
+    [resource] = labeled.resources
+    [swept] = done.builders.builders
+    assert swept.outcome is not None
+    assert resource.started_at == start
+    assert len(api.calls("GET", f"/servers/actions/{action['id']}")) == 4
+    if finished_status == "success":
+        assert swept.outcome == DONE
+        assert (resource.end_basis, resource.ended_at) == ("provider-delete-action", ended)
+        [charge] = labeled.charges
+        assert charge.amount == Decimal("1.00")
+        assert charge.ended_at == ended
+        before = len(api.calls("GET", "/pricing"))
+        reconcile.reconcile(apply=True, context=ctx, providers=lambda _: provider, now=observed)
+        assert len(api.calls("GET", "/pricing")) == before
+    else:
+        assert swept.outcome.failed
+        assert resource.ended_at is None
+        assert not labeled.charges
+    assert not labeled.issues
 
 
 def test_a_server_id_that_is_not_hetzners_is_a_provider_error(api, provider):

@@ -1426,7 +1426,9 @@ def _reconcile(
         journal_error = unjournalled[0]
     if not ingestion_started:
         ingested, ingestion_errors, ingestion_recovery = _ingest_completed(fleet)
-    builders = _sweep_through_the_gate(builders, fleet, built, clock)
+    builders = _sweep_through_the_gate(
+        builders, fleet, built, clock, on_deleted=partial(billing_service.remember_builder_deletion, ctx)
+    )
     swept = tuple(_retire(judgment, built) for judgment in judged)
     retired = tuple(_retire_image(judgment, built, clock) for judgment in pictured)
     pruned = tuple(_prune(judgment) for judgment in retention.decisions)
@@ -1535,13 +1537,16 @@ def look(
     journal on this machine, and why the journal could not be read, if it
     could not. Writes nothing: `cassini fleet status` reports it, and
     reconcile() with `apply` journals its lines and records its phases.
-    `providers` reads a server the journal names by id; None is the
+    `providers` checks open journal servers and scans for removed pools in
+    the scopes the current configuration can reach. None uses the
     context the snapshot was read through."""
     try:
         lines, error = fleet.context.journal.lines(), None
     except OSError as exc:
         lines, error = (), f"the journal could not be read, so no server it names is compared: {exc}"
-    return transitions.compare(fleet, lines, providers or fleet.context.providers, writer=writer), error
+    readers = providers or fleet.context.providers
+    scan = inventory.scan_orphans(fleet.pools, readers)
+    return transitions.compare(fleet, lines, readers, writer=writer, orphan_scan=scan), error
 
 
 def status_decisions(fleet: FleetStatus, snapshots: Snapshots) -> tuple[tuple[Decision, ...], str | None]:
@@ -1573,12 +1578,18 @@ def status_decisions(fleet: FleetStatus, snapshots: Snapshots) -> tuple[tuple[De
 
 
 def _sweep_through_the_gate(
-    found: sweep.Swept, fleet: FleetStatus, built: _Providers, clock: gate.Clock
+    found: sweep.Swept,
+    fleet: FleetStatus,
+    built: _Providers,
+    clock: gate.Clock,
+    *,
+    on_deleted: Callable[[Pool, gate.Deleted], None] | None = None,
 ) -> sweep.Swept:
     """Delete each stale builder the sweep found through the delete gate
     (gate.delete_builder, cassini-2i57.9), which lists the pool's builders
     again at `clock()`: one a bake owns again by then is kept."""
     done = []
+    errors = dict(found.errors)
     for stale in found.builders:
         pool = fleet.pool_named(stale.pool)
         if pool is None:  # the sweep lists configured pools only, so only a defect gets here
@@ -1587,11 +1598,18 @@ def _sweep_through_the_gate(
         said = gate.delete_builder(stale.server, pool, built(pool), clock, own=False)
         if isinstance(said, gate.Deleted):
             done.append(replace(stale, outcome=DONE))
+            if on_deleted is not None:
+                try:
+                    on_deleted(pool, said)
+                except (OSError, ValueError) as exc:
+                    errors[pool.name] = (
+                        f"deleted builder {stale.server.name}, but its billing evidence was not journalled: {exc}"
+                    )
         elif isinstance(said, gate.Kept):
             done.append(replace(stale, outcome=outcome.kept(said.why, said.reason)))
         else:
             done.append(replace(stale, outcome=outcome.failed(said.why)))
-    return replace(found, builders=tuple(done))
+    return replace(found, builders=tuple(done), errors=errors)
 
 
 def _retire(judgment: SnapshotDecision, built: _Providers) -> SnapshotDecision:

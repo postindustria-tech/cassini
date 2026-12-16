@@ -17,7 +17,16 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 from cassini.fleet import policy
 from cassini.fleet.billing import Charge, Resource
-from cassini.fleet.domain import CloudServer, Machine, Observation, ObservedSlot, Pool, ServerRequest
+from cassini.fleet.domain import (
+    FLEET_LABEL,
+    CloudServer,
+    FleetValue,
+    Machine,
+    Observation,
+    ObservedSlot,
+    Pool,
+    ServerRequest,
+)
 
 if TYPE_CHECKING:
     from cassini.slots import Reservation
@@ -291,6 +300,14 @@ class Condemned:
         self._server, self._pool, self._rule = server, pool, rule
 
     @property
+    def server(self) -> CloudServer:
+        return self._server
+
+    @property
+    def builder(self) -> bool:
+        return self._server.labels.get(FLEET_LABEL) == FleetValue.BUILDER.value
+
+    @property
     def server_id(self) -> str:
         return self._server.id
 
@@ -381,6 +398,15 @@ class ReadListings(Protocol):
     def mutating(self, pool: Pool) -> AbstractContextManager[None]: ...
 
 
+@dataclass(frozen=True)
+class Termination:
+    """Positive terminal evidence for the exact generation a delete condemned."""
+
+    ended_at: datetime
+    basis: str
+    dimensions: Mapping[str, str] = field(default_factory=dict)
+
+
 class CloudMutator(CloudReader, Protocol):
     """A CloudReader that also creates, labels, snapshots, and deletes
     temporary servers, and deletes images. A server's deletion takes a
@@ -406,12 +432,13 @@ class CloudMutator(CloudReader, Protocol):
         """Replace the server's labels with `labels` and return the server."""
         ...
 
-    def delete_server(self, condemned: Condemned) -> None:
+    def delete_server(self, condemned: Condemned) -> Termination | None:
         """Delete the server the gate condemned. Deletion, not shutdown:
         Hetzner bills a stopped server. A server the provider positively
         says is gone is not an error; an answer that only fails to find it
         is not a witness on a provider whose reads lag its writes (EC2), and
-        is confirmed first. Raises TypeError for anything but a Condemned."""
+        is confirmed first. For a builder, returns terminal evidence when
+        available. Raises TypeError for anything but a Condemned."""
         ...
 
     def snapshot_server(self, server_id: str, description: str, labels: Mapping[str, str]) -> CloudImage:
@@ -675,10 +702,18 @@ class SupervisorBuild(Protocol):
     shipped to it over ssh and built there by the launch's own build, which
     the builder's cloud-init step then waits for and checks."""
 
-    def build(self, host: str, source: SupervisorSource, *, timeout_s: float) -> str | None:
+    def build(
+        self,
+        host: str,
+        source: SupervisorSource,
+        *,
+        timeout_s: float,
+        check_builder: Callable[[], None] | None = None,
+    ) -> str | None:
         """Ship `source`'s checkout to the builder reached as `host` (its
         ssh alias) and build cassini-supervisor on its rootless daemon,
         stamped with the source's fingerprint, waiting for the daemon up to
-        `timeout_s`. None when the image is built and carries the stamp;
+        `timeout_s`. `check_builder` may raise when the current builder
+        cannot proceed. None when the image is built and carries the stamp;
         else why it did not."""
         ...

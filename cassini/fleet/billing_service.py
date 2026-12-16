@@ -11,8 +11,16 @@ from dataclasses import replace
 from datetime import datetime, time, timedelta, timezone
 from typing import cast
 
-from cassini.fleet import domain, transitions
-from cassini.fleet.billing import Charge, Resource, Usage, merge_resource, validate_charges
+from cassini.fleet import domain, gate, transitions
+from cassini.fleet.billing import (
+    Charge,
+    Resource,
+    Usage,
+    builder_end_from_read,
+    merge_dimensions,
+    merge_resource,
+    validate_charges,
+)
 from cassini.fleet.context import FleetContext
 from cassini.fleet.inventory import FleetStatus
 from cassini.fleet.ports import CloudImage, Gone, Pricer
@@ -20,7 +28,12 @@ from cassini.fleet.ports import CloudImage, Gone, Pricer
 
 def remember_builder(ctx: FleetContext, pool: domain.Pool, server: domain.CloudServer) -> None:
     creator = ctx.creator("cassini fleet bake")
-    resource = Resource(
+    resource = _builder_resource(pool, server, creator.identifier if creator is not None else None)
+    ctx.journal.append([transitions.billing_resource_line(resource)])
+
+
+def _builder_resource(pool: domain.Pool, server: domain.CloudServer, creator: str | None) -> Resource:
+    return Resource(
         pool.provider.value,
         pool.name,
         server.id,
@@ -31,8 +44,47 @@ def remember_builder(ctx: FleetContext, pool: domain.Pool, server: domain.CloudS
         server.location,
         "builder",
         server.billing_dimensions,
-        creator.identifier if creator is not None else None,
+        creator,
     )
+
+
+def remember_builder_deletion(
+    ctx: FleetContext, pool: domain.Pool, deletion: gate.Deleted, *, original: domain.CloudServer | None = None
+) -> None:
+    """Record the gate's exact generation, along with any terminal receipt."""
+    server = deletion.server
+    creator = ctx.creator("cassini fleet bake")
+    resource = _builder_resource(
+        pool, server, server.labels.get(domain.CREATOR_LABEL) or (creator.identifier if creator else None)
+    )
+    dimensions = dict(resource.dimensions)
+    if pool.provider is domain.Provider.AWS and dimensions.get("created-at-basis") == "provider-launch-time":
+        if original is not None and original.billing_dimensions.get("created-at-basis") == "observed-create-response":
+            dimensions = merge_dimensions(original.billing_dimensions, dimensions)
+            if original.created_at != server.created_at:
+                dimensions["supersedes-created-at"] = original.created_at.isoformat()
+        elif original is None:
+            # With a stale builder the bake may have died before it saw
+            # LaunchTime. Only one provisional receipt for this EC2 identity
+            # can be linked, using the original pool, ID, name and region.
+            history = transitions.billing_history(ctx.journal.history())
+            region = dimensions.get("region")
+            matches = [
+                candidate.started_at
+                for candidate in history.resources
+                if (candidate.provider, candidate.pool, candidate.kind, candidate.server_id, candidate.name)
+                == (resource.provider, resource.pool, resource.kind, resource.server_id, resource.name)
+                and region
+                and candidate.dimensions.get("region") == region
+                and candidate.dimensions.get("created-at-basis") == "observed-create-response"
+            ]
+            if len(matches) == 1:
+                dimensions["supersedes-created-at"] = matches[0].isoformat()
+    termination = deletion.termination
+    if termination is not None:
+        dimensions = merge_dimensions(dimensions, termination.dimensions)
+        resource = replace(resource, ended_at=termination.ended_at, end_basis=termination.basis)
+    resource = replace(resource, dimensions=dimensions)
     ctx.journal.append([transitions.billing_resource_line(resource)])
 
 
@@ -266,6 +318,9 @@ def settle(
                     if isinstance(read, Gone):
                         resource = merge_resource(resource, replace(resource, ended_at=fleet.observed_at))
                     else:
+                        dimensions = dict(read.billing_dimensions)
+                        terminal = builder_end_from_read(resource, dimensions, fleet.observed_at) if read.gone else None
+                        ended_at = terminal if terminal is not None else fleet.observed_at
                         resource = merge_resource(
                             resource,
                             Resource(
@@ -274,12 +329,13 @@ def settle(
                                 read.id,
                                 read.name,
                                 read.created_at,
-                                fleet.observed_at if read.gone else None,
+                                ended_at if read.gone else None,
                                 read.server_type,
                                 read.location,
                                 resource.kind,
-                                read.billing_dimensions,
+                                dimensions,
                                 read.labels.get(domain.CREATOR_LABEL),
+                                "provider-termination" if terminal else "observed-gone",
                             ),
                         )
                     if resource.ended_at is None:

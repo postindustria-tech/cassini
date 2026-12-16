@@ -1,0 +1,11 @@
+[Unit]
+Description=Run daily uv dependency cache maintenance for %i
+
+[Timer]
+OnCalendar=*-*-* 05:00:00
+RandomizedDelaySec=15min
+Persistent=yes
+Unit=cassini-controller-cache-prune@%i.service
+
+[Install]
+WantedBy=timers.target

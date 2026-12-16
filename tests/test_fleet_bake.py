@@ -307,6 +307,28 @@ def test_a_refused_snapshot_still_deletes_the_builder(world):
     assert "image quota exceeded" in result.output
 
 
+def test_a_builder_that_first_reports_failed_is_deleted_before_supervisor_build(world):
+    world.make(boot_statuses=["failed", "running", "off"])
+
+    result = world.cli("bake", "--apply", "--timeout-minutes", "1")
+
+    assert result.exit_code == 1, result.output
+    assert "went failed" in result.output
+    [builder] = world.created()
+    assert world.read()["events"] == [f"delete {builder['id']}"]
+    assert not world.images() and not world.read()["servers"]
+
+
+def test_a_builder_initially_off_is_imaged_only_after_running(world):
+    world.make(boot_statuses=["off", "off", "running", "off"])
+
+    result = world.cli("bake", "--apply")
+
+    assert result.exit_code == 0, result.output
+    assert "running" in result.output
+    assert len(world.images()) == 1
+
+
 def test_a_builder_that_never_powers_off_is_deleted_at_the_timeout(world):
     """Its cloud-init failed, so the condition on its power-off never held."""
     world.make(boot_statuses=["initializing", "running"])
@@ -419,6 +441,18 @@ def test_sigterm_during_the_clean_up_delete_still_deletes_the_builder(world, mon
     assert world.read()["servers"] == [] and world.deleted() == [created["id"]]
     assert done.error is not None and "SIGTERM" in done.error, done
     assert done.pruned == ()
+
+
+def test_sigterm_while_recording_the_builder_still_deletes_it(world, monkeypatch):
+    world.make(boot_statuses=BOOTS_AND_POWERS_OFF)
+    monkeypatch.setattr(bake.service, "remember_billing_builder", lambda *_a: signal.raise_signal(signal.SIGTERM))
+
+    result = world.cli("bake", "--apply")
+
+    assert result.exit_code == 1 and "SIGTERM" in result.output, result.output
+    [builder] = world.created()
+    assert world.deleted() == [builder["id"]]
+    assert not world.images()
 
 
 def test_sigterm_while_the_bake_reports_its_new_builder_still_deletes_it(world):

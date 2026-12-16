@@ -39,15 +39,18 @@ import json
 import os
 import pathlib
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 from typer.testing import CliRunner
 
 from cassini import main, srccache
-from cassini.fleet import bake, config
+from cassini.fleet import aws, bake, config, reconcile, transitions
 from cassini.fleet import context as context_mod
 from cassini.fleet import source as source_mod
+from cassini.fleet.journal import JsonlJournal
 from tests import fleet_cassini, fleet_keys, fleet_salesagent
 from tests.fleet_world import code
 from tests.test_fleet_aws import ACCOUNT, REQUIRED_TAGS, UBUNTU_AMI, UBUNTU_SSM, FakeAWS, _request, _tag_map, _tags
@@ -97,8 +100,6 @@ class Account:
     """A fleet configuration with one AWS pool, and EC2 answered by FakeAWS."""
 
     def __init__(self, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> None:
-        from cassini.fleet import aws
-
         self.tmp = tmp_path
         self.keys = fleet_keys.write_placeholders(tmp_path)
         self.ec2 = FakeAWS()
@@ -118,6 +119,8 @@ class Account:
         # transport; test_fleet_supervisor_bake.py covers that separately.
         monkeypatch.setattr(source_mod.SshSupervisorBuild, "build", lambda *_args, **_kwargs: None)
         monkeypatch.delenv("CASSINI_FLEET_FAKE", raising=False)
+        self.journal = JsonlJournal(tmp_path / "fleet-journal.jsonl")
+        monkeypatch.setenv("CASSINI_FLEET_JOURNAL", str(self.journal.path))
         self.config = tmp_path / "fleet.toml"
         monkeypatch.setenv("CASSINI_FLEET_CONFIG", str(self.config))
         # FakeAWS advances one step per listing, so the polls need no pause.
@@ -201,6 +204,98 @@ def test_a_bake_images_the_on_demand_builder_its_own_os_stopped_and_then_termina
     assert code(payload["builder"]) == "done"
     calls = [name for name, _ in account.ec2.calls]
     assert calls.index("CreateImage") < calls.index("TerminateInstances")
+
+
+def test_aws_bake_tolerates_the_new_builder_missing_from_its_first_listing(account, monkeypatch):
+    account.ec2.guest = SEALS_AND_POWERS_OFF
+    describe = account.ec2._DescribeInstances
+    first_listing = True
+
+    def list_instances(params):
+        nonlocal first_listing
+        is_builder_listing = any(
+            item.get("Name") == "tag:cassini.fleet" and item.get("Values") == ["builder"]
+            for item in params.get("Filters", ())
+        )
+        if first_listing and is_builder_listing and account.builders():
+            first_listing = False
+            return {"Reservations": []}
+        return describe(params)
+
+    monkeypatch.setattr(account.ec2, "_DescribeInstances", list_instances)
+    payload = account.json("--apply")
+    assert not first_listing
+    assert payload["error"] is None and payload["baked_image"]["ready"], payload
+
+
+@pytest.mark.parametrize("confirmed", [True, False])
+def test_aws_bake_failure_prices_only_verified_termination(account, monkeypatch, confirmed):
+    start = datetime(2026, 12, 6, 4, 0, tzinfo=timezone.utc)
+    ended = start + timedelta(minutes=52, seconds=7)
+    original_create = account.ec2._CreateFleet
+    original_terminate = account.ec2._TerminateInstances
+    terminate_requested = False
+    polls = []
+
+    def create(params):
+        answer = original_create(params)
+        [builder] = account.builders()
+        account.ec2.instances[builder].update(LaunchTime=start, PlatformDetails="Linux/UNIX")
+        return answer
+
+    def terminate(params):
+        nonlocal terminate_requested
+        answer = original_terminate(params)
+        [builder] = params["InstanceIds"]
+        terminating = {"Code": 32, "Name": "shutting-down"}
+        account.ec2.instances[builder]["State"] = terminating
+        answer["TerminatingInstances"][0]["CurrentState"] = terminating
+        terminate_requested = True
+        return answer
+
+    def sleep(delay):
+        if not terminate_requested:
+            return
+        polls.append(delay)
+        if confirmed and sum(polls) >= 7:
+            [builder] = account.builders()
+            account.ec2.instances[builder].update(
+                State={"Code": 48, "Name": "terminated"},
+                StateReason={"Code": "Client.UserInitiatedShutdown"},
+                StateTransitionReason=f"User initiated ({ended:%Y-%m-%d %H:%M:%S} GMT)",
+            )
+
+    monkeypatch.setattr(account.ec2, "_CreateFleet", create)
+    monkeypatch.setattr(account.ec2, "_TerminateInstances", terminate)
+    monkeypatch.setattr(source_mod.SshSupervisorBuild, "build", lambda *_a, **_kw: "builder SSH failed")
+    monkeypatch.setattr(aws, "time", SimpleNamespace(sleep=sleep))
+    monkeypatch.setattr(aws.AwsProvider, "_catalogue_rate", lambda *_a, **_kw: (Decimal("3.60"), "catalogue fixture"))
+    result = account.cli("--apply")
+    assert result.exit_code == 1 and "builder SSH failed" in result.output, result.output
+    history = transitions.billing_history(account.journal.history())
+    [resource] = history.resources
+    assert resource.started_at == start
+    assert resource.ended_at == (ended if confirmed else None)
+    assert sum(polls) == (7 if confirmed else 12)
+    assert not history.issues
+    if confirmed:
+        assert resource.end_basis == "provider-termination"
+    else:
+        assert resource.end_basis == "observed-gone"
+
+    # Applying reconcile uses the SDK fixture's catalogue response, with
+    # no production credentials or network. A repeated reconcile preserves
+    # the computed charge date, period, and amount.
+    for _ in range(2):
+        reconcile.reconcile(apply=True, providers=lambda _: account.providers[-1])
+    settled = transitions.billing_history(account.journal.history())
+    compute = [charge for charge in settled.charges if charge.component == "compute"]
+    if confirmed:
+        [charge] = compute
+        assert (charge.amount, charge.started_at, charge.ended_at) == (Decimal("3.127"), start, ended)
+    else:
+        assert not compute
+    assert not settled.issues
 
 
 def test_the_image_is_tagged_for_the_policy_and_the_fleet_and_described_as_the_pools_image(account):

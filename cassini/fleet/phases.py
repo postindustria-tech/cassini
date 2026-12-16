@@ -255,6 +255,8 @@ class Anomaly(str, Enum):
     REGRESSED = "regressed"
     # A phase or intent label this version cannot read.
     UNREADABLE_RECORD = "unreadable-record"
+    # A temporary server whose pool is no longer configured.
+    ORPHANED = "orphaned"
     # A deadline passed and its exit did not happen.
     STUCK = "stuck"
     # Any other step with no path in the table (off back to active, say).

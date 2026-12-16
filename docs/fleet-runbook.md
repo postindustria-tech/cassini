@@ -185,6 +185,101 @@ reconcile the live fleet or reuse the live Tailscale identity online. The
 first restore boot verified 50 completed run identities, the full journal and
 a retained `e2e.xml`; the temporary verification VM was then removed.
 
+### Hypervisor disk pressure and controller availability
+
+The hypervisor samples the controller's libvirt state and writable disk once
+per minute. It follows the active file-backed disk in libvirt and measures bytes
+available to nonroot processes, excluding the filesystem's root reserve. The
+host Netdata Agent sends the alerts through its existing `sysadmin` notification
+route, which operates while the guest is paused. The space alarm warns below
+100 GiB and goes critical below 25 GiB, including zero. A pause or other
+nonrunning state is critical. The VM alarm distinguishes an active I/O-error
+pause from other pauses. An unreadable or stale sample also raises a critical
+probe alarm. Check the probe alarm when the dashboard shows `-1` for available
+bytes or VM state, which means that measurement is unknown. A firing space or
+VM alarm retains its severity until the next valid measurement.
+
+On the hypervisor, set `CONTROLLER_DOMAIN` and `CONTROLLER_DISK_TARGET` in the
+root-owned `/etc/cassini-controller/host-health.env`. Use the domain and writable
+root disk target from `virsh --readonly --connect qemu:///system domblklist
+DOMAIN --details`. The Netdata user reads the status under
+`/run/cassini-controller-health/` and needs no libvirt permissions.
+
+From the reviewed checkout, install the sampler and timer. Adjust the two
+Netdata paths for the host's Agent installation.
+
+```sh
+ops=scripts/controller-vm
+netdata_config=/etc/netdata
+netdata_plugins=/usr/libexec/netdata/plugins.d
+install -m 0755 "$ops/host-health.py" /usr/local/sbin/cassini-controller-host-health
+install -m 0644 "$ops/host-health.service" /etc/systemd/system/cassini-controller-host-health.service
+install -m 0644 "$ops/host-health.timer" /etc/systemd/system/cassini-controller-host-health.timer
+install -m 0755 "$ops/cassini-controller.plugin" "$netdata_plugins/cassini-controller.plugin"
+install -m 0644 "$ops/host-health.conf" "$netdata_config/health.d/cassini-controller.conf"
+systemctl daemon-reload
+systemctl start cassini-controller-host-health.service
+systemctl enable --now cassini-controller-host-health.timer
+netdatacli reload-health
+```
+
+If new external plugins are disabled, set `cassini-controller = yes` in the
+Agent's `[plugins]` configuration and apply it through the host's usual Netdata
+service procedure. Check the sampler journal and status file for positive
+`available_bytes` and `vm_state` of zero. Confirm that the two
+`cassini_controller` charts and the three alarms appear in Netdata, and that
+the existing `sysadmin` notification route reaches the operator. Test alert
+and recovery transitions with synthetic measurements in an isolated Agent.
+
+For a pressure alert, locate the writable disk's filesystem and check its
+space as seen by nonroot services. For a VM I/O alert, check `virsh domstate
+DOMAIN --reason`, `virsh domblkerror DOMAIN`, and the QEMU log. Restore sufficient
+headroom on the backing filesystem before any manual resume. The monitor only
+observes the VM.
+
+### Hypervisor uv cache maintenance
+
+Enable the daily prune timer only for the owner of the dedicated dependency
+cache at `~/.cache/uv`. Verify that the owner's jobs use this cache and that
+their environments live elsewhere and use copy, hardlink, or clone mode.
+Cached project environments and symlink-linked environments can depend on
+cache entries after an installer exits. The helper requires a canonical,
+owner-owned uv cache and refuses unknown top-level contents, including
+centralized environment buckets. It invokes only the supported offline
+`uv cache prune` under the cache owner's account and keeps uv's in-use lock.
+The timer bounds the time that prunable entries accumulate. The space alarms
+cover continued growth from retained entries or other disk usage.
+
+Install the files on the hypervisor with the cache owner, passwd home and uv
+executable selected locally.
+
+```sh
+ops=scripts/controller-vm
+install -m 0755 "$ops/cache-prune.py" /usr/local/sbin/cassini-controller-cache-prune
+install -m 0644 "$ops/cache-prune@.service" /etc/systemd/system/cassini-controller-cache-prune@.service
+install -m 0644 "$ops/cache-prune@.timer" /etc/systemd/system/cassini-controller-cache-prune@.timer
+```
+
+Set `UV_EXECUTABLE=/absolute/path/to/uv` in the root-owned
+`/etc/cassini-controller/cache-prune-OWNER.env`. For the selected instance
+`cassini-controller-cache-prune@OWNER.service`, install a systemd drop-in with
+the owner's full cache path. The unit keeps the rest of the filesystem
+read-only and runs offline.
+
+```ini
+[Service]
+ReadWritePaths=/absolute/owner/home/.cache/uv
+```
+
+Reload systemd, then start the service once during a quiet period. Check
+`journalctl -u cassini-controller-cache-prune@OWNER.service` for uv's result
+and enable `cassini-controller-cache-prune@OWNER.timer` after verification.
+The default window starts at 05:00 in the host's timezone with up to 15 minutes
+of jitter. Choose a quiet window on the hypervisor. If uv holds the cache lock
+past the unit's timeout, inspect the journal and retry in a quiet window with
+the same guarded service. Use the existing host capacity alarm to verify
+available space after maintenance.
+
 ### Shared Cassini access
 
 `scripts/controller-vm/tailscale-policy.json` is the tailnet policy
@@ -604,13 +699,18 @@ identity fails immediately. A joining worker's MagicDNS name, a booting SSH
 service and authentication before cloud-init installs the login key may be
 retried within that startup budget.
 
-A bake that asked the provider for a builder and got no image leaves
+The bake checks provider failures during startup and while waiting for
+power-off. A failed builder goes straight to cleanup. A capacity refusal
+allows the next hourly retry. A create request that times out may still
+have created a billable server, so it counts as a failed attempt.
+
+A failed bake that could have incurred builder charges leaves
 `rebake-failed-<pool>-<inputs>` in `~/.local/state/cassini`. While it is
 there, `--if-changed` bakes nothing for those inputs in that pool. A bake of
 other inputs, or any bake without `--if-changed`, tries again, and a pool
 that gets an image, or whose newest ready image holds its inputs, loses its
-files. A refusal, a listing that failed, and a bake stopped by a signal or
-Ctrl-C leave none. To retry before the weekly rebake, run the bake without
+files. A failure before creation and a bake stopped by a signal or Ctrl-C
+leave the attempt record alone. To retry before the weekly rebake, run the bake without
 `--if-changed`.
 
 A bake takes up to two waits of `--timeout-minutes` each, 75 minutes by

@@ -59,9 +59,11 @@ Provider labels
 : Which temporary servers, builders, images, and disk snapshots exist, which
   pool each belongs to, and the clocks the controller times them by. Hetzner
   keeps them as server and image labels; AWS keeps them as EC2 tags
-  (`aws._labels`). One label-selector listing per pool returns every server
-  (`inventory.pool_machines`). The fleet never touches a resource without its
-  labels, whoever created it.
+  (`aws._labels`). Each configured pool supplies its managed servers
+  (`inventory.pool_machines`). Status and reconcile also list ephemeral
+  servers across the provider scopes the configuration can still reach
+  (`inventory.scan_orphans`). Only the per-pool listings feed placement and
+  deletion decisions.
 
 Each machine's Docker daemon
 : Which runs are live on it and of what kind. The fleet reads it through
@@ -1109,8 +1111,10 @@ The seal logs out of Tailscale, removes its state, runs `cloud-init clean
 identity and machine id, and is given its keys again.
 
 Each wait is limited by `--timeout-minutes`, 75 by default and 300 at most,
-four times the default. A failing step never powers the builder off, so the
-bake deletes it at the timeout and makes no image. The ready wait stops as
+four times the default. A provider-reported failure ends the bake on the
+first failed reading, including during supervisor startup. A cloud-init step
+that hangs with the builder running reaches the timeout. Both paths clean up
+the builder without taking a snapshot. The ready wait stops as
 soon as its own image fails. Each builder carries `cassini.deadline`: its
 creation plus twice `--timeout-minutes` plus ten minutes (`bake.plan`). If a
 bake dies, the next bake and reconcile's sweep delete its builder once that
@@ -1281,13 +1285,13 @@ Both run `scripts/fleet-cron.sh rebake --apply`, which runs `cassini fleet bake`
 once per `--pool`, or for the bake's default pool: the first Hetzner pool, else
 the first pool (`bake.chosen_pool`). The script decides nothing; the command
 does, so the hourly tick and the same command by hand decide the same
-(cassini-2i57.17). A bake that asked the provider for a builder and got no
-image leaves `rebake-failed-<pool>-<inputs>` in the state directory
+(cassini-2i57.17). A failed bake whose create request could have incurred
+charges leaves `rebake-failed-<pool>-<inputs>` in the state directory
 (`fleet/source.py`). `--if-changed` skips those inputs for that pool until they
 change, and only a bake without it, the weekly line's, tries them again. A
 pool that gets an image, or whose newest ready image holds its inputs, loses
-its files. A refusal, a failure before the create, and a bake stopped by a
-signal leave none: they bought no builder.
+its files. A definite capacity refusal, a failure before the create, and a
+bake stopped by a signal leave the attempt record alone.
 
 A server's pool `image` resolves to the newest ready image with that
 description, so a rebake takes effect at the next create.
@@ -1490,6 +1494,12 @@ The following commands are the agent interface:
   controller's decisions.
 - `cassini fleet bake [--apply] [--json]` plans or bakes a pool's image.
 - `cassini run [--fleet-wait N]` places a full run on the fleet.
+
+Status and reconcile report servers whose pool is missing or removed in
+`anomalies` as `orphaned`. A provider sighting has `listed: true`. An open
+journal entry alone has `listed: false` and needs verification. Check
+`orphan_listing_errors` for incomplete coverage. Reconcile leaves these
+servers for the operator even with `--apply`.
 
 A command that acts on more than the one target it names (`reconcile`, `up`,
 `bake`) is a dry run unless the caller passes `--apply`; `kill` names its

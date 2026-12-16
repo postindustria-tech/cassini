@@ -109,7 +109,7 @@ as idle.
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -117,6 +117,7 @@ from typing import Any
 from cassini.fleet.archive import destination
 from cassini.fleet.credentials import Credentials, CredentialUnreadable
 from cassini.fleet.domain import (
+    EPHEMERAL_SELECTOR,
     CloudServer,
     FailedAt,
     Machine,
@@ -163,8 +164,15 @@ class WorldSupervisorBuild:
     def __init__(self, world: Path) -> None:
         self.world = world
 
-    def build(self, host: str, source: SupervisorSource, *, timeout_s: float) -> str | None:
-        _ = timeout_s
+    def build(
+        self,
+        host: str,
+        source: SupervisorSource,
+        *,
+        timeout_s: float,
+        check_builder: Callable[[], None] | None = None,
+    ) -> str | None:
+        _ = timeout_s, check_builder
         try:
             state = json.loads(self.world.read_text())
         except (OSError, ValueError):
@@ -408,6 +416,10 @@ class FakeProvider:
         if failure is not None:
             raise ProviderError(str(failure))
         listed = [s for s in world["servers"] if self._own(s) and _matches(s.get("labels", {}), label_selector)]
+        # A provider-wide orphan report does not poll a configured pool's
+        # simulated boot sequence.
+        if label_selector == EPHEMERAL_SELECTOR:
+            return [_server(s) for s in listed]
         booting = [s for s in listed if s.get("boot")]
         for raw in booting:
             # The next status of a server going through `boot_statuses`.

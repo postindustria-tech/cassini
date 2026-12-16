@@ -36,8 +36,9 @@ from cassini.fleet.config import FleetConfigError, FleetNotConfigured
 from cassini.fleet.context import FleetContext, ProviderFor
 from cassini.fleet.context import ProviderUnavailable as ProviderUnavailable
 from cassini.fleet.controller import ControllerError as ControllerError
-from cassini.fleet.domain import POOL_LABEL, Machine, MachineView, Observation
+from cassini.fleet.domain import POOL_LABEL, Machine, MachineView, Observation, Pool
 from cassini.fleet.domain import CloudServer as CloudServer
+from cassini.fleet.gate import Deleted
 from cassini.fleet.inventory import FleetStatus, Listing
 from cassini.fleet.inventory import SnapshotProbe as SnapshotProbe
 from cassini.fleet.launching import CancellationPending as CancellationPending
@@ -67,10 +68,18 @@ def user_billing_identity() -> str | None:
     return found.canonical if found is not None else None
 
 
-def remember_billing_builder(ctx: FleetContext, pool, server: CloudServer) -> None:
+def remember_billing_builder(ctx: FleetContext, pool: Pool, server: CloudServer) -> None:
     from cassini.fleet import billing_service
 
     billing_service.remember_builder(ctx, pool, server)
+
+
+def remember_billing_builder_deletion(
+    ctx: FleetContext, pool: Pool, deletion: Deleted, *, original: CloudServer | None = None
+) -> None:
+    from cassini.fleet import billing_service
+
+    billing_service.remember_builder_deletion(ctx, pool, deletion, original=original)
 
 
 def archived_run(

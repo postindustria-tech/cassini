@@ -9,7 +9,14 @@ from decimal import Decimal
 from pathlib import Path
 
 from cassini import runtime
-from cassini.fleet.billing import MAX_CHARGES, MAX_ENVELOPE_BYTES, Charge, Resource, merge_resource
+from cassini.fleet.billing import (
+    MAX_CHARGES,
+    MAX_ENVELOPE_BYTES,
+    Charge,
+    Resource,
+    builder_end_from_read,
+    merge_resource,
+)
 
 
 def resource_data(resource: Resource) -> dict:
@@ -145,11 +152,16 @@ class LocalPricing:
                 raise ValueError("resource termination precedes witnessed compute end")
         if facts is None and not payload["gone"]:
             raise ValueError("billing witness has neither server facts nor a terminal witness")
+        terminal = (
+            builder_end_from_read(resource, dimensions, observed_at) if payload["gone"] and facts is not None else None
+        )
+        ended_at = terminal if terminal is not None else observed_at
         return merge_resource(
             resource,
             replace(
                 resource,
-                ended_at=observed_at if payload["gone"] else None,
+                ended_at=ended_at if payload["gone"] else None,
+                end_basis="provider-termination" if terminal else "observed-gone",
                 dimensions=dimensions,
                 server_type=facts["server_type"] if facts else "",
                 location=facts["location"] if facts else "",

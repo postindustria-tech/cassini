@@ -538,6 +538,7 @@ class FakeAWS:
                 i["State"] for i in self.images if i.get("SourceInstanceId") == instance_id
             ]
             instance["State"] = {"Code": 48, "Name": "terminated"}
+            self._guests.pop(instance_id, None)
             changes.append(
                 {"InstanceId": instance_id, "PreviousState": previous, "CurrentState": dict(instance["State"])}
             )

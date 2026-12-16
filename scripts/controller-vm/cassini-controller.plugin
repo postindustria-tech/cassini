@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Expose Cassini hypervisor status to the host Netdata Agent."""
+
+import json
+import sys
+import time
+from pathlib import Path
+
+SAMPLE = Path("/run/cassini-controller-health/status.json")
+MAX_AGE = 120
+MIN_INTERVAL = 10
+
+
+# Keep the plugin reporting a distinct failure metric when the sampler fails.
+# An unknown measurement uses -1, so it cannot impersonate zero available bytes.
+def read_sample(path: Path) -> tuple[int, int, int]:
+    try:
+        sample = json.loads(path.read_text())
+        timestamp = sample["sampled_at"]
+        if type(timestamp) not in (int, float):
+            return -1, -1, 1
+        age = time.monotonic() - timestamp
+        if not 0 <= age < MAX_AGE:
+            return -1, -1, 1
+        space = sample["available_bytes"]
+        state = sample["vm_state"]
+    except (OSError, ValueError, TypeError, KeyError):
+        return -1, -1, 1
+    available = space if type(space) is int and space >= 0 else -1
+    vm_state = state if type(state) is int and 0 <= state <= 3 else -1
+    return available, vm_state, int(available < 0 or vm_state < 0)
+
+
+def emit(available: int, state: int, failed: int) -> None:
+    print(
+        f"BEGIN cassini_controller.space\nSET available = {available}\nEND\n"
+        f"BEGIN cassini_controller.health\nSET vm_state = {state}\nSET probe_failed = {failed}\nEND",
+        flush=True,
+    )
+
+
+def main() -> None:
+    interval = max(int(sys.argv[1]), MIN_INTERVAL) if len(sys.argv) > 1 else MIN_INTERVAL
+    print(
+        f"CHART cassini_controller.space '' 'Controller VM disk filesystem' 'bytes' storage "
+        f"cassini_controller.space line 1000 {interval}\n"
+        "DIMENSION available 'Nonroot available' absolute 1 1\n"
+        f"CHART cassini_controller.health '' 'Controller VM health' 'status' health "
+        f"cassini_controller.health line 1001 {interval}\n"
+        "DIMENSION vm_state '' absolute 1 1\n"
+        "DIMENSION probe_failed '' absolute 1 1",
+        flush=True,
+    )
+    while True:
+        emit(*read_sample(SAMPLE))
+        time.sleep(interval)
+
+
+if __name__ == "__main__":
+    main()

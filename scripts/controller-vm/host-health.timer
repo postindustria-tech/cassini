@@ -1,0 +1,10 @@
+[Unit]
+Description=Sample Cassini controller VM health every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=1s
+Unit=cassini-controller-host-health.service
+
+[Install]
+WantedBy=timers.target

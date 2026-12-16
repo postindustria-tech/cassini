@@ -50,6 +50,7 @@ from typer.testing import CliRunner
 
 from cassini import main
 from cassini.fleet import aws, fake
+from cassini.fleet.domain import FLEET_LABEL, FleetValue, Selector
 from tests.fleet_world import IDLE, World, why
 from tests.test_fleet_hetzner import api  # noqa: F401 -- the FakeHetzner fixture
 
@@ -225,6 +226,7 @@ def test_fleet_status_lists_a_pool_whose_token_is_an_ssm_parameter_and_writes_it
 ):
     _hetzner_config(tmp_path, monkeypatch)
     ssm.holds(TOKEN_PARAMETER, SSM_TOKEN)
+    api.add_server("unassigned", {FLEET_LABEL: FleetValue.EPHEMERAL.value})
 
     result = _cli("status", "--json")
 
@@ -232,8 +234,19 @@ def test_fleet_status_lists_a_pool_whose_token_is_an_ssm_parameter_and_writes_it
     payload = json.loads(result.stdout)
     assert payload["pools"][0]["error"] is None, payload["pools"]
     assert payload["pools"][0]["token_file"] == f"ssm:{TOKEN_PARAMETER}", "the source is named, never its value"
-    [listing] = api.calls("GET", "/servers")
-    assert listing["authorization"] == f"Bearer {SSM_TOKEN}"
+    listings = api.calls("GET", "/servers")
+    assert [listing["query"]["label_selector"] for listing in listings] == [
+        [Selector.of(FleetValue.EPHEMERAL, "burst")],
+        [Selector.of(FleetValue.EPHEMERAL)],
+    ]
+    assert all(listing["authorization"] == f"Bearer {SSM_TOKEN}" for listing in listings)
+    [orphan] = payload["anomalies"]
+    assert (orphan["name"], orphan["pool"], orphan["anomaly"], orphan["listed"]) == (
+        "unassigned",
+        None,
+        "orphaned",
+        True,
+    )
     assert ssm.stores == [(PROFILE, REGION, REGION)], "read with secrets_profile in secrets_region"
     ssm.asked_everything()
     assert SSM_TOKEN not in result.output

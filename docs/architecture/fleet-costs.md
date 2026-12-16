@@ -16,8 +16,17 @@ reconcile invokes it under the existing reconcile lock; it cannot grant
 deletion authority or change labels. `costs.py` is the reporting use case
 called by CLI; wire and render continue to own the output contract.
 
-Each closed resource freezes its first positive gone observation before
-pricing. An adapter returns exact net USD or EUR catalogue charge components,
+For builders, both bake cleanup and the stale-builder sweep record the
+provider's termination evidence against the exact server generation. Hetzner
+uses the successful delete action's finish time. EC2 distinguishes a request
+in `shutting-down` from a terminal reading and preserves any earlier compute
+stop independently of the resource lifetime. When only the observation time
+is available, the report marks the interval as observed. An unconfirmed
+request leaves settlement pending.
+
+A stronger builder termination receipt may replace an observed end before
+any amount has been priced. Published amounts freeze the billing interval.
+An adapter returns exact net USD or EUR catalogue charge components,
 rates, rule and provenance. Durable successful charge keys are idempotent;
 failed components retry on a later applying look. A whole validated charge
 set is one atomic semantic JSONL envelope; an independently appended first
@@ -27,8 +36,8 @@ Reports never price.
 
 Resource metadata uses one fill-only merge for exact provider/pool/ID/name
 and provider creation time. A closed record can learn missing type, location
-and immutable price dimensions without changing its frozen terminal clock
-or any known charge. Conflicting known facts are refused and reported.
+and immutable price dimensions while retaining any known charge.
+Conflicting known facts are refused and reported.
 Provider listing/read facts are captured even when the workload probe fails;
 listed-gone resources are included. Sparse legacy receipts cannot cross
 multiple generations. AWS CreateFleet's local reply clock stays provisional,

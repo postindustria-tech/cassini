@@ -113,6 +113,7 @@ from cassini.fleet.ports import (
     ControllerObservations,
     MachineFence,
     MachineProbe,
+    Termination,
 )
 
 # How long a placed run may take to go live: its reservation's TTL on the
@@ -161,6 +162,7 @@ class Deleted:
     at: datetime
     # The machine as the gate read it before the call; None for a builder.
     view: MachineView | None = None
+    termination: Termination | None = None
 
 
 @dataclass(frozen=True)
@@ -252,15 +254,14 @@ def read_again(view: MachineView, pool: Pool, reader: CloudReader, probe: Machin
     return Reading(assess(machine, inventory.observe(probe, machine), now), at=now)
 
 
-def _call(server: CloudServer, pool: Pool, provider: CloudMutator, rule: str) -> str | None:
-    """Mint the Condemned and make the delete call: None when the provider
-    took it, else why not. A BaseException, a bake's stop among them,
+def _call(server: CloudServer, pool: Pool, provider: CloudMutator, rule: str) -> Termination | str | None:
+    """Mint the Condemned and make the delete call. Return a failure reason
+    or the accepted call's optional terminal evidence. A BaseException, a bake's stop among them,
     passes through: the caller decides what a stop means."""
     try:
-        provider.delete_server(_Condemned(server, pool.name, rule, _MINTED))
+        return provider.delete_server(_Condemned(server, pool.name, rule, _MINTED))
     except Exception as exc:  # noqa: BLE001 -- the outcome says why, never swallowed
         return describe(exc)
-    return None
 
 
 def _deleted(view: MachineView, pool: Pool, provider: CloudMutator, rule: str, at: datetime) -> Outcome:
@@ -268,7 +269,7 @@ def _deleted(view: MachineView, pool: Pool, provider: CloudMutator, rule: str, a
     if server is None:  # read_again lists by server id, so only a defect gets here
         return Failed(f"{view.machine.name} has no provider record", view)
     refused = _call(server, pool, provider, rule)
-    return Deleted(server, at, view) if refused is None else Failed(refused, view)
+    return Failed(refused, view) if isinstance(refused, str) else Deleted(server, at, view, refused)
 
 
 # A verdict on one fresh reading at its own time: None when the deletion goes
@@ -543,7 +544,7 @@ def control_expiry(
             if verdict.action is not policy.Action.DELETE:
                 return Kept(verdict.reason, Reason.READ_AGAIN, at=at, verdict=verdict)
             why = _call(fresh, pool, provider, verdict.rule.value)
-            return Deleted(fresh, at) if why is None else Failed(why)
+            return Failed(why) if isinstance(why, str) else Deleted(fresh, at, termination=why)
     except ControlBusy as exc:
         return Kept(str(exc), Reason.CONTROL_BUSY)
     except Exception as exc:  # noqa: BLE001 -- every provider failure is reported
@@ -617,9 +618,12 @@ def delete_builder(server: CloudServer, pool: Pool, provider: CloudMutator, cloc
             f"no longer listed as pool {pool.name}'s builder: deleted or relabelled since it was read",
             Reason.NOT_LISTED,
         )
+    provisional = own and server.billing_dimensions.get("created-at-basis") == "observed-create-response"
+    if fresh.name != server.name or (fresh.created_at != server.created_at and not provisional):
+        return Kept("provider resource identity changed since planning", Reason.IDENTITY_CHANGED)
     if not own and not stale_builder(fresh, pool.name, now):
         return Kept(
             f"read again at {policy.at(now)}, a bake may still own it: its deadline has not passed", Reason.READ_AGAIN
         )
     refused = _call(fresh, pool, provider, "the bake's own builder" if own else "stale builder")
-    return Deleted(fresh, now) if refused is None else Failed(refused)
+    return Failed(refused) if isinstance(refused, str) else Deleted(fresh, now, termination=refused)

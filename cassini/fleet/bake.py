@@ -120,9 +120,9 @@ nothing while the pool's newest ready image already holds the inputs, nor
 while a bake of these inputs in this pool failed (ports.BakeAttempts, kept
 on the machine that bakes), so a broken branch costs one builder a week and
 not one an hour; a bake without it, the weekly tick, tries them again. A
-failed attempt is an applied bake that asked the provider for a builder
-and got no image of it; one that failed before the create, or was stopped
-by a signal, bought nothing to hold the inputs for. An image baked, or a
+failed attempt is an applied bake whose builder create could have billed
+and that got no image. A failed capacity request can be retried on the next
+tick. A signal stop leaves the attempt record alone. An image baked, or a
 pool found up to date, forgets the pool's failures.
 
 Labels are the inventory here as everywhere in the fleet. The builder is
@@ -157,7 +157,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from importlib import resources
-from typing import Any
+from typing import Any, NoReturn
 
 from cassini import profile
 from cassini.fleet import cloudinit, domain, gate, inventory, outcome, policy, service
@@ -185,6 +185,7 @@ from cassini.fleet.ports import (
     CloudImage,
     CloudMutator,
     CloudReader,
+    OutOfCapacity,
     SourceUnreadable,
     SupervisorBuild,
     SupervisorSource,
@@ -215,20 +216,13 @@ DEADLINE_SLACK_S = policy.DEADLINE_SLACK_S
 # status with no row (Hetzner's and EC2's `stopping` among them, on the way
 # to its own power-off).
 _UP = frozenset({Reported.BOOTING, Reported.ACTIVE, Reported.UNKNOWN})
-# A builder that went any of these after it ran did not power itself off:
+# A builder that reports any of these cannot seal its disk:
 # being deleted, failed, or gone. Nor did one its provider took back
 # (CloudServer.reclaimed; builders are on-demand), or one stopped by
 # anything but its own operating system (off, and not CloudServer.self_off:
 # EC2 says why it stopped). Its disk is not known to be sealed, so it is
 # never imaged, and the bake does not wait on it.
 _ENDED = frozenset({Reported.DELETING, Reported.FAILED, Reported.GONE})
-
-
-def _ended(builder: CloudServer) -> bool:
-    """Whether a started builder went down any way but its own power-off."""
-    return (
-        builder.reclaimed or builder.reported in _ENDED or (builder.reported is Reported.OFF and not builder.self_off)
-    )
 
 
 def _sealed(builder: CloudServer) -> bool:
@@ -605,9 +599,9 @@ class Baked:
     leftovers: tuple[str, ...] = ()
     # Why --if-changed created nothing, or None.
     skipped: Skip | None = None
-    # The bake asked the provider for a builder, whatever came of it: what
-    # makes a bake that got no image a failed attempt (module docstring).
-    create_asked: bool = False
+    # The builder create could have billed: without an image, this is a
+    # failed attempt (module docstring).
+    create_may_bill: bool = False
     # A signal or Ctrl-C ended it: no failed attempt, whatever it got.
     stopped: bool = False
     # Why this machine's record of failed attempts could not be read or
@@ -729,7 +723,12 @@ def plan(
         image_labels |= {COMMIT_LABEL: source.commit, INPUTS_LABEL: source.inputs}
     images = provider.list_images(Selector.of(FleetValue.IMAGE, pool.name))
     newest = _newest_ready(pool, images)
-    failed_attempt = None if source is None or refusal is not None else ctx.attempts.failed_at(pool.name, source.inputs)
+    try:
+        failed_attempt = (
+            None if source is None or refusal is not None else ctx.attempts.failed_at(pool.name, source.inputs)
+        )
+    except OSError as exc:
+        raise OSError(f"the record of failed bakes in pool {pool.name} could not be read: {describe(exc)}") from exc
     the_plan = Plan(
         pool=pool,
         builder=builder,
@@ -815,36 +814,49 @@ class _Waiter:
     ) -> None:
         self.provider, self.pool, self.timeout_s = provider, pool, timeout_s
         self.clock, self.sleep, self.progress = clock, sleep, progress
+        self._started = False
+
+    def current(self, builder: CloudServer) -> CloudServer | None:
+        """Read the builder and stop on a terminal state, even before it ran."""
+        current = next(
+            (
+                s
+                for s in self.provider.list_servers(Selector.of(FleetValue.BUILDER, self.pool.name))
+                if s.id == builder.id
+            ),
+            None,
+        )
+        if current is not None:
+            self._started = self._started or current.reported in _UP
+            if current.reported in _ENDED or current.reclaimed:
+                self._unsealed(current)
+        return current
+
+    @staticmethod
+    def _unsealed(builder: CloudServer) -> NoReturn:
+        raise _Failed(
+            f"builder {builder.name} (server {builder.id}) went {builder.status} without powering itself "
+            "off: something other than its own operating system stopped or ended it, so its disk is not "
+            "known to be sealed; nothing was imaged"
+        )
 
     def powered_off(self, builder: CloudServer) -> CloudServer:
         """Until the provider lists the builder as off after it has run: the
         power-off its cloud-init does only once the bake step succeeded.
         Raises _Failed at once for a builder that went any other way down."""
         deadline = self.clock() + self.timeout_s
-        started, last = False, None
+        last = None
         while True:
-            current = next(
-                (
-                    s
-                    for s in self.provider.list_servers(Selector.of(FleetValue.BUILDER, self.pool.name))
-                    if s.id == builder.id
-                ),
-                None,
-            )
+            current = self.current(builder)
             if current is None:
                 raise _Failed(f"builder {builder.name} (server {builder.id}) is no longer listed by the provider")
             if current.status != last:
                 self.progress(f"builder {builder.name}: {current.status}")
                 last = current.status
-            started = started or current.reported in _UP
-            if started and _sealed(current):
-                return current
-            if started and _ended(current):
-                raise _Failed(
-                    f"builder {builder.name} (server {builder.id}) went {current.status} without powering itself "
-                    "off: something other than its own operating system stopped or ended it, so its disk is not "
-                    "known to be sealed; nothing was imaged"
-                )
+            if self._started and current.reported is Reported.OFF:
+                if _sealed(current):
+                    return current
+                self._unsealed(current)
             if self.clock() >= deadline:
                 raise _Failed(
                     f"builder {builder.name} (server {builder.id}) did not power itself off within "
@@ -882,7 +894,7 @@ _DELETE_IT = "delete it by hand, or the controller's `cassini fleet reconcile --
 
 
 def _delete_builder(
-    provider: CloudMutator, pool: Pool, server: CloudServer, clock: gate.Clock, *, own: bool
+    provider: CloudMutator, pool: Pool, server: CloudServer, clock: gate.Clock, ctx: FleetContext, *, own: bool
 ) -> tuple[Outcome, str | None]:
     """Delete one builder through the delete gate (gate.delete_builder,
     cassini-2i57.9): what came of it, and the line that says it still bills,
@@ -891,11 +903,16 @@ def _delete_builder(
     what = "builder" if own else "stale builder"
     said = gate.delete_builder(server, pool, provider, clock, own=own)
     if isinstance(said, gate.Deleted):
+        failures = []
+        try:
+            service.remember_billing_builder_deletion(ctx, pool, said, original=server if own else None)
+        except (OSError, ValueError) as exc:
+            failures.append(f"deleted {what} {server.name}, but its billing evidence could not be journalled: {exc}")
         try:
             service.forget_builder_ssh(server.id)
         except OSError as exc:
-            return DONE, f"deleted {what} {server.name}, but its SSH alias could not be removed: {exc}"
-        return DONE, None
+            failures.append(f"deleted {what} {server.name}, but its SSH alias could not be removed: {exc}")
+        return DONE, "; ".join(failures) or None
     if isinstance(said, gate.Kept):
         kept = outcome.kept(said.why, said.reason)
         if not own:
@@ -998,7 +1015,7 @@ def bake(
         supervisor,
         build,
         timeout_s,
-        lambda server: service.remember_billing_builder(ctx, the_plan.pool, server),
+        ctx,
     )
     return _remembered(ctx.attempts, done, source, deleting)
 
@@ -1006,8 +1023,8 @@ def bake(
 def _remembered(attempts: BakeAttempts, done: Baked, source: Source, clock: gate.Clock) -> Baked:
     """`done`, with this machine's record of failed attempts brought up to
     date: an applied bake that got an image, or found the pool up to date,
-    forgets the pool's failures; one that asked the provider for a builder
-    and got no image records one of `source`'s inputs at `clock`'s time,
+    forgets the pool's failures; one whose builder create could have billed
+    and got no image records `source`'s inputs at `clock`'s time,
     unless a signal stopped it. Nothing else changes the record: a dry run,
     a refusal, a failure before the create (module docstring)."""
     if not done.applied or done.plan is None:
@@ -1016,7 +1033,7 @@ def _remembered(attempts: BakeAttempts, done: Baked, source: Source, clock: gate
     try:
         if done.image is not None or done.skipped is Skip.UP_TO_DATE:
             attempts.clear(pool)
-        elif done.create_asked and not done.stopped:
+        elif done.create_may_bill and not done.stopped:
             attempts.record(pool, source.inputs, clock())
     except OSError as exc:
         return replace(done, unrecorded=f"the record of failed bakes in pool {pool} was not updated: {describe(exc)}")
@@ -1048,7 +1065,7 @@ def _carry_out(
     supervisor: SupervisorSource,
     build: SupervisorBuild,
     timeout_s: float,
-    on_created: Callable[[CloudServer], None] | None = None,
+    ctx: FleetContext,
 ) -> Baked:
     """An applied bake of `the_plan`: the stale builders swept, the builder
     created from `user_data`, the supervisor image built on it by `build`
@@ -1061,7 +1078,7 @@ def _carry_out(
     with _Signals() as signals:
         try:
             for stale in the_plan.stale_builders:
-                came, failure = _delete_builder(provider, pool, stale, deleting, own=False)
+                came, failure = _delete_builder(provider, pool, stale, deleting, ctx, own=False)
                 swept.append(StaleBuilder(pool.name, stale, came))
                 if failure is not None:
                     leftovers.append(failure)
@@ -1087,55 +1104,67 @@ def _carry_out(
                 swept=tuple(swept),
                 error=refused,
                 leftovers=tuple(leftovers),
-                create_asked=True,
+                create_may_bill=True,
                 stopped=True,
             )
         except Exception as exc:  # noqa: BLE001 -- OutOfCapacity included: the bake's outcome
             refused = f"no builder created: {describe(exc)}"
             return Baked(
-                True, the_plan, swept=tuple(swept), error=refused, leftovers=tuple(leftovers), create_asked=True
+                True,
+                the_plan,
+                swept=tuple(swept),
+                error=refused,
+                leftovers=tuple(leftovers),
+                create_may_bill=not isinstance(exc, OutOfCapacity),
             )
         image: CloudImage | None = None
-        if on_created is not None:
-            try:
-                on_created(builder)
-            except OSError as exc:
-                leftovers.append(f"builder billing evidence could not be journalled: {exc}")
         error: str | None = None
         stopped = False
         deleted: Outcome | None = None
         try:
             try:
+                try:
+                    service.remember_billing_builder(ctx, pool, builder)
+                except OSError as exc:
+                    leftovers.append(f"builder billing evidence could not be journalled: {exc}")
                 # Inside the clean-up's guard: a stop while this line is
                 # written must not leave the builder billing (the review of
                 # cassini-2i57.9's merge).
                 progress(
                     f"created builder {builder.name} (server {builder.id}, {builder.server_type} in {builder.location})"
                 )
+
                 # The supervisor image (module docstring): built on the
                 # builder by the bake itself, while the builder's own step
                 # waits for it and checks its stamp. A failure here fails
                 # the bake, and the clean-up below deletes the builder.
+                def check_builder() -> None:
+                    # Newly created AWS instances can be absent while the
+                    # listing catches up. Only a terminal row stops this wait.
+                    waiter.current(builder)
+
+                check_builder()
                 alias = _builder_alias(provider, pool, builder)
-                why = build.build(alias, supervisor, timeout_s=timeout_s)
+                why = build.build(alias, supervisor, timeout_s=timeout_s, check_builder=check_builder)
                 if why is not None:
                     raise _Failed(f"the supervisor image was not built on builder {builder.name}: {why}")
                 sealed = waiter.powered_off(builder)
-                if on_created is not None:
-                    try:
-                        on_created(
-                            replace(
-                                builder,
-                                created_at=sealed.created_at,
-                                billing_dimensions={
-                                    **builder.billing_dimensions,
-                                    **sealed.billing_dimensions,
-                                    "supersedes-created-at": builder.created_at.isoformat(),
-                                },
-                            )
-                        )
-                    except OSError as exc:
-                        leftovers.append(f"builder stop billing evidence could not be journalled: {exc}")
+                try:
+                    service.remember_billing_builder(
+                        ctx,
+                        pool,
+                        replace(
+                            builder,
+                            created_at=sealed.created_at,
+                            billing_dimensions={
+                                **builder.billing_dimensions,
+                                **sealed.billing_dimensions,
+                                "supersedes-created-at": builder.created_at.isoformat(),
+                            },
+                        ),
+                    )
+                except OSError as exc:
+                    leftovers.append(f"builder stop billing evidence could not be journalled: {exc}")
                 image = provider.snapshot_server(builder.id, the_plan.description, the_plan.image_labels)
                 progress(f"snapshot {image.id} requested; waiting for the provider to write it")
                 image = waiter.ready(image)
@@ -1150,7 +1179,7 @@ def _carry_out(
                     except Exception as exc:  # noqa: BLE001 -- reported as a leftover
                         leftovers.append(f"unfinished snapshot {image.id} was NOT deleted: {describe(exc)}")
                     image = None
-                deleted, failure = _delete_builder(provider, pool, builder, deleting, own=True)
+                deleted, failure = _delete_builder(provider, pool, builder, deleting, ctx, own=True)
                 if failure is not None:
                     leftovers.append(failure)
         if error is None and signals.stopped is not None:
@@ -1168,7 +1197,7 @@ def _carry_out(
             builder_outcome=deleted,
             swept=tuple(swept),
             error=error,
-            create_asked=True,
+            create_may_bill=True,
             stopped=stopped,
         )
         if error is not None or image is None:

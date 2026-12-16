@@ -37,9 +37,11 @@ from cassini.fleet.domain import (
     MachineView,
     Observation,
     Pool,
+    Provider,
     Selector,
     assess,
     ephemeral_machine,
+    labelled,
 )
 from cassini.fleet.outcome import describe
 from cassini.fleet.ports import MachineProbe
@@ -150,6 +152,53 @@ def pool_machines(
     except Exception as exc:  # noqa: BLE001 -- reported, never swallowed
         return (), describe(exc)
     return tuple(ephemeral_machine(server, pool) for server in sorted(servers, key=lambda s: s.name)), None
+
+
+@dataclass(frozen=True)
+class OrphanScan:
+    """Provider-wide observations for reporting removed pools."""
+
+    servers: tuple[tuple[Provider, CloudServer], ...]
+    errors: Mapping[str, str]
+
+
+def _provider_scope(pool: Pool) -> tuple[Provider, str | None, str | None]:
+    # Hetzner's endpoint and default token are command-wide. EC2's market,
+    # AZ preferences and volume settings do not scope DescribeInstances.
+    if pool.aws is not None:
+        return pool.provider, pool.aws.profile, pool.aws.region
+    return pool.provider, pool.token_file, None
+
+
+def scan_orphans(pools: tuple[Pool, ...], providers: ProviderFor) -> OrphanScan:
+    """List across the scopes the current configuration can still reach.
+
+    A healthy scope needs only one broad listing. A failed representative
+    leaves its scope eligible for another pool's reader. Different access
+    configurations can reach the same server, so identify it by generation.
+    Include terminal witnesses and configured-pool rows to check journal hints.
+    """
+    listed: set[tuple[Provider, str | None, str | None]] = set()
+    servers: dict[tuple[Provider, str, datetime], CloudServer] = {}
+    errors: dict[str, str] = {}
+    for pool in pools:
+        scope = _provider_scope(pool)
+        if scope in listed:
+            continue
+        try:
+            found = providers(pool).list_servers(Selector.of(FleetValue.EPHEMERAL))
+        except ParameterUnreadable:
+            raise
+        except Exception as exc:  # noqa: BLE001 -- one failed read leaves the other scopes visible
+            errors[pool.name] = describe(exc)
+            continue
+        listed.add(scope)
+        for server in sorted(found, key=lambda s: (s.name, s.id)):
+            if labelled(server.labels, FleetValue.EPHEMERAL):
+                key = pool.provider, server.id, server.created_at
+                if key not in servers or server.gone:
+                    servers[key] = server
+    return OrphanScan(tuple((provider, server) for (provider, _, _), server in servers.items()), errors)
 
 
 def status(

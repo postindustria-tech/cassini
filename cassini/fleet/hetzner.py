@@ -19,6 +19,7 @@ own autoscaler, fleeting-plugin-hetzner
 from __future__ import annotations
 
 import os
+import time
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import replace
@@ -28,7 +29,7 @@ from functools import wraps
 from typing import Concatenate, ParamSpec, TypeVar
 
 import hcloud
-from hcloud.actions import ActionStatus
+from hcloud.actions import ActionStatus, BoundAction
 from hcloud.firewalls import Firewall
 from hcloud.images import BoundImage, Image
 from hcloud.locations import Location
@@ -48,6 +49,7 @@ from cassini.fleet.ports import (
     ProviderCooldown,
     ProviderError,
     ProviderRateLimited,
+    Termination,
     condemned_id,
 )
 
@@ -291,9 +293,11 @@ class HetznerProvider:
         *,
         cooldown: ProviderCooldown | None = None,
         changed: Callable[[], AbstractContextManager[None]] | None = None,
+        termination_clock: Callable[[], datetime] | None = None,
     ) -> None:
         self._client = client
         self._cooldown, self._changing = cooldown, changed
+        self._termination_clock = termination_clock or (lambda: datetime.now(timezone.utc))
 
     @_operation()
     def price_server(self, resource: Resource) -> tuple[Charge, ...]:
@@ -523,7 +527,7 @@ class HetznerProvider:
             return self._server(self._client.servers.update(Server(id=sid), labels=dict(labels)))
 
     @_operation(changes=True)
-    def delete_server(self, condemned: Condemned) -> None:
+    def delete_server(self, condemned: Condemned) -> Termination | None:
         # `ServersClient.delete(server) -> BoundAction` sends DELETE
         # /servers/{server.id} (servers/client.py:826-835). The SDK does not
         # make it idempotent: a server already gone is APIException code
@@ -531,19 +535,50 @@ class HetznerProvider:
         # success, as in fleeting-plugin-hetzner's cleanup
         # (handler_server.go:63-67): Hetzner's reads do not lag its writes,
         # and `GET /servers/{id}` answering not_found is the page's witness
-        # of `gone`. The action is not awaited: Hetzner removes the server
-        # from the account at once. Only what the delete gate condemned is
+        # of `gone`. For a builder, use the action's finish time when available.
+        # Only what the delete gate condemned is
         # deleted (cassini-2i57.9); a plain id is a TypeError.
         server_id = condemned_id(condemned)
         sid = _server_id(server_id)
         try:
-            self._client.servers.delete(Server(id=sid))
+            action = self._client.servers.delete(Server(id=sid))
         except hcloud.APIException as exc:
             if exc.code == _NOT_FOUND:
-                return
+                return None
             raise ProviderError(f"delete server {server_id}: {exc}") from exc
         except (hcloud.HCloudException, OSError) as exc:
             raise ProviderError(f"delete server {server_id}: {exc}") from exc
+
+        return self._builder_termination(condemned, action, sid) if condemned.builder else None
+
+    def _builder_termination(self, condemned: Condemned, action: BoundAction, sid: int) -> Termination | None:
+        action_id = action.id
+        # The scoped action stays readable after the server leaves its list.
+        for delay in (1.0, 2.0, 4.0, 5.0):
+            if action.status != "running":
+                break
+            time.sleep(delay)
+            try:
+                action = self._client.servers.actions.get_by_id(action_id)
+            except (hcloud.HCloudException, OSError):
+                return None
+            if action.id != action_id:
+                return None
+        if action.command != "delete_server" or {("server", sid)} != {
+            (resource["type"], resource["id"]) for resource in action.resources or ()
+        }:
+            return None
+        if action.status == "error":
+            raise ProviderError(f"delete server {sid}: action {action_id} failed: {action.error}")
+        finished = action.finished
+        if (
+            action.status == "success"
+            and finished is not None
+            and finished.tzinfo is not None
+            and condemned.created_at < finished <= self._termination_clock()
+        ):
+            return Termination(finished, "provider-delete-action")
+        return None
 
     @_operation()
     def snapshot_server(self, server_id: str, description: str, labels: Mapping[str, str]) -> CloudImage:

@@ -368,6 +368,25 @@ def test_a_daemon_that_never_answers_fails_the_build_within_its_bound(monkeypatc
     assert all(s <= 15.0 for s in clock.slept)
 
 
+def test_daemon_readiness_aborts_when_the_provider_reports_builder_failure(monkeypatch, tmp_path):
+    transport = _Transport({DAEMON_ASK: (255, "", "ssh: Connection refused")})
+    clock = _Clock(2.0)
+    build = _build(monkeypatch, transport, fingerprint=FINGERPRINT, clock=clock)
+
+    def check_builder():
+        raise RuntimeError("provider reports builder failed")
+
+    with pytest.raises(RuntimeError, match="provider reports builder failed"):
+        build.build(
+            "fleet-builder-1",
+            supervisor_source(root=str(_checkout(tmp_path))),
+            timeout_s=120.0,
+            check_builder=check_builder,
+        )
+
+    assert clock.now < 30 and transport.commands and not transport.pushes
+
+
 def test_a_source_that_could_not_reach_the_builder_leaves_no_tree_on_it(monkeypatch, tmp_path):
     """The copy failed on the way to the builder: the flow's why names
     rsync's own evidence, and the private source still leaves the builder
